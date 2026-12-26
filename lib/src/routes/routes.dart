@@ -95,6 +95,24 @@ class Routes {
   /// Displays reply settings
   static const String settingsReplyFormat = 'replyFormat';
 
+  /// Displays the address book
+  static const String addressBook = 'addressBook';
+
+  /// Displays the address book entry editor
+  ///
+  /// extra: optional [AddressBookEntry] for editing
+  static const String addressBookEdit = 'addressBookEdit';
+
+  /// Displays the address book group editor
+  ///
+  /// extra: optional [ContactGroup] for editing
+  static const String addressBookGroupEdit = 'addressBookGroupEdit';
+
+  /// Displays the address book import screen
+  ///
+  /// extra: [AddressBookImportSource]
+  static const String addressBookImport = 'addressBookImport';
+
   /// Displays a message source directly
   ///
   /// extra: [MessageSource]

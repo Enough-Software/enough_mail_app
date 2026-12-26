@@ -6,6 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../adaptive_widgets.dart';
+import '../address_book/model.dart';
+import '../address_book/provider.dart';
 import '../app_lifecycle/provider.dart';
 import '../contact/model.dart';
 import '../localization/extension.dart';
@@ -14,6 +16,31 @@ import '../scaffold_messenger/service.dart';
 import '../util/modal_bottom_sheet_helper.dart';
 import '../util/validator.dart';
 import 'icon_text.dart';
+
+// ---------------------------------------------------------------------------
+// Autocomplete suggestion types
+// ---------------------------------------------------------------------------
+
+sealed class _Suggestion {
+  const _Suggestion();
+}
+
+final class _ContactSuggestion extends _Suggestion {
+  const _ContactSuggestion(this.address);
+
+  final MailAddress address;
+}
+
+final class _GroupSuggestion extends _Suggestion {
+  const _GroupSuggestion(this.group, this.addresses);
+
+  final ContactGroup group;
+
+  /// Primary email addresses of all group members (pre-computed)
+  final List<MailAddress> addresses;
+}
+
+// ---------------------------------------------------------------------------
 
 /// Allows to enter recipients for a message
 class RecipientInputField extends StatefulHookConsumerWidget {
@@ -163,7 +190,7 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
   }
 
   Widget buildInput(ThemeData theme, BuildContext context) =>
-      RawAutocomplete<MailAddress>(
+      RawAutocomplete<_Suggestion>(
         focusNode: _focusNode,
         textEditingController: _controller,
         optionsBuilder: (textEditingValue) {
@@ -179,12 +206,55 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
             checkEmail(email);
           }
           final contactManager = widget.contactManager;
-          if (contactManager == null) return [];
-          return contactManager
-              .find(search)
-              .where((address) => !widget.addresses.contains(address));
+          final result = <_Suggestion>[];
+
+          // contact manager suggestions
+          if (contactManager != null) {
+            for (final address in contactManager.find(search)) {
+              result.add(_ContactSuggestion(address));
+            }
+          }
+
+          // address book contact suggestions
+          final addressBook = ref.read(addressBookProvider);
+          for (final entry in addressBook.search(search)) {
+            for (final email in entry.emails) {
+              if (!result.any(
+                (s) => s is _ContactSuggestion && s.address.email == email,
+              )) {
+                result.add(_ContactSuggestion(MailAddress(entry.name, email)));
+              }
+            }
+          }
+
+          // group suggestions (matched by group name / description)
+          for (final group in addressBook.searchGroups(search)) {
+            final addresses = addressBook.groupMemberEmails(group).map((email) {
+              final entry = addressBook.entries
+                  .where((e) => e.primaryEmail == email)
+                  .firstOrNull;
+              return MailAddress(entry?.name, email);
+            }).toList();
+            if (addresses.isNotEmpty) {
+              result.add(_GroupSuggestion(group, addresses));
+            }
+          }
+
+          // remove contact suggestions for addresses already added
+          return result
+              .where(
+                (s) => switch (s) {
+                  _ContactSuggestion(:final address) =>
+                    !widget.addresses.contains(address),
+                  _GroupSuggestion() => true,
+                },
+              )
+              .toList();
         },
-        displayStringForOption: (address) => address.toString(),
+        displayStringForOption: (option) => switch (option) {
+          _ContactSuggestion(:final address) => address.toString(),
+          _GroupSuggestion(:final group) => group.name,
+        },
         fieldViewBuilder:
             (context, textEditingController, focusNode, onFieldSubmitted) =>
                 AdaptiveDecoratedTextField(
@@ -229,32 +299,60 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
                 padding: const EdgeInsets.all(8),
                 itemCount: options.length,
                 itemBuilder: (BuildContext context, int index) {
-                  final address = options.elementAt(index);
-                  return AdaptiveActionChip(
-                    label: Column(
-                      children: [
-                        if (address.hasPersonalName)
-                          Text(address.personalName ?? ''),
-                        Text(address.email, style: theme.textTheme.bodySmall),
-                      ],
+                  final suggestion = options.elementAt(index);
+
+                  return switch (suggestion) {
+                    _ContactSuggestion(:final address) => AdaptiveActionChip(
+                      label: Column(
+                        children: [
+                          if (address.hasPersonalName)
+                            Text(address.personalName ?? ''),
+                          Text(address.email, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                      onPressed: () {
+                        final currentTextInput = _controller.text;
+                        onSelected(suggestion);
+                        if (!widget.addresses.contains(address)) {
+                          widget.addresses.add(address);
+                          setState(() {});
+                          _controller.text = '';
+                        } else {
+                          _controller.value = TextEditingValue(
+                            selection: TextSelection.collapsed(
+                              offset: currentTextInput.length,
+                            ),
+                            text: currentTextInput,
+                          );
+                        }
+                      },
                     ),
-                    onPressed: () {
-                      final currentTextInput = _controller.text;
-                      onSelected(address);
-                      if (!widget.addresses.contains(address)) {
-                        widget.addresses.add(address);
-                        setState(() {});
-                        _controller.text = '';
-                      } else {
-                        _controller.value = TextEditingValue(
-                          selection: TextSelection.collapsed(
-                            offset: currentTextInput.length,
-                          ),
-                          text: currentTextInput,
-                        );
-                      }
-                    },
-                  );
+                    _GroupSuggestion(:final group, :final addresses) =>
+                      AdaptiveActionChip(
+                        // avatar: const Icon(Icons.group, size: 16),
+                        label: Column(
+                          children: [
+                            Text(group.name),
+                            Text(
+                              ref.text.addressBookGroupMemberCount(
+                                addresses.length,
+                              ),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        onPressed: () {
+                          onSelected(suggestion);
+                          for (final address in addresses) {
+                            if (!widget.addresses.contains(address)) {
+                              widget.addresses.add(address);
+                            }
+                          }
+                          setState(() {});
+                          _controller.text = '';
+                        },
+                      ),
+                  };
                 },
               ),
             ),

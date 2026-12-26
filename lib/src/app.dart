@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'account/provider.dart';
 import 'adaptive_widgets.dart';
+import 'address_book/provider.dart';
 import 'app_lifecycle/provider.dart';
 import 'background/provider.dart';
 import 'keys/service.dart';
@@ -113,6 +114,7 @@ class _InitializationScreenState extends ConsumerState<InitializationScreen> {
     await ref.read(settingsProvider.notifier).init();
     await ref.read(realAccountsProvider.notifier).init();
     await ref.read(backgroundProvider.notifier).init();
+    await ref.read(addressBookProvider.notifier).init();
 
     if (!mounted) return;
     // TODO(RV): check if the context is really needed for NotificationService

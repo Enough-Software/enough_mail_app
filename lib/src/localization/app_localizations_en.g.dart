@@ -1857,4 +1857,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get durationEmpty => 'No duration';
+
+  @override
+  String get addressBookTitle => 'Address Book';
+
+  @override
+  String get addressBookSearchHint => 'Search by name or email';
+
+  @override
+  String get addressBookEmptyMessage => 'No contacts yet.\n\nTap + to add one.';
+
+  @override
+  String get addressBookAddEntry => 'Add contact';
+
+  @override
+  String get addressBookEditEntry => 'Edit contact';
+
+  @override
+  String get addressBookDeleteConfirmTitle => 'Delete contact';
+
+  @override
+  String addressBookDeleteConfirmText(String name) {
+    return 'Do you really want to delete $name?';
+  }
+
+  @override
+  String get addressBookFieldEmail => 'Email address';
+
+  @override
+  String get addressBookFieldEmailRequired => 'Please enter an email address';
+
+  @override
+  String get addressBookFieldName => 'Name';
+
+  @override
+  String get addressBookFieldNickname => 'Nickname';
+
+  @override
+  String get addressBookFieldPhone => 'Phone';
+
+  @override
+  String get addressBookFieldAddress => 'Address';
+
+  @override
+  String get addressBookFieldGender => 'Gender';
+
+  @override
+  String get addressBookFieldBirthday => 'Birthday';
+
+  @override
+  String get addressBookFieldAnniversary => 'Anniversary';
+
+  @override
+  String get addressBookFieldPhoto => 'Photo';
+
+  @override
+  String get addressBookImportFromNative => 'Import from Address Book';
+
+  @override
+  String get addressBookImportFromSentMail => 'Import from Sent Mail';
+
+  @override
+  String get addressBookImportLoading => 'Loading contacts...';
+
+  @override
+  String get addressBookImportNoneFound => 'No new contacts found';
+
+  @override
+  String get addressBookImportSelectAll => 'Select all';
+
+  @override
+  String get addressBookImportDeselectAll => 'Deselect all';
+
+  @override
+  String addressBookImportConfirm(int count) {
+    return 'Import $count';
+  }
+
+  @override
+  String addressBookImportSuccess(int count) {
+    return 'Imported $count contacts';
+  }
+
+  @override
+  String get addressBookAddEmail => 'Add email address';
+
+  @override
+  String get addressBookRemoveEmail => 'Remove email address';
+
+  @override
+  String get addressBookContactsTab => 'Contacts';
+
+  @override
+  String get addressBookGroupTitle => 'Groups';
+
+  @override
+  String get addressBookAddGroup => 'Add group';
+
+  @override
+  String get addressBookEditGroup => 'Edit group';
+
+  @override
+  String get addressBookDeleteGroupTitle => 'Delete group';
+
+  @override
+  String addressBookDeleteGroupText(String name) {
+    return 'Do you really want to delete group $name?';
+  }
+
+  @override
+  String get addressBookGroupFieldName => 'Group name';
+
+  @override
+  String get addressBookGroupFieldNameRequired => 'Please enter a group name';
+
+  @override
+  String get addressBookGroupFieldDescription => 'Description (optional)';
+
+  @override
+  String get addressBookGroupFieldMembers => 'Members';
+
+  @override
+  String get addressBookGroupAddMember => 'Add member';
+
+  @override
+  String get addressBookGroupSelectMemberTitle => 'Select member';
+
+  @override
+  String get addressBookGroupEmptyMessage =>
+      'No groups yet.\n\nTap + to add one.';
+
+  @override
+  String get addressBookGroupEmptyMembers => 'Add at least one member';
+
+  @override
+  String addressBookGroupMemberCount(int count) {
+    return '$count contacts';
+  }
 }

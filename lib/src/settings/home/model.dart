@@ -17,6 +17,7 @@ enum UiSettingsType {
   about,
   welcome,
   development,
+  addressBook,
 }
 
 /// A UI element for the settings screen

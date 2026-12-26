@@ -69,6 +69,11 @@ class SettingsUiElements extends _$SettingsUiElements {
         title: text.replySettingsTitle,
         onTap: () => context.pushNamed(Routes.settingsReplyFormat),
       ),
+      UiSettingsElement(
+        type: UiSettingsType.addressBook,
+        title: text.addressBookTitle,
+        onTap: () => context.pushNamed(Routes.addressBook),
+      ),
       UiSettingsElement.divider(),
       UiSettingsElement(
         type: UiSettingsType.feedback,

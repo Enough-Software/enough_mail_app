@@ -2455,5 +2455,200 @@
   "durationEmpty": "No duration",
   "@durationEmpty": {
     "description": "Text shown when the duration is 0"
+  },
+  "addressBookTitle": "Address Book",
+  "@addressBookTitle": {
+    "description": "Title of the address book screen."
+  },
+  "addressBookSearchHint": "Search by name or email",
+  "@addressBookSearchHint": {
+    "description": "Hint shown in the address book search field."
+  },
+  "addressBookEmptyMessage": "No contacts yet.\n\nTap + to add one.",
+  "@addressBookEmptyMessage": {
+    "description": "Message shown when the address book is empty."
+  },
+  "addressBookAddEntry": "Add contact",
+  "@addressBookAddEntry": {
+    "description": "Title/tooltip for adding a new address book entry."
+  },
+  "addressBookEditEntry": "Edit contact",
+  "@addressBookEditEntry": {
+    "description": "Title for editing an existing address book entry."
+  },
+  "addressBookDeleteConfirmTitle": "Delete contact",
+  "@addressBookDeleteConfirmTitle": {
+    "description": "Title of the confirmation dialog when deleting an address book entry."
+  },
+  "addressBookDeleteConfirmText": "Do you really want to delete {name}?",
+  "@addressBookDeleteConfirmText": {
+    "description": "Body of the confirmation dialog when deleting an address book entry.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Jane Doe"
+      }
+    }
+  },
+  "addressBookFieldEmail": "Email address",
+  "@addressBookFieldEmail": {
+    "description": "Label for the email field in the address book entry editor."
+  },
+  "addressBookFieldEmailRequired": "Please enter an email address",
+  "@addressBookFieldEmailRequired": {
+    "description": "Validation error when the email field is empty."
+  },
+  "addressBookFieldName": "Name",
+  "@addressBookFieldName": {
+    "description": "Label for the name field in the address book entry editor."
+  },
+  "addressBookFieldNickname": "Nickname",
+  "@addressBookFieldNickname": {
+    "description": "Label for the nickname field in the address book entry editor."
+  },
+  "addressBookFieldPhone": "Phone",
+  "@addressBookFieldPhone": {
+    "description": "Label for the phone field in the address book entry editor."
+  },
+  "addressBookFieldAddress": "Address",
+  "@addressBookFieldAddress": {
+    "description": "Label for the postal address field in the address book entry editor."
+  },
+  "addressBookFieldGender": "Gender",
+  "@addressBookFieldGender": {
+    "description": "Label for the gender field in the address book entry editor."
+  },
+  "addressBookFieldBirthday": "Birthday",
+  "@addressBookFieldBirthday": {
+    "description": "Label for the birthday field in the address book entry editor."
+  },
+  "addressBookFieldAnniversary": "Anniversary",
+  "@addressBookFieldAnniversary": {
+    "description": "Label for the anniversary field in the address book entry editor."
+  },
+  "addressBookFieldPhoto": "Photo",
+  "@addressBookFieldPhoto": {
+    "description": "Label for the photo field in the address book entry editor."
+  },
+  "addressBookImportFromNative": "Import from Address Book",
+  "@addressBookImportFromNative": {
+    "description": "Menu item to import contacts from the device's native address book."
+  },
+  "addressBookImportFromSentMail": "Import from Sent Mail",
+  "@addressBookImportFromSentMail": {
+    "description": "Menu item to import contacts from the Sent mailbox."
+  },
+  "addressBookImportLoading": "Loading contacts...",
+  "@addressBookImportLoading": {
+    "description": "Progress message shown while contacts are being loaded for import."
+  },
+  "addressBookImportNoneFound": "No new contacts found",
+  "@addressBookImportNoneFound": {
+    "description": "Message shown when there are no new contacts to import."
+  },
+  "addressBookImportSelectAll": "Select all",
+  "@addressBookImportSelectAll": {
+    "description": "Tooltip for the select-all button on the import screen."
+  },
+  "addressBookImportDeselectAll": "Deselect all",
+  "@addressBookImportDeselectAll": {
+    "description": "Tooltip for the deselect-all button on the import screen."
+  },
+  "addressBookImportConfirm": "Import {count}",
+  "@addressBookImportConfirm": {
+    "description": "Button label to confirm importing the selected contacts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addressBookImportSuccess": "Imported {count} contacts",
+  "@addressBookImportSuccess": {
+    "description": "Snackbar message shown after successfully importing contacts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addressBookAddEmail": "Add email address",
+  "@addressBookAddEmail": {
+    "description": "Button label to add another email address to a contact."
+  },
+  "addressBookRemoveEmail": "Remove email address",
+  "@addressBookRemoveEmail": {
+    "description": "Tooltip for the button that removes an email address from a contact."
+  },
+  "addressBookContactsTab": "Contacts",
+  "@addressBookContactsTab": {
+    "description": "Tab label for the contacts tab in the address book screen."
+  },
+  "addressBookGroupTitle": "Groups",
+  "@addressBookGroupTitle": {
+    "description": "Tab label and section title for contact groups."
+  },
+  "addressBookAddGroup": "Add group",
+  "@addressBookAddGroup": {
+    "description": "FAB tooltip for adding a new contact group."
+  },
+  "addressBookEditGroup": "Edit group",
+  "@addressBookEditGroup": {
+    "description": "Title of the group editor screen when editing an existing group."
+  },
+  "addressBookDeleteGroupTitle": "Delete group",
+  "@addressBookDeleteGroupTitle": {
+    "description": "Title of the confirmation dialog when deleting a group."
+  },
+  "addressBookDeleteGroupText": "Do you really want to delete group {name}?",
+  "@addressBookDeleteGroupText": {
+    "description": "Body of the confirmation dialog when deleting a group.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Family"
+      }
+    }
+  },
+  "addressBookGroupFieldName": "Group name",
+  "@addressBookGroupFieldName": {
+    "description": "Label for the group name field."
+  },
+  "addressBookGroupFieldNameRequired": "Please enter a group name",
+  "@addressBookGroupFieldNameRequired": {
+    "description": "Validation error shown when the group name is empty."
+  },
+  "addressBookGroupFieldDescription": "Description (optional)",
+  "@addressBookGroupFieldDescription": {
+    "description": "Label for the group description field."
+  },
+  "addressBookGroupFieldMembers": "Members",
+  "@addressBookGroupFieldMembers": {
+    "description": "Section heading for the list of group members."
+  },
+  "addressBookGroupAddMember": "Add member",
+  "@addressBookGroupAddMember": {
+    "description": "Button label for adding a member to a group."
+  },
+  "addressBookGroupSelectMemberTitle": "Select member",
+  "@addressBookGroupSelectMemberTitle": {
+    "description": "Dialog title for picking a member."
+  },
+  "addressBookGroupEmptyMessage": "No groups yet.\n\nTap + to add one.",
+  "@addressBookGroupEmptyMessage": {
+    "description": "Placeholder shown when there are no groups."
+  },
+  "addressBookGroupEmptyMembers": "Add at least one member",
+  "@addressBookGroupEmptyMembers": {
+    "description": "Validation error shown when a group has no members."
+  },
+  "addressBookGroupMemberCount": "{count} contacts",
+  "@addressBookGroupMemberCount": {
+    "description": "Number of contacts in a group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

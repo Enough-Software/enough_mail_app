@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../account/model.dart';
+import '../address_book/address_book.dart';
 import '../app.dart';
 import '../models/compose_data.dart';
 import '../models/message.dart';
@@ -326,6 +327,36 @@ GoRoute get _settingsRoute => GoRoute(
       name: Routes.settingsSwipe,
       path: Routes.settingsSwipe,
       builder: (context, state) => const SettingsSwipeScreen(),
+    ),
+    GoRoute(
+      name: Routes.addressBook,
+      path: Routes.addressBook,
+      builder: (context, state) => const AddressBookScreen(),
+      routes: [
+        GoRoute(
+          name: Routes.addressBookEdit,
+          path: Routes.addressBookEdit,
+          builder: (context, state) => AddressBookEditScreen(
+            entry: state.extra is Contact ? state.extra! as Contact : null,
+          ),
+        ),
+        GoRoute(
+          name: Routes.addressBookGroupEdit,
+          path: Routes.addressBookGroupEdit,
+          builder: (context, state) => ContactGroupEditScreen(
+            group: state.extra is ContactGroup
+                ? state.extra! as ContactGroup
+                : null,
+          ),
+        ),
+        GoRoute(
+          name: Routes.addressBookImport,
+          path: Routes.addressBookImport,
+          builder: (context, state) => AddressBookImportScreen(
+            source: state.extra! as AddressBookImportSource,
+          ),
+        ),
+      ],
     ),
   ],
 );

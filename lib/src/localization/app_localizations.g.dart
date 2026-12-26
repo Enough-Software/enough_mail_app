@@ -3090,6 +3090,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No duration'**
   String get durationEmpty;
+
+  /// Title of the address book screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Address Book'**
+  String get addressBookTitle;
+
+  /// Hint shown in the address book search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get addressBookSearchHint;
+
+  /// Message shown when the address book is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts yet.\n\nTap + to add one.'**
+  String get addressBookEmptyMessage;
+
+  /// Title/tooltip for adding a new address book entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get addressBookAddEntry;
+
+  /// Title for editing an existing address book entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit contact'**
+  String get addressBookEditEntry;
+
+  /// Title of the confirmation dialog when deleting an address book entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete contact'**
+  String get addressBookDeleteConfirmTitle;
+
+  /// Body of the confirmation dialog when deleting an address book entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to delete {name}?'**
+  String addressBookDeleteConfirmText(String name);
+
+  /// Label for the email field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get addressBookFieldEmail;
+
+  /// Validation error when the email field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an email address'**
+  String get addressBookFieldEmailRequired;
+
+  /// Label for the name field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get addressBookFieldName;
+
+  /// Label for the nickname field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get addressBookFieldNickname;
+
+  /// Label for the phone field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get addressBookFieldPhone;
+
+  /// Label for the postal address field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressBookFieldAddress;
+
+  /// Label for the gender field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get addressBookFieldGender;
+
+  /// Label for the birthday field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get addressBookFieldBirthday;
+
+  /// Label for the anniversary field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Anniversary'**
+  String get addressBookFieldAnniversary;
+
+  /// Label for the photo field in the address book entry editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get addressBookFieldPhoto;
+
+  /// Menu item to import contacts from the device's native address book.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Address Book'**
+  String get addressBookImportFromNative;
+
+  /// Menu item to import contacts from the Sent mailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Sent Mail'**
+  String get addressBookImportFromSentMail;
+
+  /// Progress message shown while contacts are being loaded for import.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading contacts...'**
+  String get addressBookImportLoading;
+
+  /// Message shown when there are no new contacts to import.
+  ///
+  /// In en, this message translates to:
+  /// **'No new contacts found'**
+  String get addressBookImportNoneFound;
+
+  /// Tooltip for the select-all button on the import screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get addressBookImportSelectAll;
+
+  /// Tooltip for the deselect-all button on the import screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get addressBookImportDeselectAll;
+
+  /// Button label to confirm importing the selected contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count}'**
+  String addressBookImportConfirm(int count);
+
+  /// Snackbar message shown after successfully importing contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} contacts'**
+  String addressBookImportSuccess(int count);
+
+  /// Button label to add another email address to a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add email address'**
+  String get addressBookAddEmail;
+
+  /// Tooltip for the button that removes an email address from a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove email address'**
+  String get addressBookRemoveEmail;
+
+  /// Tab label for the contacts tab in the address book screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get addressBookContactsTab;
+
+  /// Tab label and section title for contact groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get addressBookGroupTitle;
+
+  /// FAB tooltip for adding a new contact group.
+  ///
+  /// In en, this message translates to:
+  /// **'Add group'**
+  String get addressBookAddGroup;
+
+  /// Title of the group editor screen when editing an existing group.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get addressBookEditGroup;
+
+  /// Title of the confirmation dialog when deleting a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get addressBookDeleteGroupTitle;
+
+  /// Body of the confirmation dialog when deleting a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to delete group {name}?'**
+  String addressBookDeleteGroupText(String name);
+
+  /// Label for the group name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get addressBookGroupFieldName;
+
+  /// Validation error shown when the group name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a group name'**
+  String get addressBookGroupFieldNameRequired;
+
+  /// Label for the group description field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get addressBookGroupFieldDescription;
+
+  /// Section heading for the list of group members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get addressBookGroupFieldMembers;
+
+  /// Button label for adding a member to a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get addressBookGroupAddMember;
+
+  /// Dialog title for picking a member.
+  ///
+  /// In en, this message translates to:
+  /// **'Select member'**
+  String get addressBookGroupSelectMemberTitle;
+
+  /// Placeholder shown when there are no groups.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet.\n\nTap + to add one.'**
+  String get addressBookGroupEmptyMessage;
+
+  /// Validation error shown when a group has no members.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one member'**
+  String get addressBookGroupEmptyMembers;
+
+  /// Number of contacts in a group.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} contacts'**
+  String addressBookGroupMemberCount(int count);
 }
 
 class _AppLocalizationsDelegate
