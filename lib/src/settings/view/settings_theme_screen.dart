@@ -1,9 +1,9 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../screens/base.dart';
 import '../../util/localized_dialog_helper.dart';
@@ -20,9 +20,7 @@ class SettingsDesignScreen extends HookConsumerWidget {
     final theme = Theme.of(context);
 
     final themeSettings = ref.watch(
-      settingsProvider.select(
-        (value) => value.themeSettings,
-      ),
+      settingsProvider.select((value) => value.themeSettings),
     );
     final darkThemeStartTime = themeSettings.themeDarkStartTime;
     final darkThemeEndTime = themeSettings.themeDarkEndTime;
@@ -31,17 +29,13 @@ class SettingsDesignScreen extends HookConsumerWidget {
 
     void updateThemeSettings(ThemeSettings value) {
       final settings = ref.read(settingsProvider);
-      ref.read(settingsProvider.notifier).update(
-            settings.copyWith(
-              themeSettings: value,
-            ),
-          );
+      ref
+          .read(settingsProvider.notifier)
+          .update(settings.copyWith(themeSettings: value));
     }
 
     void updateThemeModeSettings(ThemeModeSetting? value) =>
-        updateThemeSettings(
-          themeSettings.copyWith(themeModeSetting: value),
-        );
+        updateThemeSettings(themeSettings.copyWith(themeModeSetting: value));
 
     return BasePage(
       title: localizations.designTitle,
@@ -57,25 +51,25 @@ class SettingsDesignScreen extends HookConsumerWidget {
                     localizations.designSectionThemeTitle,
                     style: theme.textTheme.titleMedium,
                   ),
-                  PlatformRadioListTile<ThemeModeSetting>(
+                  AdaptiveRadioListTile<ThemeModeSetting>(
                     title: Text(localizations.designThemeOptionLight),
                     value: ThemeModeSetting.light,
                     groupValue: themeSettings.themeModeSetting,
                     onChanged: updateThemeModeSettings,
                   ),
-                  PlatformRadioListTile<ThemeModeSetting>(
+                  AdaptiveRadioListTile<ThemeModeSetting>(
                     title: Text(localizations.designThemeOptionDark),
                     value: ThemeModeSetting.dark,
                     groupValue: themeSettings.themeModeSetting,
                     onChanged: updateThemeModeSettings,
                   ),
-                  PlatformRadioListTile<ThemeModeSetting>(
+                  AdaptiveRadioListTile<ThemeModeSetting>(
                     title: Text(localizations.designThemeOptionSystem),
                     value: ThemeModeSetting.system,
                     groupValue: themeSettings.themeModeSetting,
                     onChanged: updateThemeModeSettings,
                   ),
-                  PlatformRadioListTile<ThemeModeSetting>(
+                  AdaptiveRadioListTile<ThemeModeSetting>(
                     title: Text(localizations.designThemeOptionCustom),
                     value: ThemeModeSetting.custom,
                     groupValue: themeSettings.themeModeSetting,
@@ -89,14 +83,14 @@ class SettingsDesignScreen extends HookConsumerWidget {
                     ),
                     Row(
                       children: [
-                        PlatformTextButton(
+                        AdaptiveTextButton(
                           child: Text(
                             localizations.designThemeCustomStart(
                               darkThemeStartTime.format(context),
                             ),
                           ),
                           onPressed: () async {
-                            final pickedTime = await showPlatformTimePicker(
+                            final pickedTime = await AdaptiveTimePicker.show(
                               context: context,
                               initialTime: darkThemeStartTime,
                             );
@@ -110,14 +104,14 @@ class SettingsDesignScreen extends HookConsumerWidget {
                             }
                           },
                         ),
-                        PlatformTextButton(
+                        AdaptiveTextButton(
                           child: Text(
                             localizations.designThemeCustomEnd(
                               darkThemeEndTime.format(context),
                             ),
                           ),
                           onPressed: () async {
-                            final pickedTime = await showPlatformTimePicker(
+                            final pickedTime = await AdaptiveTimePicker.show(
                               context: context,
                               initialTime: darkThemeEndTime,
                             );
@@ -144,26 +138,31 @@ class SettingsDesignScreen extends HookConsumerWidget {
                     primary: false,
                     shrinkWrap: true,
                     children: [
-                      PlatformListTile(
+                      AdaptiveListTile(
                         title: CircleAvatar(
                           backgroundColor: themeSettings.colorSchemeSeed,
-                          child: Icon(PlatformInfo.isCupertino
-                              ? CupertinoIcons.color_filter
-                              : Icons.colorize),
+                          child: Icon(
+                            PlatformInfo.isIOS
+                                ? CupertinoIcons.color_filter
+                                : Icons.colorize,
+                          ),
                         ),
                         onTap: () async {
                           Color selectedColor =
                               themeSettings.colorSchemeSeed ?? defaultColor;
                           final result =
                               await LocalizedDialogHelper.showWidgetDialog(
-                            ref,
-                            ColorPicker(
-                              pickerColor:
-                                  themeSettings.colorSchemeSeed ?? defaultColor,
-                              onColorChanged: (value) => selectedColor = value,
-                            ),
-                            defaultActions: DialogActions.okAndCancel,
-                          );
+                                ref,
+                                ColorPicker(
+                                  pickerColor:
+                                      themeSettings.colorSchemeSeed ??
+                                      defaultColor,
+                                  onColorChanged: (value) =>
+                                      selectedColor = value,
+                                ),
+                                defaultActions:
+                                    AdaptiveDialogActions.okAndCancel,
+                              );
                           if (result == true) {
                             updateThemeSettings(
                               themeSettings.copyWith(
@@ -174,18 +173,16 @@ class SettingsDesignScreen extends HookConsumerWidget {
                         },
                       ),
                       for (final color in availableColors)
-                        PlatformListTile(
+                        AdaptiveListTile(
                           title: CircleAvatar(
                             backgroundColor: color,
                             child: (color == themeSettings.colorSchemeSeed)
-                                ? Icon(CommonPlatformIcons.ok)
+                                ? Icon(AdaptiveIcons.ok)
                                 : null,
                           ),
                           onTap: () {
                             updateThemeSettings(
-                              themeSettings.copyWith(
-                                colorSchemeSeed: color,
-                              ),
+                              themeSettings.copyWith(colorSchemeSeed: color),
                             );
                           },
                         ),

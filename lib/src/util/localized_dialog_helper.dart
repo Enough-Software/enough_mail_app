@@ -1,9 +1,9 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../widgets/legalese.dart';
 
@@ -22,29 +22,31 @@ class LocalizedDialogHelper {
         context: context,
         applicationName: 'Maily',
         applicationVersion: version,
-        applicationIcon: Icon(CommonPlatformIcons.mailRead),
+        applicationIcon: Icon(AdaptiveIcons.mailRead),
         applicationLegalese: localizations.aboutApplicationLegalese,
         children: [
           TextButton(
             child: Text(localizations.feedbackActionSuggestFeature),
             onPressed: () async {
-              await launcher
-                  .launchUrl(Uri.parse('https://maily.userecho.com/'));
+              await launcher.launchUrl(
+                Uri.parse('https://maily.userecho.com/'),
+              );
             },
           ),
           TextButton(
             child: Text(localizations.feedbackActionReportProblem),
             onPressed: () async {
-              await launcher
-                  .launchUrl(Uri.parse('https://maily.userecho.com/'));
+              await launcher.launchUrl(
+                Uri.parse('https://maily.userecho.com/'),
+              );
             },
           ),
           TextButton(
             child: Text(localizations.feedbackActionHelpDeveloping),
             onPressed: () async {
-              await launcher.launchUrl(Uri.parse(
-                'https://github.com/Enough-Software/enough_mail_app',
-              ));
+              await launcher.launchUrl(
+                Uri.parse('https://github.com/Enough-Software/enough_mail_app'),
+              );
             },
           ),
           const Legalese(),
@@ -67,7 +69,7 @@ class LocalizedDialogHelper {
   }) {
     final localizations = ref.text;
 
-    return DialogHelper.askForConfirmation(
+    return AdaptiveDialogHelper.askForConfirmation(
       ref.context,
       title: title,
       query: query,
@@ -88,7 +90,7 @@ class LocalizedDialogHelper {
   }) {
     final localizations = ref.text;
 
-    return DialogHelper.showTextDialog<T>(
+    return AdaptiveDialogHelper.showTextDialog<T>(
       ref.context,
       title,
       text,
@@ -114,11 +116,11 @@ class LocalizedDialogHelper {
     Widget content, {
     String? title,
     List<Widget>? actions,
-    DialogActions defaultActions = DialogActions.ok,
+    AdaptiveDialogActions defaultActions = AdaptiveDialogActions.ok,
   }) {
     final localizations = ref.text;
 
-    return DialogHelper.showWidgetDialog<T>(
+    return AdaptiveDialogHelper.showWidgetDialog<T>(
       ref.context,
       content,
       title: title,

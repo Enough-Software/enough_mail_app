@@ -7,18 +7,17 @@ import '../models/compose_data.dart';
 import 'model.dart';
 import 'storage.dart';
 
-/// Provides the settings
-final settingsProvider =
-    NotifierProvider<SettingsNotifier, Settings>(SettingsNotifier.new);
+part 'provider.g.dart';
 
 /// Provides the settings
-class SettingsNotifier extends Notifier<Settings> {
+@Riverpod(keepAlive: true)
+class SettingsNotifier extends _$SettingsNotifier {
   /// Creates a [SettingsNotifier]
   SettingsNotifier({
     Settings settings = const Settings(),
     SettingsStorage storage = const SettingsStorage(),
-  })  : _initialSettings = settings,
-        _storage = storage;
+  }) : _initialSettings = settings,
+       _storage = storage;
 
   final Settings _initialSettings;
   final SettingsStorage _storage;
@@ -65,10 +64,7 @@ class SettingsNotifier extends Notifier<Settings> {
       state.signatureHtml ?? '<p>---<br/>${ref.text.signature}</p>';
 
   /// Retrieves the plain text signature for the specified account
-  String getSignaturePlain(
-    RealAccount account,
-    ComposeAction composeAction,
-  ) {
+  String getSignaturePlain(RealAccount account, ComposeAction composeAction) {
     if (!state.signatureActions.contains(composeAction)) {
       return '';
     }

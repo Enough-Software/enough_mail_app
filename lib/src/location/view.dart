@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:enough_mail_app/src/adaptive_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -34,20 +34,18 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
 
   @override
   void initState() {
-    _controller = map.MapController(
-      location: _defaultLocation,
-    );
-    _findLocationFuture = LocationService.instance.getCurrentLocation().then(
-      (value) {
-        final latitude = value?.latitude;
-        final longitude = value?.longitude;
-        if (latitude != null && longitude != null) {
-          _controller.center = LatLng.degree(latitude, longitude);
-        }
+    _controller = map.MapController(location: _defaultLocation);
+    _findLocationFuture = LocationService.instance.getCurrentLocation().then((
+      value,
+    ) {
+      final latitude = value?.latitude;
+      final longitude = value?.longitude;
+      if (latitude != null && longitude != null) {
+        _controller.center = LatLng.degree(latitude, longitude);
+      }
 
-        return value;
-      },
-    );
+      return value;
+    });
     super.initState();
   }
 
@@ -58,7 +56,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
     return BasePage(
       title: localizations.attachTypeLocation,
       appBarActions: [
-        PlatformIconButton(
+        AdaptiveIconButton(
           icon: const Icon(Icons.check),
           onPressed: _onLocationSelected,
         ),
@@ -70,7 +68,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
             case ConnectionState.none:
             case ConnectionState.waiting:
             case ConnectionState.active:
-              return const Center(child: PlatformProgressIndicator());
+              return const Center(child: AdaptiveProgressIndicator());
             case ConnectionState.done:
               final latitude = snapshot.data?.latitude;
               final longitude = snapshot.data?.longitude;
@@ -79,7 +77,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
               }
           }
 
-          return const Center(child: PlatformProgressIndicator());
+          return const Center(child: AdaptiveProgressIndicator());
         },
       ),
     );
@@ -136,20 +134,15 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                     final url =
                         'https://www.google.com/maps/vt/pb=!1m4!1m3!1i$z!2i$x!3i$y!2m3!1e0!2sm!3i420120488!3m7!2sen!5e1105!12m4!1e68!2m2!1sset!2sRoadmap!4e0!5m1!1e0!23i4111425';
 
-                    return CachedNetworkImage(
-                      imageUrl: url,
-                      fit: BoxFit.cover,
-                    );
+                    return CachedNetworkImage(imageUrl: url, fit: BoxFit.cover);
                   },
                 ),
-                const Center(
-                  child: Icon(Icons.close, color: Colors.red),
-                ),
+                const Center(child: Icon(Icons.close, color: Colors.red)),
                 Align(
                   alignment: Alignment.bottomRight,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: PlatformIconButton(
+                    child: AdaptiveIconButton(
                       icon: const Icon(
                         Icons.location_searching,
                         color: Colors.grey,

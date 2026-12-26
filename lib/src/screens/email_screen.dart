@@ -1,8 +1,8 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../mail/provider.dart';
 import 'base.dart';
 import 'error_screen.dart';
@@ -33,9 +33,7 @@ class EMailScreen extends ConsumerWidget {
     }
 
     if (encodedMailboxPath == null) {
-      return MailScreen(
-        account: account,
-      );
+      return MailScreen(account: account);
     }
 
     final mailboxValue = ref.watch(
@@ -46,16 +44,10 @@ class EMailScreen extends ConsumerWidget {
     );
 
     return mailboxValue.when(
-      loading: () => const BasePage(
-        content: Center(
-          child: PlatformProgressIndicator(),
-        ),
-      ),
+      loading: () =>
+          const BasePage(content: Center(child: AdaptiveProgressIndicator())),
       error: (error, stack) => ErrorScreen(error: error, stackTrace: stack),
-      data: (mailbox) => MailScreen(
-        account: account,
-        mailbox: mailbox,
-      ),
+      data: (mailbox) => MailScreen(account: account, mailbox: mailbox),
     );
   }
 }

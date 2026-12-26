@@ -8,7 +8,7 @@ part of 'hive_mime_storage.dart';
 
 class StorageMessageIdAdapter extends TypeAdapter<StorageMessageId> {
   @override
-  final int typeId = 1;
+  final typeId = 1;
 
   @override
   StorageMessageId read(BinaryReader reader) {
@@ -17,9 +17,9 @@ class StorageMessageIdAdapter extends TypeAdapter<StorageMessageId> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return StorageMessageId(
-      sequenceId: fields[0] as int,
-      uid: fields[1] as int,
-      guid: fields[2] as int,
+      sequenceId: (fields[0] as num).toInt(),
+      uid: (fields[1] as num).toInt(),
+      guid: (fields[2] as num).toInt(),
     );
   }
 
@@ -49,7 +49,7 @@ class StorageMessageIdAdapter extends TypeAdapter<StorageMessageId> {
 class StorageMessageEnvelopeAdapter
     extends TypeAdapter<StorageMessageEnvelope> {
   @override
-  final int typeId = 2;
+  final typeId = 2;
 
   @override
   StorageMessageEnvelope read(BinaryReader reader) {
@@ -59,9 +59,9 @@ class StorageMessageEnvelopeAdapter
     };
     return StorageMessageEnvelope(
       flags: (fields[0] as List?)?.cast<String>(),
-      uid: fields[1] as int,
-      guid: fields[2] as int,
-      sequenceId: fields[3] as int,
+      uid: (fields[1] as num).toInt(),
+      guid: (fields[2] as num).toInt(),
+      sequenceId: (fields[3] as num).toInt(),
       sender: fields[4] as String?,
       from: (fields[5] as List?)?.cast<String>(),
       replyTo: (fields[6] as List?)?.cast<String>(),

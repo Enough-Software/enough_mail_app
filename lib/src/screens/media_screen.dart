@@ -3,9 +3,8 @@ import 'dart:convert';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_media/enough_media.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,10 +12,12 @@ import 'package:share_plus/share_plus.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../models/compose_data.dart';
 import '../models/message.dart';
 import '../models/message_source.dart';
+import '../notification/provider.dart';
 import '../routes/routes.dart';
 import '../settings/provider.dart';
 import '../settings/theme/icon_service.dart';
@@ -38,17 +39,17 @@ class InteractiveMediaScreen extends ConsumerWidget {
       title: mediaWidget.mediaProvider.name,
       content: mediaWidget,
       appBarActions: [
-        DensePlatformIconButton(
+        AdaptiveDenseIconButton(
           icon: Icon(iconService.messageActionForward),
           onPressed: () => _forward(context),
         ),
-        DensePlatformIconButton(
+        AdaptiveDenseIconButton(
           icon: Icon(iconService.share),
           onPressed: _share,
         ),
         if (mediaWidget.mediaProvider.isText &&
             ref.read(settingsProvider).enableDeveloperMode)
-          PlatformPopupMenuButton<_OverflowMenuChoice>(
+          AdaptivePopupButton<_OverflowMenuChoice>(
             onSelected: (_OverflowMenuChoice result) async {
               switch (result) {
                 case _OverflowMenuChoice.showAsEmail:
@@ -67,6 +68,9 @@ class InteractiveMediaScreen extends ConsumerWidget {
                         final source = SingleMessageSource(
                           null,
                           account: account,
+                          notificationService: ref.read(
+                            notificationServiceProvider,
+                          ),
                         );
                         final message = Message(mime, source, 0)
                           ..isEmbedded = true;
@@ -96,7 +100,7 @@ class InteractiveMediaScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (BuildContext context) => [
-              PlatformPopupMenuItem<_OverflowMenuChoice>(
+              AdaptivePopupItem<_OverflowMenuChoice>(
                 value: _OverflowMenuChoice.showAsEmail,
                 child: Text(localizations.developerShowAsEmail),
               ),

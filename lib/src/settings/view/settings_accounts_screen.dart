@@ -1,11 +1,11 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../account/model.dart';
 import '../../account/provider.dart';
+import '../../adaptive_widgets.dart';
 import '../../localization/app_localizations.g.dart';
 import '../../localization/extension.dart';
 import '../../routes/routes.dart';
@@ -54,25 +54,25 @@ class SettingsAccountsScreen extends HookConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final account in accounts)
-            PlatformListTile(
+            AdaptiveListTile(
               leading: account.hasError
-                  ? Badge(child: Icon(CommonPlatformIcons.account))
-                  : Icon(CommonPlatformIcons.account),
+                  ? Badge(child: Icon(AdaptiveIcons.account))
+                  : Icon(AdaptiveIcons.account),
               title: Text(account.name),
               onTap: () => context.pushNamed(
                 Routes.accountEdit,
                 pathParameters: {Routes.pathParameterEmail: account.email},
               ),
             ),
-          PlatformListTile(
-            leading: Icon(CommonPlatformIcons.add),
+          AdaptiveListTile(
+            leading: Icon(AdaptiveIcons.add),
             title: Text(localizations.drawerEntryAddAccount),
             onTap: () => context.pushNamed(Routes.accountAdd),
           ),
           if (accounts.length > 1)
             Padding(
               padding: const EdgeInsets.all(8),
-              child: PlatformElevatedButton(
+              child: AdaptiveFilledButton(
                 onPressed: () => reorderAccountsState.value = true,
                 child: Text(localizations.accountsActionReorder),
               ),

@@ -1,9 +1,9 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import '../../adaptive_widgets.dart';
 import '../../app_lifecycle/provider.dart';
 import '../../localization/extension.dart';
 import '../../lock/provider.dart';
@@ -57,7 +57,7 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: PlatformCheckboxListTile(
+                      child: AdaptiveCheckboxListTile(
                         value: settings.blockExternalImages,
                         onChanged: (value) {
                           ref
@@ -73,8 +73,8 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                         ),
                       ),
                     ),
-                    PlatformIconButton(
-                      icon: Icon(CommonPlatformIcons.info),
+                    AdaptiveIconButton(
+                      icon: Icon(AdaptiveIcons.info),
                       onPressed: () => LocalizedDialogHelper.showTextDialog(
                         ref,
                         localizations
@@ -88,7 +88,7 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PlatformDropdownButton<bool>(
+                  child: AdaptiveDropdownButton<bool>(
                     value: settings.preferPlainTextMessages,
                     onChanged: (value) {
                       ref
@@ -126,7 +126,7 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: PlatformCheckboxListTile(
+                        child: AdaptiveCheckboxListTile(
                           value: settings.enableBiometricLock,
                           onChanged: (value) async {
                             final enableBiometricLock = value ?? false;
@@ -155,8 +155,8 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                           title: Text(localizations.securityUnlockLabel),
                         ),
                       ),
-                      PlatformIconButton(
-                        icon: Icon(CommonPlatformIcons.info),
+                      AdaptiveIconButton(
+                        icon: Icon(AdaptiveIcons.info),
                         onPressed: () => LocalizedDialogHelper.showTextDialog(
                           ref,
                           localizations.securityUnlockDescriptionTitle,
@@ -168,7 +168,7 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                   if (settings.enableBiometricLock)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: PlatformDropdownButton<LockTimePreference>(
+                      child: AdaptiveDropdownButton<LockTimePreference>(
                         value: settings.lockTimePreference,
                         onChanged: (value) {
                           ref
@@ -203,7 +203,7 @@ class SettingsSecurityScreen extends HookConsumerWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PlatformDropdownButton<launcher.LaunchMode>(
+                  child: AdaptiveDropdownButton<launcher.LaunchMode>(
                     value: settings.urlLaunchMode,
                     onChanged: (value) {
                       if (value != null) {

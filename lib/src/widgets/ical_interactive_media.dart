@@ -5,14 +5,14 @@ import 'package:enough_icalendar/enough_icalendar.dart';
 import 'package:enough_icalendar_export/enough_icalendar_export.dart';
 import 'package:enough_mail_flutter/enough_mail_flutter.dart';
 import 'package:enough_mail_icalendar/enough_mail_icalendar.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../models/message.dart';
@@ -50,9 +50,9 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
       if (provider is TextMediaProvider) {
         _calendar = VComponent.parse(provider.text) as VCalendar;
       } else if (provider is MemoryMediaProvider) {
-        _calendar =
-            VComponent.parse(utf8.decode(provider.data, allowMalformed: true))
-                as VCalendar;
+        _calendar = VComponent.parse(
+          utf8.decode(provider.data, allowMalformed: true),
+        ) as VCalendar;
       }
       _canReply = _calendar?.canReply ?? false;
       _event = _calendar?.event;
@@ -82,7 +82,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
         );
       }
 
-      return const Center(child: PlatformProgressIndicator());
+      return const Center(child: AdaptiveProgressIndicator());
     }
     final isReply = _calendar?.method == Method.reply;
     final attendees = isReply ? <AttendeeProperty>[] : event.attendees;
@@ -108,22 +108,21 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
             else if (_canReply && _participantStatus == null)
               Row(
                 children: [
-                  PlatformTextButton(
+                  AdaptiveTextButton(
                     child: Text(localizations.actionAccept),
                     onPressed: () => _changeParticipantStatus(
                       ParticipantStatus.accepted,
                       localizations,
                     ),
                   ),
-                  PlatformTextButton(
-                    child:
-                        PlatformText(localizations.icalendarAcceptTentatively),
+                  AdaptiveTextButton(
+                    child: Text(localizations.icalendarAcceptTentatively),
                     onPressed: () => _changeParticipantStatus(
                       ParticipantStatus.tentative,
                       localizations,
                     ),
                   ),
-                  PlatformTextButton(
+                  AdaptiveTextButton(
                     child: Text(localizations.actionDecline),
                     onPressed: () => _changeParticipantStatus(
                       ParticipantStatus.declined,
@@ -141,7 +140,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                       _participantStatus?.localization(localizations) ?? '',
                     ),
                   ),
-                  PlatformTextButton(
+                  AdaptiveTextButton(
                     child: Text(
                       localizations.icalendarActionChangeParticipantStatus,
                     ),
@@ -155,19 +154,22 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                 1: FlexColumnWidth(),
               },
               children: [
-                TableRow(children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Text(localizations.icalendarLabelSummary),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: TextWithLinks(
-                      text:
-                          event.summary ?? localizations.icalendarNoSummaryInfo,
+                TableRow(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(localizations.icalendarLabelSummary),
                     ),
-                  ),
-                ]),
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: TextWithLinks(
+                        text:
+                            event.summary ??
+                            localizations.icalendarNoSummaryInfo,
+                      ),
+                    ),
+                  ],
+                ),
                 if (start != null)
                   TableRow(
                     children: [
@@ -215,9 +217,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8),
-                        child: Text(
-                          ref.formatIsoDuration(duration),
-                        ),
+                        child: Text(ref.formatIsoDuration(duration)),
                       ),
                     ],
                   ),
@@ -247,9 +247,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8),
-                        child: TextWithLinks(
-                          text: description,
-                        ),
+                        child: TextWithLinks(text: description),
                       ),
                     ],
                   ),
@@ -258,15 +256,11 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(8),
-                        child: Text(
-                          localizations.icalendarLabelLocation,
-                        ),
+                        child: Text(localizations.icalendarLabelLocation),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8),
-                        child: TextWithLinks(
-                          text: location,
-                        ),
+                        child: TextWithLinks(text: location),
                       ),
                     ],
                   ),
@@ -279,9 +273,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                       ),
                       Padding(
                         padding: const EdgeInsets.all(8),
-                        child: TextWithLinks(
-                          text: microsoftTeamsMeetingUrl,
-                        ),
+                        child: TextWithLinks(text: microsoftTeamsMeetingUrl),
                       ),
                     ],
                   ),
@@ -328,10 +320,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         if (name != null)
-                                          Text(
-                                            name,
-                                            style: textStyle,
-                                          ),
+                                          Text(name, style: textStyle),
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
                                             vertical: 4,
@@ -355,7 +344,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
               ],
             ),
             if (!isReply)
-              PlatformElevatedButton(
+              AdaptiveFilledButton(
                 child: Text(localizations.icalendarExportAction),
                 onPressed: () => _exportToNativeCalendar(_calendar),
               ),
@@ -391,8 +380,9 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
       return;
     }
     try {
-      final mailClient =
-          widget.message.source.getMimeSource(widget.message)?.mailClient;
+      final mailClient = widget.message.source
+          .getMimeSource(widget.message)
+          ?.mailClient;
       if (mailClient == null) {
         await LocalizedDialogHelper.showTextDialog(
           ref,
@@ -413,8 +403,10 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
         originatingMessage: widget.message.mimeMessage,
         productId: 'Maily',
       );
-      ScaffoldMessengerService.instance
-          .showTextSnackBar(localizations, status.localization(localizations));
+      ScaffoldMessengerService.instance.showTextSnackBar(
+        localizations,
+        status.localization(localizations),
+      );
     } catch (e, s) {
       if (kDebugMode) {
         print('Unable to send status update: $e $s');
@@ -423,9 +415,7 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
         await LocalizedDialogHelper.showTextDialog(
           ref,
           localizations.errorTitle,
-          localizations.icalendarParticipantStatusSentFailure(
-            e.toString(),
-          ),
+          localizations.icalendarParticipantStatusSentFailure(e.toString()),
         );
       }
     }
@@ -437,19 +427,19 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
       localizations.icalendarParticipantStatusChangeTitle,
       localizations.icalendarParticipantStatusChangeText,
       actions: [
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionAccept),
           onPressed: () => context.pop(ParticipantStatus.accepted),
         ),
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.icalendarAcceptTentatively),
           onPressed: () => context.pop(ParticipantStatus.tentative),
         ),
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionDecline),
           onPressed: () => context.pop(ParticipantStatus.declined),
         ),
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionCancel),
           onPressed: () => context.pop(),
         ),
@@ -481,8 +471,11 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
     final attendee = attendees.first;
     final status = attendee.participantStatus;
     if (status == null) {
-      return Text(localizations
-          .icalendarReplyWithoutStatus(attendee.mailAddress.toString()));
+      return Text(
+        localizations.icalendarReplyWithoutStatus(
+          attendee.mailAddress.toString(),
+        ),
+      );
     }
 
     return Text(
@@ -498,10 +491,13 @@ class _IcalInteractiveMediaState extends ConsumerState<IcalInteractiveMedia> {
 extension ExtensionParticipantStatusTextStyle on ParticipantStatus {
   // static const TextStyle _styleAccepted =
   //    const TextStyle(color: Colors.green);
-  static const TextStyle _styleDeclined =
-      TextStyle(color: Colors.red, decorationStyle: TextDecorationStyle.dashed);
-  static const TextStyle _styleTentative =
-      TextStyle(fontStyle: FontStyle.italic);
+  static const TextStyle _styleDeclined = TextStyle(
+    color: Colors.red,
+    decorationStyle: TextDecorationStyle.dashed,
+  );
+  static const TextStyle _styleTentative = TextStyle(
+    fontStyle: FontStyle.italic,
+  );
 
   TextStyle? get textStyle {
     switch (this) {
@@ -531,16 +527,13 @@ extension ExtensionParticipantStatusTextStyle on ParticipantStatus {
       case ParticipantStatus.needsAction:
         return null;
       case ParticipantStatus.accepted:
-        return Icon(
-          CommonPlatformIcons.ok,
-          color: Colors.green,
-        );
+        return Icon(AdaptiveIcons.ok, color: Colors.green);
       case ParticipantStatus.declined:
-        return Icon(CommonPlatformIcons.cancel);
+        return Icon(AdaptiveIcons.cancel);
       case ParticipantStatus.tentative:
-        return Icon(PlatformInfo.isCupertino
-            ? CupertinoIcons.question
-            : Icons.question_answer);
+        return Icon(
+          PlatformInfo.isIOS ? CupertinoIcons.question : Icons.question_answer,
+        );
       case ParticipantStatus.delegated:
         return null;
       case ParticipantStatus.inProcess:

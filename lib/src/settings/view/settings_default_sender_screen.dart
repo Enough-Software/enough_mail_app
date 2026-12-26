@@ -1,10 +1,10 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../account/provider.dart';
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../routes/routes.dart';
 import '../../screens/base.dart';
@@ -34,15 +34,16 @@ class SettingsDefaultSenderScreen extends ConsumerWidget {
     final localizations = ref.text;
 
     final defaultSender = ref.watch(
-      settingsProvider.select(
-        (value) => value.defaultSender,
-      ),
+      settingsProvider.select((value) => value.defaultSender),
     );
 
-    final availableSenders =
-        ref.watch(sendersProvider).map((sender) => sender.address).toList();
-    final firstAccount = localizations
-        .defaultSenderSettingsFirstAccount(availableSenders.first.email);
+    final availableSenders = ref
+        .watch(sendersProvider)
+        .map((sender) => sender.address)
+        .toList();
+    final firstAccount = localizations.defaultSenderSettingsFirstAccount(
+      availableSenders.first.email,
+    );
     final senders = [null, ...availableSenders];
 
     final aliasInfo = localizations.defaultSenderSettingsAliasInfo;
@@ -72,13 +73,13 @@ class SettingsDefaultSenderScreen extends ConsumerWidget {
                   style: theme.textTheme.bodySmall,
                 ),
                 FittedBox(
-                  child: PlatformDropdownButton<MailAddress>(
+                  child: AdaptiveDropdownButton<MailAddress>(
                     value: defaultSender,
                     onChanged: (value) async {
                       final settings = ref.read(settingsProvider);
-                      await ref.read(settingsProvider.notifier).update(
-                            settings.copyWith(defaultSender: value),
-                          );
+                      await ref
+                          .read(settingsProvider.notifier)
+                          .update(settings.copyWith(defaultSender: value));
                     },
                     selectedItemBuilder: (context) => senders
                         .map(
@@ -97,9 +98,7 @@ class SettingsDefaultSenderScreen extends ConsumerWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: TextWithNamedLinks(
-                    parts: aliasInfoParts,
-                  ),
+                  child: TextWithNamedLinks(parts: aliasInfoParts),
                 ),
               ],
             ),

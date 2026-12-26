@@ -50,7 +50,7 @@ abstract class SharedData {
 class SharedFile extends SharedData {
   /// Creates a new [SharedFile]
   SharedFile(this.file, MediaType? mediaType)
-      : super(mediaType ?? MediaType.guessFromFileName(file.path));
+    : super(mediaType ?? MediaType.guessFromFileName(file.path));
 
   /// The file
   final File file;
@@ -67,10 +67,7 @@ class SharedFile extends SharedData {
   @override
   Future<SharedDataAddResult> addToEditor(HtmlEditorApi editorApi) async {
     if (mediaType.isImage) {
-      await editorApi.insertImageFile(
-        file,
-        mediaType.sub.mediaType.toString(),
-      );
+      await editorApi.insertImageFile(file, mediaType.sub.mediaType.toString());
 
       return SharedDataAddResult.added;
     }
@@ -83,7 +80,7 @@ class SharedFile extends SharedData {
 class SharedBinary extends SharedData {
   /// Creates a new [SharedBinary]
   SharedBinary(this.data, this.filename, MediaType mediaType)
-      : super(mediaType);
+    : super(mediaType);
 
   /// The binary data
   final Uint8List? data;
@@ -108,10 +105,7 @@ class SharedBinary extends SharedData {
   Future<SharedDataAddResult> addToEditor(HtmlEditorApi editorApi) async {
     final data = this.data;
     if (data != null && mediaType.isImage) {
-      await editorApi.insertImageData(
-        data,
-        mediaType.sub.mediaType.toString(),
-      );
+      await editorApi.insertImageData(data, mediaType.sub.mediaType.toString());
 
       return SharedDataAddResult.added;
     }
@@ -123,11 +117,8 @@ class SharedBinary extends SharedData {
 /// Shared data item for a text
 class SharedText extends SharedData {
   /// Creates a new [SharedText]
-  SharedText(
-    this.text,
-    MediaType? mediaType, {
-    this.subject,
-  }) : super(mediaType ?? MediaType.textPlain);
+  SharedText(this.text, MediaType? mediaType, {this.subject})
+    : super(mediaType ?? MediaType.textPlain);
 
   /// The text
   final String text;
@@ -157,7 +148,7 @@ class SharedText extends SharedData {
 class SharedMailto extends SharedData {
   /// Creates a new [SharedMailto]
   SharedMailto(this.mailto)
-      : super(MediaType.fromSubtype(MediaSubtype.textHtml));
+    : super(MediaType.fromSubtype(MediaSubtype.textHtml));
 
   /// The mailto link
   final Uri mailto;

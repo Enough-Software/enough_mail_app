@@ -1,7 +1,7 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../hoster/service.dart';
 import '../localization/extension.dart';
 
@@ -22,7 +22,7 @@ class MailHosterSelector extends ConsumerWidget {
       itemBuilder: (context, index) {
         if (index == 0) {
           return Center(
-            child: PlatformTextButton(
+            child: AdaptiveTextButton(
               child: Text(localizations.accountProviderCustom),
               onPressed: () => onSelected(null),
             ),

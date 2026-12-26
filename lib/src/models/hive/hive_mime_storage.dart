@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../../logger.dart';
 import '../offline_mime_storage.dart';
@@ -32,11 +32,11 @@ class HiveMailboxMimeStorage extends OfflineMimeStorage {
   HiveMailboxMimeStorage({
     required MailAccount mailAccount,
     required Mailbox mailbox,
-  })  : _mailAccount = mailAccount,
-        _mailbox = mailbox,
-        _boxNameIds = _getBoxName(mailAccount, mailbox, 'ids'),
-        _boxNameEnvelopes = _getBoxName(mailAccount, mailbox, 'envelopes'),
-        _boxNameFullMessages = _getBoxName(mailAccount, mailbox, 'full');
+  }) : _mailAccount = mailAccount,
+       _mailbox = mailbox,
+       _boxNameIds = _getBoxName(mailAccount, mailbox, 'ids'),
+       _boxNameEnvelopes = _getBoxName(mailAccount, mailbox, 'envelopes'),
+       _boxNameFullMessages = _getBoxName(mailAccount, mailbox, 'full');
 
   static const _keyMessageIds = 'ids';
   final MailAccount _mailAccount;
@@ -53,8 +53,7 @@ class HiveMailboxMimeStorage extends OfflineMimeStorage {
     MailAccount mailAccount,
     Mailbox mailbox,
     String name,
-  ) =>
-      '${mailAccount.email}_${mailbox.encodedPath.replaceAll('/', '_')}_$name';
+  ) => '${mailAccount.email}_${mailbox.encodedPath.replaceAll('/', '_')}_$name';
 
   static Future<void> initGlobal() async {
     Hive
@@ -67,13 +66,15 @@ class HiveMailboxMimeStorage extends OfflineMimeStorage {
   Future<void> init() {
     Future<void> initIds() async {
       _boxIds = await Hive.openBox<List>(_boxNameIds);
-      _allMessageIds = _boxIds.get(_keyMessageIds)?.cast<StorageMessageId>() ??
+      _allMessageIds =
+          _boxIds.get(_keyMessageIds)?.cast<StorageMessageId>() ??
           <StorageMessageId>[];
     }
 
     Future<void> initEnvelopes() async {
-      _boxEnvelopes =
-          await Hive.openLazyBox<StorageMessageEnvelope>(_boxNameEnvelopes);
+      _boxEnvelopes = await Hive.openLazyBox<StorageMessageEnvelope>(
+        _boxNameEnvelopes,
+      );
     }
 
     Future<void> initFullMessages() async {
@@ -98,8 +99,9 @@ class HiveMailboxMimeStorage extends OfflineMimeStorage {
     final envelopes = <MimeMessage>[];
     final isUid = sequence.isUidSequence;
     for (final id in ids) {
-      final messageId = allIds.firstWhereOrNull((messageId) =>
-          isUid ? messageId.uid == id : messageId.sequenceId == id);
+      final messageId = allIds.firstWhereOrNull(
+        (messageId) => isUid ? messageId.uid == id : messageId.sequenceId == id,
+      );
       if (messageId == null) {
         logger.d(
           '${_mailAccount.name}: ${isUid ? 'uid' : 'sequence-id'}'
@@ -143,14 +145,18 @@ class HiveMailboxMimeStorage extends OfflineMimeStorage {
     for (final message in messages) {
       final guid = message.guid;
       if (guid != null) {
-        final existingMessageId =
-            allMessageIds.firstWhereOrNull((id) => id.guid == guid);
+        final existingMessageId = allMessageIds.firstWhereOrNull(
+          (id) => id.guid == guid,
+        );
         final sequenceId = message.sequenceId ?? 0;
         final uid = message.uid ?? 0;
         if (existingMessageId == null) {
           addedMessageIds++;
-          final messageId =
-              StorageMessageId(sequenceId: sequenceId, uid: uid, guid: guid);
+          final messageId = StorageMessageId(
+            sequenceId: sequenceId,
+            uid: uid,
+            guid: guid,
+          );
           allMessageIds.add(messageId);
         }
         map[guid] = StorageMessageEnvelope.fromMessage(
@@ -270,7 +276,6 @@ class StorageMessageId {
   @HiveField(0)
   final int sequenceId;
   @HiveField(1)
-
   /// The folder unique ID
   final int uid;
 
@@ -305,23 +310,22 @@ class StorageMessageEnvelope {
     required int guid,
     required int sequenceId,
     List<String>? flags,
-  }) =>
-      StorageMessageEnvelope(
-        uid: uid,
-        guid: guid,
-        sequenceId: sequenceId,
-        sender: envelope.sender?.encode(),
-        from: _mapAddresses(envelope.from),
-        replyTo: _mapAddresses(envelope.replyTo),
-        to: _mapAddresses(envelope.to),
-        cc: _mapAddresses(envelope.cc),
-        bcc: _mapAddresses(envelope.bcc),
-        subject: envelope.subject,
-        date: envelope.date,
-        messageId: envelope.messageId,
-        inReplyTo: envelope.inReplyTo,
-        flags: flags,
-      );
+  }) => StorageMessageEnvelope(
+    uid: uid,
+    guid: guid,
+    sequenceId: sequenceId,
+    sender: envelope.sender?.encode(),
+    from: _mapAddresses(envelope.from),
+    replyTo: _mapAddresses(envelope.replyTo),
+    to: _mapAddresses(envelope.to),
+    cc: _mapAddresses(envelope.cc),
+    bcc: _mapAddresses(envelope.bcc),
+    subject: envelope.subject,
+    date: envelope.date,
+    messageId: envelope.messageId,
+    inReplyTo: envelope.inReplyTo,
+    flags: flags,
+  );
 
   factory StorageMessageEnvelope.fromMessage({
     required MimeMessage message,
@@ -391,12 +395,12 @@ class StorageMessageEnvelope {
   final String? inReplyTo;
 
   MimeMessage toMimeMessage() => MimeMessage.fromEnvelope(
-        toEnvelope(),
-        uid: uid,
-        guid: guid,
-        sequenceId: sequenceId,
-        flags: flags,
-      );
+    toEnvelope(),
+    uid: uid,
+    guid: guid,
+    sequenceId: sequenceId,
+    flags: flags,
+  );
 
   Envelope toEnvelope() {
     List<MailAddress>? parseAddresses(List<String>? input) =>

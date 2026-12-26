@@ -1,8 +1,8 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 
+import '../adaptive_widgets.dart';
 import '../screens/base.dart';
 
 /// Helps to show a modal bottom sheet
@@ -18,8 +18,8 @@ class ModelBottomSheetHelper {
     bool useScrollView = true,
   }) async {
     appBarActions ??= [
-      DensePlatformIconButton(
-        icon: Icon(CommonPlatformIcons.ok),
+      AdaptiveDenseIconButton(
+        icon: Icon(AdaptiveIcons.ok),
         onPressed: () => context.pop(true),
       ),
     ];
@@ -32,17 +32,13 @@ class ModelBottomSheetHelper {
           includeDrawer: false,
           appBarActions: appBarActions,
           content: useScrollView
-              ? SingleChildScrollView(
-                  child: SafeArea(
-                    child: child,
-                  ),
-                )
+              ? SingleChildScrollView(child: SafeArea(child: child))
               : SafeArea(child: child),
         ),
       ),
     );
 
-    return PlatformInfo.isCupertino
+    return PlatformInfo.isIOS
         ? await showCupertinoModalBottomSheet<T>(
             context: context,
             builder: (context) => bottomSheetContent,

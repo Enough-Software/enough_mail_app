@@ -4,7 +4,7 @@ import 'dart:convert';
 class BackgroundUpdateInfo {
   /// Creates info for the background update
   BackgroundUpdateInfo({required Map<String, int> uidsByEmail})
-      : _uidsByEmail = uidsByEmail;
+    : _uidsByEmail = uidsByEmail;
 
   /// Creates info from the given [json]
   factory BackgroundUpdateInfo.fromJson(Map<String, dynamic> json) {
@@ -21,13 +21,13 @@ class BackgroundUpdateInfo {
   /// Creates info from the given [jsonText]
   factory BackgroundUpdateInfo.fromJsonText(String? jsonText) =>
       jsonText == null
-          ? BackgroundUpdateInfo(uidsByEmail: <String, int>{})
-          : BackgroundUpdateInfo.fromJson(jsonDecode(jsonText));
+      ? BackgroundUpdateInfo(uidsByEmail: <String, int>{})
+      : BackgroundUpdateInfo.fromJson(jsonDecode(jsonText));
 
   /// Converts this info to JSON
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'uidsByEmail': jsonEncode(_uidsByEmail),
-      };
+    'uidsByEmail': jsonEncode(_uidsByEmail),
+  };
 
   final Map<String, int> _uidsByEmail;
 

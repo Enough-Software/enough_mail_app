@@ -31,8 +31,6 @@ class SettingsStorage {
   }
 
   /// Saves the given settings
-  Future<void> save(Settings value) => _storage.write(
-        key: _keySettings,
-        value: jsonEncode(value.toJson()),
-      );
+  Future<void> save(Settings value) =>
+      _storage.write(key: _keySettings, value: jsonEncode(value.toJson()));
 }

@@ -6,22 +6,25 @@ part of 'model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ThemeSettings _$ThemeSettingsFromJson(Map<String, dynamic> json) =>
-    ThemeSettings(
-      themeModeSetting: $enumDecodeNullable(
-              _$ThemeModeSettingEnumMap, json['themeModeSetting']) ??
-          ThemeModeSetting.system,
-      themeDarkStartTime: json['themeDarkStartTime'] == null
-          ? const TimeOfDay(hour: 22, minute: 0)
-          : _timeOfDayFromJson(
-              json['themeDarkStartTime'] as Map<String, dynamic>),
-      themeDarkEndTime: json['themeDarkEndTime'] == null
-          ? const TimeOfDay(hour: 7, minute: 0)
-          : _timeOfDayFromJson(
-              json['themeDarkEndTime'] as Map<String, dynamic>),
-      colorSchemeSeed:
-          _colorFromJson(json['colorSchemeSeed'] as Map<String, dynamic>),
-    );
+ThemeSettings _$ThemeSettingsFromJson(
+  Map<String, dynamic> json,
+) => ThemeSettings(
+  themeModeSetting:
+      $enumDecodeNullable(
+        _$ThemeModeSettingEnumMap,
+        json['themeModeSetting'],
+      ) ??
+      ThemeModeSetting.system,
+  themeDarkStartTime: json['themeDarkStartTime'] == null
+      ? const TimeOfDay(hour: 22, minute: 0)
+      : _timeOfDayFromJson(json['themeDarkStartTime'] as Map<String, dynamic>),
+  themeDarkEndTime: json['themeDarkEndTime'] == null
+      ? const TimeOfDay(hour: 7, minute: 0)
+      : _timeOfDayFromJson(json['themeDarkEndTime'] as Map<String, dynamic>),
+  colorSchemeSeed: _colorFromJson(
+    json['colorSchemeSeed'] as Map<String, dynamic>,
+  ),
+);
 
 Map<String, dynamic> _$ThemeSettingsToJson(ThemeSettings instance) =>
     <String, dynamic>{

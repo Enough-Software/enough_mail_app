@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IconText extends StatelessWidget {
   const IconText({
@@ -23,17 +23,17 @@ class IconText extends StatelessWidget {
         children: [
           icon,
           Expanded(
-            child: Padding(
-              padding: horizontalPadding,
-              child: label,
-            ),
+            child: Padding(padding: horizontalPadding, child: label),
           ),
         ],
       ),
     );
 
     return brightness != null
-        ? Theme(data: ThemeData(brightness: brightness), child: content)
+        ? Theme(
+            data: ThemeData(brightness: brightness),
+            child: content,
+          )
         : content;
   }
 }

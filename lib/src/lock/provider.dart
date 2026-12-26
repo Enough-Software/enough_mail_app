@@ -51,9 +51,7 @@ class AppLock extends _$AppLock {
     }
     if (!isResumed) {
       _lockTime = DateTime.now();
-      logger.d(
-        'setting lock time: $_lockTime',
-      );
+      logger.d('setting lock time: $_lockTime');
       if (lockTimePreference == LockTimePreference.immediately &&
           !LockScreen.isShown) {
         logger.d('pushing lock screen (immediately + !isResumed)');

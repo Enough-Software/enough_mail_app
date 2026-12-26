@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/foundation.dart';
@@ -31,8 +30,7 @@ class IncomingShare extends _$IncomingShare {
 
   @override
   Future<void> build() async {
-    final isResumed = ref.watch(rawAppLifecycleStateProvider
-        .select((value) => value == AppLifecycleState.resumed));
+    final isResumed = ref.watch(appIsResumedProvider);
     if (isResumed) {
       if (Platform.isAndroid) {
         final shared = await _platform.invokeMethod('getSharedData');
@@ -48,9 +46,7 @@ class IncomingShare extends _$IncomingShare {
     }
   }
 
-  Future<void> _composeWithSharedData(
-    Map<dynamic, dynamic> shared,
-  ) async {
+  Future<void> _composeWithSharedData(Map<dynamic, dynamic> shared) async {
     final sharedData = await _collectSharedData(shared);
     if (sharedData.isEmpty) {
       return;
@@ -102,9 +98,9 @@ class IncomingShare extends _$IncomingShare {
         final localMediaType = (typeName != null && typeName != 'null')
             ? MediaType.fromText(typeName)
             : mediaType ??
-                (filename != null
-                    ? MediaType.guessFromFileName(filename)
-                    : MediaType.textPlain);
+                  (filename != null
+                      ? MediaType.guessFromFileName(filename)
+                      : MediaType.textPlain);
         sharedData.add(SharedBinary(data, filename, localMediaType));
         if (kDebugMode) {
           print(

@@ -1,17 +1,17 @@
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../contact/provider.dart';
 import '../localization/extension.dart';
 import '../models/compose_data.dart';
 import '../models/message.dart';
-import '../notification/service.dart';
+import '../notification/provider.dart';
 import '../routes/routes.dart';
 import '../scaffold_messenger/service.dart';
 import '../settings/model.dart';
@@ -96,12 +96,12 @@ class MessageActions extends HookConsumerWidget {
           _redirectMessage(context, ref);
           break;
         case _OverflowMenuChoice.addNotification:
-          _addNotification();
+          _addNotification(ref);
           break;
       }
     }
 
-    return PlatformBottomBar(
+    return AdaptiveBottomBar(
       cupertinoBackgroundOpacity: 0.8,
       child: SafeArea(
         top: false,
@@ -110,73 +110,75 @@ class MessageActions extends HookConsumerWidget {
           builder: (context, child) => Row(
             children: [
               if (!message.isEmbedded) ...[
-                DensePlatformIconButton(
+                AdaptiveDenseIconButton(
                   icon: Icon(iconService.getMessageIsSeen(message.isSeen)),
                   onPressed: _toggleSeen,
                 ),
-                DensePlatformIconButton(
-                  icon:
-                      Icon(iconService.getMessageIsFlagged(message.isFlagged)),
+                AdaptiveDenseIconButton(
+                  icon: Icon(
+                    iconService.getMessageIsFlagged(message.isFlagged),
+                  ),
                   onPressed: _toggleFlagged,
                 ),
               ],
               const Spacer(),
-              DensePlatformIconButton(
+              AdaptiveDenseIconButton(
                 icon: Icon(iconService.messageActionReply),
                 onPressed: () => _reply(context, ref),
               ),
-              DensePlatformIconButton(
+              AdaptiveDenseIconButton(
                 icon: Icon(iconService.messageActionReplyAll),
                 onPressed: () => _replyAll(context, ref),
               ),
-              DensePlatformIconButton(
+              AdaptiveDenseIconButton(
                 icon: Icon(iconService.messageActionForward),
                 onPressed: () => _forward(context, ref),
               ),
               if (message.source.isTrash)
-                DensePlatformIconButton(
+                AdaptiveDenseIconButton(
                   icon: Icon(iconService.messageActionMoveToInbox),
                   onPressed: () => _moveToInbox(context, ref),
                 )
               else if (!message.isEmbedded)
-                DensePlatformIconButton(
+                AdaptiveDenseIconButton(
                   icon: Icon(iconService.messageActionDelete),
                   onPressed: () => _delete(context, ref),
                 ),
-              PlatformPopupMenuButton<_OverflowMenuChoice>(
+              AdaptivePopupButton<_OverflowMenuChoice>(
                 onSelected: onOverflowChoiceSelected,
                 itemBuilder: (context) => [
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _OverflowMenuChoice.reply,
                     child: IconText(
                       icon: Icon(iconService.messageActionReply),
                       label: Text(localizations.messageActionReply),
                     ),
                   ),
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _OverflowMenuChoice.replyAll,
                     child: IconText(
                       icon: Icon(iconService.messageActionReplyAll),
                       label: Text(localizations.messageActionReplyAll),
                     ),
                   ),
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _OverflowMenuChoice.forward,
                     child: IconText(
                       icon: Icon(iconService.messageActionForward),
                       label: Text(localizations.messageActionForward),
                     ),
                   ),
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _OverflowMenuChoice.forwardAsAttachment,
                     child: IconText(
                       icon: Icon(iconService.messageActionForwardAsAttachment),
-                      label:
-                          Text(localizations.messageActionForwardAsAttachment),
+                      label: Text(
+                        localizations.messageActionForwardAsAttachment,
+                      ),
                     ),
                   ),
                   if (attachments.isNotEmpty)
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.forwardAttachments,
                       child: IconText(
                         icon: Icon(iconService.messageActionForwardAttachments),
@@ -188,7 +190,7 @@ class MessageActions extends HookConsumerWidget {
                       ),
                     ),
                   if (message.source.isTrash)
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.inbox,
                       child: IconText(
                         icon: Icon(iconService.messageActionMoveToInbox),
@@ -196,7 +198,7 @@ class MessageActions extends HookConsumerWidget {
                       ),
                     )
                   else if (!message.isEmbedded)
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.delete,
                       child: IconText(
                         icon: Icon(iconService.messageActionDelete),
@@ -204,12 +206,13 @@ class MessageActions extends HookConsumerWidget {
                       ),
                     ),
                   if (!message.isEmbedded) ...[
-                    const PlatformPopupDivider(),
-                    PlatformPopupMenuItem(
+                    const AdaptivePopupDivider(),
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.seen,
                       child: IconText(
-                        icon:
-                            Icon(iconService.getMessageIsSeen(message.isSeen)),
+                        icon: Icon(
+                          iconService.getMessageIsSeen(message.isSeen),
+                        ),
                         label: Text(
                           message.isSeen
                               ? localizations.messageStatusSeen
@@ -217,7 +220,7 @@ class MessageActions extends HookConsumerWidget {
                         ),
                       ),
                     ),
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.flag,
                       child: IconText(
                         icon: Icon(
@@ -231,20 +234,22 @@ class MessageActions extends HookConsumerWidget {
                       ),
                     ),
                     if (message.source.supportsMessageFolders) ...[
-                      const PlatformPopupDivider(),
-                      PlatformPopupMenuItem(
+                      const AdaptivePopupDivider(),
+                      AdaptivePopupItem(
                         value: _OverflowMenuChoice.move,
                         child: IconText(
                           icon: Icon(iconService.messageActionMove),
                           label: Text(localizations.messageActionMove),
                         ),
                       ),
-                      PlatformPopupMenuItem(
+                      AdaptivePopupItem(
                         value: _OverflowMenuChoice.junk,
                         child: IconText(
-                          icon: Icon(message.source.isJunk
-                              ? iconService.messageActionMoveFromJunkToInbox
-                              : iconService.messageActionMoveToJunk),
+                          icon: Icon(
+                            message.source.isJunk
+                                ? iconService.messageActionMoveFromJunkToInbox
+                                : iconService.messageActionMoveToJunk,
+                          ),
                           label: Text(
                             message.source.isJunk
                                 ? localizations.messageActionMarkAsNotJunk
@@ -252,12 +257,14 @@ class MessageActions extends HookConsumerWidget {
                           ),
                         ),
                       ),
-                      PlatformPopupMenuItem(
+                      AdaptivePopupItem(
                         value: _OverflowMenuChoice.archive,
                         child: IconText(
-                          icon: Icon(message.source.isArchive
-                              ? iconService.messageActionMoveToInbox
-                              : iconService.messageActionArchive),
+                          icon: Icon(
+                            message.source.isArchive
+                                ? iconService.messageActionMoveToInbox
+                                : iconService.messageActionArchive,
+                          ),
                           label: Text(
                             message.source.isArchive
                                 ? localizations.messageActionUnarchive
@@ -266,22 +273,18 @@ class MessageActions extends HookConsumerWidget {
                         ),
                       ),
                     ], // folders are supported
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.redirect,
                       child: IconText(
                         icon: Icon(iconService.messageActionRedirect),
-                        label: Text(
-                          localizations.messageActionRedirect,
-                        ),
+                        label: Text(localizations.messageActionRedirect),
                       ),
                     ),
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _OverflowMenuChoice.addNotification,
                       child: IconText(
                         icon: Icon(iconService.messageActionAddNotification),
-                        label: Text(
-                          localizations.messageActionAddNotification,
-                        ),
+                        label: Text(localizations.messageActionAddNotification),
                       ),
                     ),
                   ], // message is not embedded in a different message
@@ -334,8 +337,8 @@ class MessageActions extends HookConsumerWidget {
     final realAccount = account is RealAccount
         ? account
         : account is UnifiedAccount
-            ? account.accounts.firstWhereOrNull(matchesRecipients)
-            : null;
+        ? account.accounts.firstWhereOrNull(matchesRecipients)
+        : null;
 
     final builder = MessageBuilder.prepareReplyToMessage(
       mime,
@@ -350,8 +353,9 @@ class MessageActions extends HookConsumerWidget {
   Future<void> _redirectMessage(BuildContext context, WidgetRef ref) async {
     final account = message.account;
     if (account is RealAccount) {
-      account.contactManager ??=
-          await ref.read(contactsLoaderProvider(account: account).future);
+      account.contactManager ??= await ref.read(
+        contactsLoaderProvider(account: account).future,
+      );
     }
 
     if (!context.mounted) {
@@ -375,8 +379,9 @@ class MessageActions extends HookConsumerWidget {
               ),
               RecipientInputField(
                 addresses: recipients,
-                contactManager:
-                    account is RealAccount ? account.contactManager : null,
+                contactManager: account is RealAccount
+                    ? account.contactManager
+                    : null,
                 labelText: localizations.detailsHeaderTo,
                 hintText: localizations.composeRecipientHint,
                 controller: textEditingController,
@@ -419,11 +424,9 @@ class MessageActions extends HookConsumerWidget {
           await message.source.fetchMessageContents(message);
         }
         try {
-          await message.source.getMimeSource(message)?.sendMessage(
-                mime,
-                recipients: recipients,
-                appendToSent: false,
-              );
+          await message.source
+              .getMimeSource(message)
+              ?.sendMessage(mime, recipients: recipients, appendToSent: false);
           ScaffoldMessengerService.instance.showTextSnackBar(
             localizations,
             localizations.resultRedirectedSuccess,
@@ -448,11 +451,9 @@ class MessageActions extends HookConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final localizations = ref.text;
     context.pop();
-    await message.source.deleteMessages(
-      localizations,
-      [message],
-      localizations.resultDeleted,
-    );
+    await message.source.deleteMessages(localizations, [
+      message,
+    ], localizations.resultDeleted);
   }
 
   void _move(BuildContext context, WidgetRef ref) {
@@ -468,12 +469,15 @@ class MessageActions extends HookConsumerWidget {
         ),
       ),
       title: localizations.moveTitle,
-      defaultActions: DialogActions.cancel,
+      defaultActions: AdaptiveDialogActions.cancel,
     );
   }
 
   Future<void> _moveTo(
-      BuildContext context, WidgetRef ref, Mailbox mailbox) async {
+    BuildContext context,
+    WidgetRef ref,
+    Mailbox mailbox,
+  ) async {
     context
       ..pop() // alert
       ..pop(); // detail view
@@ -492,7 +496,9 @@ class MessageActions extends HookConsumerWidget {
     if (source.isJunk) {
       await source.markAsNotJunk(ref.text, message);
     } else {
-      NotificationService.instance.cancelNotificationForMessage(message);
+      ref
+          .read(notificationServiceProvider)
+          .cancelNotificationForMessage(message);
       await source.markAsJunk(ref.text, message);
     }
     if (context.mounted) {
@@ -519,7 +525,9 @@ class MessageActions extends HookConsumerWidget {
     if (source.isArchive) {
       await source.moveToInbox(ref.text, message);
     } else {
-      NotificationService.instance.cancelNotificationForMessage(message);
+      ref
+          .read(notificationServiceProvider)
+          .cancelNotificationForMessage(message);
       await source.archive(ref.text, message);
     }
     if (context.mounted) {
@@ -557,9 +565,9 @@ class MessageActions extends HookConsumerWidget {
       );
     Future? composeFuture;
     if (mime.mimeData == null) {
-      composeFuture = message.source.fetchMessageContents(message).then(
-            builder.addMessagePart,
-          );
+      composeFuture = message.source
+          .fetchMessageContents(message)
+          .then(builder.addMessagePart);
     } else {
       builder.addMessagePart(mime);
     }
@@ -598,14 +606,14 @@ class MessageActions extends HookConsumerWidget {
     final mime = message.mimeMessage;
     Future? composeFuture;
     if (mime.mimeData == null && attachments.length > 1) {
-      composeFuture = message.source.fetchMessageContents(message).then(
-        (value) {
-          for (final attachment in attachments) {
-            final part = value.getPart(attachment.fetchId);
-            builder.addPart(mimePart: part);
-          }
-        },
-      );
+      composeFuture = message.source.fetchMessageContents(message).then((
+        value,
+      ) {
+        for (final attachment in attachments) {
+          final part = value.getPart(attachment.fetchId);
+          builder.addPart(mimePart: part);
+        }
+      });
     } else {
       final futures = <Future>[];
       for (final attachment in message.attachments) {
@@ -616,11 +624,9 @@ class MessageActions extends HookConsumerWidget {
           futures.add(
             message.source
                 .fetchMessagePart(message, fetchId: attachment.fetchId)
-                .then(
-              (value) {
-                builder.addPart(mimePart: value);
-              },
-            ),
+                .then((value) {
+                  builder.addPart(mimePart: value);
+                }),
           );
         }
         composeFuture = futures.isEmpty ? null : Future.wait(futures);
@@ -681,7 +687,9 @@ class MessageActions extends HookConsumerWidget {
     context.pushReplacementNamed(Routes.mailCompose, extra: data);
   }
 
-  void _addNotification() {
-    NotificationService.instance.sendLocalNotificationForMailMessage(message);
+  void _addNotification(WidgetRef ref) {
+    ref
+        .read(notificationServiceProvider)
+        .sendLocalNotificationForMailMessage(message);
   }
 }

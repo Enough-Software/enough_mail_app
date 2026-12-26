@@ -233,13 +233,11 @@ class OfflineMailboxMimeSource extends PagedCachedMimeSource {
     _mailLoadEventSubscription = mailClient.eventStream
         .where((e) => e is MailLoadEvent)
         .cast<MailLoadEvent>()
-        .listen(
-      (event) {
-        if (event.mailClient == mailClient) {
-          onMessageArrived(event.message);
-        }
-      },
-    );
+        .listen((event) {
+          if (event.mailClient == mailClient) {
+            onMessageArrived(event.message);
+          }
+        });
     _mailVanishedEventSubscription = mailClient.eventStream
         .where((e) => e is MailVanishedEvent)
         .cast<MailVanishedEvent>()

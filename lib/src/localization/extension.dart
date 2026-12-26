@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:enough_icalendar/enough_icalendar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart' as date_intl;
 import 'package:intl/date_symbols.dart';
@@ -35,9 +35,7 @@ extension AppLocalizationWidgetRef on WidgetRef {
   AppLocalizations get text => read(currentAppLocalizationProvider);
 
   /// Retrieves the data range Name
-  String getDateRangeName(
-    DateSectionRange range,
-  ) {
+  String getDateRangeName(DateSectionRange range) {
     final localizations = text;
     switch (range) {
       case DateSectionRange.future:
@@ -140,8 +138,9 @@ extension AppLocalizationWidgetRef on WidgetRef {
     } else if (messageDate.isAfter(today.subtract(const Duration(days: 1)))) {
       return text.dateDayYesterday;
     } else if (messageDate.isAfter(today.subtract(const Duration(days: 7)))) {
-      return text
-          .dateDayLastWeekday(_dateFormatDayInLastWeek.format(messageDate));
+      return text.dateDayLastWeekday(
+        _dateFormatDayInLastWeek.format(messageDate),
+      );
     } else {
       return _dateFormatDayBeforeLastWeek.format(messageDate);
     }
@@ -154,9 +153,9 @@ extension AppLocalizationWidgetRef on WidgetRef {
     final dateSymbols = date_intl.dateTimeSymbolMap()[text.localeName];
     final weekdays = (dateSymbols is DateSymbols)
         ? (abbreviate
-            // cSpell: ignore STANDALONESHORTWEEKDAYS, STANDALONEWEEKDAYS
-            ? dateSymbols.STANDALONESHORTWEEKDAYS
-            : dateSymbols.STANDALONEWEEKDAYS)
+              // cSpell: ignore STANDALONESHORTWEEKDAYS, STANDALONEWEEKDAYS
+              ? dateSymbols.STANDALONESHORTWEEKDAYS
+              : dateSymbols.STANDALONEWEEKDAYS)
         : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     final usedStartOfWeekDay = startOfWeekDay ?? firstDayOfWeek;

@@ -8,13 +8,11 @@ import 'offline_mime_storage_factory.dart';
 class AsyncMimeSourceFactory {
   /// Creates a new [AsyncMimeSourceFactory]
   ///
-  /// Set [isOfflineModeSupported] to `true`
+  /// Set [_isOfflineModeSupported] to `true`
   const AsyncMimeSourceFactory({
-    required bool isOfflineModeSupported,
-    OfflineMimeStorageFactory storageFactory =
-        const OfflineMimeStorageFactory(),
-  }) : _isOfflineModeSupported = isOfflineModeSupported,
-       _storageFactory = storageFactory;
+    required this._isOfflineModeSupported,
+    this._storageFactory = const OfflineMimeStorageFactory(),
+  });
 
   /// Should the generated mime source support being used in offline mode?
   final bool _isOfflineModeSupported;

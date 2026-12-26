@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
+import 'package:enough_mail_app/src/adaptive_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -75,7 +75,7 @@ class BiometricsService {
   Future<String> _getLocalizedUnlockReason(
     AppLocalizations localizations,
   ) async {
-    if (PlatformInfo.isCupertino) {
+    if (PlatformInfo.isIOS) {
       final availableBiometrics = await _localAuth.getAvailableBiometrics();
       if (availableBiometrics.contains(BiometricType.face)) {
         return localizations.securityUnlockWithFaceId;

@@ -188,74 +188,72 @@ class Settings {
     ReplyFormatPreference? replyFormatPreference,
     bool? enableBiometricLock,
     LockTimePreference? lockTimePreference,
-  }) =>
-      Settings(
-        blockExternalImages: blockExternalImages ?? this.blockExternalImages,
-        preferredComposeMailAddress:
-            preferredComposeMailAddress ?? this.preferredComposeMailAddress,
-        languageTag: languageTag ?? this.languageTag,
-        themeSettings: themeSettings ?? this.themeSettings,
-        swipeLeftToRightAction:
-            swipeLeftToRightAction ?? this.swipeLeftToRightAction,
-        swipeRightToLeftAction:
-            swipeRightToLeftAction ?? this.swipeRightToLeftAction,
-        folderNameSetting: folderNameSetting ?? this.folderNameSetting,
-        customFolderNames: customFolderNames ?? this.customFolderNames,
-        enableDeveloperMode: enableDeveloperMode ?? this.enableDeveloperMode,
-        signatureHtml: signatureHtml ?? this.signatureHtml,
-        signaturePlain: signaturePlain ?? this.signaturePlain,
-        signatureActions: signatureActions ?? this.signatureActions,
-        readReceiptDisplaySetting:
-            readReceiptDisplaySetting ?? this.readReceiptDisplaySetting,
-        defaultSender: defaultSender ?? this.defaultSender,
-        preferPlainTextMessages:
-            preferPlainTextMessages ?? this.preferPlainTextMessages,
-        urlLaunchMode: urlLaunchMode ?? this.urlLaunchMode,
-        replyFormatPreference:
-            replyFormatPreference ?? this.replyFormatPreference,
-        enableBiometricLock: enableBiometricLock ?? this.enableBiometricLock,
-        lockTimePreference: lockTimePreference ?? this.lockTimePreference,
-      );
+  }) => Settings(
+    blockExternalImages: blockExternalImages ?? this.blockExternalImages,
+    preferredComposeMailAddress:
+        preferredComposeMailAddress ?? this.preferredComposeMailAddress,
+    languageTag: languageTag ?? this.languageTag,
+    themeSettings: themeSettings ?? this.themeSettings,
+    swipeLeftToRightAction:
+        swipeLeftToRightAction ?? this.swipeLeftToRightAction,
+    swipeRightToLeftAction:
+        swipeRightToLeftAction ?? this.swipeRightToLeftAction,
+    folderNameSetting: folderNameSetting ?? this.folderNameSetting,
+    customFolderNames: customFolderNames ?? this.customFolderNames,
+    enableDeveloperMode: enableDeveloperMode ?? this.enableDeveloperMode,
+    signatureHtml: signatureHtml ?? this.signatureHtml,
+    signaturePlain: signaturePlain ?? this.signaturePlain,
+    signatureActions: signatureActions ?? this.signatureActions,
+    readReceiptDisplaySetting:
+        readReceiptDisplaySetting ?? this.readReceiptDisplaySetting,
+    defaultSender: defaultSender ?? this.defaultSender,
+    preferPlainTextMessages:
+        preferPlainTextMessages ?? this.preferPlainTextMessages,
+    urlLaunchMode: urlLaunchMode ?? this.urlLaunchMode,
+    replyFormatPreference: replyFormatPreference ?? this.replyFormatPreference,
+    enableBiometricLock: enableBiometricLock ?? this.enableBiometricLock,
+    lockTimePreference: lockTimePreference ?? this.lockTimePreference,
+  );
 
   /// Copies the settings without the signatures
   Settings withoutSignatures() => Settings(
-        blockExternalImages: blockExternalImages,
-        customFolderNames: customFolderNames,
-        defaultSender: defaultSender,
-        enableBiometricLock: enableBiometricLock,
-        enableDeveloperMode: enableDeveloperMode,
-        folderNameSetting: folderNameSetting,
-        languageTag: languageTag,
-        lockTimePreference: lockTimePreference,
-        preferPlainTextMessages: preferPlainTextMessages,
-        preferredComposeMailAddress: preferredComposeMailAddress,
-        readReceiptDisplaySetting: readReceiptDisplaySetting,
-        replyFormatPreference: replyFormatPreference,
-        signatureActions: signatureActions,
-        swipeLeftToRightAction: swipeLeftToRightAction,
-        swipeRightToLeftAction: swipeRightToLeftAction,
-        themeSettings: themeSettings,
-        urlLaunchMode: urlLaunchMode,
-      );
+    blockExternalImages: blockExternalImages,
+    customFolderNames: customFolderNames,
+    defaultSender: defaultSender,
+    enableBiometricLock: enableBiometricLock,
+    enableDeveloperMode: enableDeveloperMode,
+    folderNameSetting: folderNameSetting,
+    languageTag: languageTag,
+    lockTimePreference: lockTimePreference,
+    preferPlainTextMessages: preferPlainTextMessages,
+    preferredComposeMailAddress: preferredComposeMailAddress,
+    readReceiptDisplaySetting: readReceiptDisplaySetting,
+    replyFormatPreference: replyFormatPreference,
+    signatureActions: signatureActions,
+    swipeLeftToRightAction: swipeLeftToRightAction,
+    swipeRightToLeftAction: swipeRightToLeftAction,
+    themeSettings: themeSettings,
+    urlLaunchMode: urlLaunchMode,
+  );
 
   Settings removeLanguageTag() => Settings(
-        blockExternalImages: blockExternalImages,
-        customFolderNames: customFolderNames,
-        defaultSender: defaultSender,
-        enableBiometricLock: enableBiometricLock,
-        enableDeveloperMode: enableDeveloperMode,
-        folderNameSetting: folderNameSetting,
-        lockTimePreference: lockTimePreference,
-        preferPlainTextMessages: preferPlainTextMessages,
-        preferredComposeMailAddress: preferredComposeMailAddress,
-        readReceiptDisplaySetting: readReceiptDisplaySetting,
-        replyFormatPreference: replyFormatPreference,
-        signatureActions: signatureActions,
-        signatureHtml: signatureHtml,
-        signaturePlain: signaturePlain,
-        swipeLeftToRightAction: swipeLeftToRightAction,
-        swipeRightToLeftAction: swipeRightToLeftAction,
-        themeSettings: themeSettings,
-        urlLaunchMode: urlLaunchMode,
-      );
+    blockExternalImages: blockExternalImages,
+    customFolderNames: customFolderNames,
+    defaultSender: defaultSender,
+    enableBiometricLock: enableBiometricLock,
+    enableDeveloperMode: enableDeveloperMode,
+    folderNameSetting: folderNameSetting,
+    lockTimePreference: lockTimePreference,
+    preferPlainTextMessages: preferPlainTextMessages,
+    preferredComposeMailAddress: preferredComposeMailAddress,
+    readReceiptDisplaySetting: readReceiptDisplaySetting,
+    replyFormatPreference: replyFormatPreference,
+    signatureActions: signatureActions,
+    signatureHtml: signatureHtml,
+    signaturePlain: signaturePlain,
+    swipeLeftToRightAction: swipeLeftToRightAction,
+    swipeRightToLeftAction: swipeRightToLeftAction,
+    themeSettings: themeSettings,
+    urlLaunchMode: urlLaunchMode,
+  );
 }

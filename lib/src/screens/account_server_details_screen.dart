@@ -1,13 +1,13 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../mail/provider.dart';
 import '../util/localized_dialog_helper.dart';
@@ -37,11 +37,10 @@ class AccountServerDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accountEmail = this.accountEmail;
-    final account = this.account ??
+    final account =
+        this.account ??
         (accountEmail != null
-            ? ref.watch(
-                findRealAccountByEmailProvider(email: accountEmail),
-              )
+            ? ref.watch(findRealAccountByEmailProvider(email: accountEmail))
             : null);
     if (account == null) {
       return const MailScreenForDefaultAccount();
@@ -51,18 +50,13 @@ class AccountServerDetailsScreen extends ConsumerWidget {
     return BasePage(
       title: title ?? account.name,
       content: editor,
-      appBarActions: const [
-        _SaveButton(),
-      ],
+      appBarActions: const [_SaveButton()],
     );
   }
 }
 
 class AccountServerDetailsEditor extends StatefulHookConsumerWidget {
-  const AccountServerDetailsEditor({
-    super.key,
-    required this.account,
-  });
+  const AccountServerDetailsEditor({super.key, required this.account});
   final RealAccount account;
 
   @override
@@ -70,8 +64,9 @@ class AccountServerDetailsEditor extends StatefulHookConsumerWidget {
       _AccountServerDetailsEditorState();
 
   Future<void> testConnection(BuildContext context) async {
-    await _AccountServerDetailsEditorState._currentState
-        ?.testConnection(context);
+    await _AccountServerDetailsEditorState._currentState?.testConnection(
+      context,
+    );
   }
 }
 
@@ -87,19 +82,20 @@ class _SaveButtonState extends State<_SaveButton> {
   @override
   Widget build(BuildContext context) {
     if (_isSaving) {
-      return const PlatformProgressIndicator();
+      return const AdaptiveProgressIndicator();
     }
 
-    return PlatformIconButton(
-      icon: Icon(PlatformInfo.isCupertino
-          ? CupertinoIcons.check_mark_circled
-          : Icons.save),
+    return AdaptiveIconButton(
+      icon: Icon(
+        PlatformInfo.isIOS ? CupertinoIcons.check_mark_circled : Icons.save,
+      ),
       onPressed: () async {
         setState(() {
           _isSaving = true;
         });
-        await _AccountServerDetailsEditorState._currentState
-            ?.testConnection(context);
+        await _AccountServerDetailsEditorState._currentState?.testConnection(
+          context,
+        );
         if (mounted) {
           setState(() {
             _isSaving = false;
@@ -163,8 +159,9 @@ class _AccountServerDetailsEditorState
     UserNameBasedAuthentication? incomingAuth,
     UserNameBasedAuthentication? outgoingAuth,
   ) {
-    final incomingPassword =
-        incomingAuth is PlainAuthentication ? incomingAuth.password : null;
+    final incomingPassword = incomingAuth is PlainAuthentication
+        ? incomingAuth.password
+        : null;
     if (incomingAuth?.userName != null) {
       _userNameController.text = incomingAuth?.userName ?? '';
     }
@@ -279,12 +276,12 @@ class _AccountServerDetailsEditorState
       final outgoing = mailAccount.outgoing;
       if (mounted) {
         setState(() {
-          _incomingHostPortController.text =
-              incoming.serverConfig.port.toString();
+          _incomingHostPortController.text = incoming.serverConfig.port
+              .toString();
           _incomingServerType = incoming.serverConfig.type;
           _incomingSecurity = incoming.serverConfig.socketType;
-          _outgoingHostPortController.text =
-              outgoing.serverConfig.port.toString();
+          _outgoingHostPortController.text = outgoing.serverConfig.port
+              .toString();
           _outgoingServerType = outgoing.serverConfig.type;
           _outgoingSecurity = outgoing.serverConfig.socketType;
         });
@@ -292,9 +289,8 @@ class _AccountServerDetailsEditorState
     }
     // now try to sign in:
     final connectedAccount = await ref.read(
-      firstTimeMailClientSourceProvider(
-        account: RealAccount(mailAccount),
-      ).future,
+      firstTimeMailClientSourceProvider(account: RealAccount(mailAccount))
+          .future,
     );
 
     final mailClient = connectedAccount?.mailClient;
@@ -325,7 +321,7 @@ class _AccountServerDetailsEditorState
             padding: const EdgeInsets.all(8),
             child: Column(
               children: [
-                DecoratedPlatformTextField(
+                AdaptiveDecoratedTextField(
                   autocorrect: false,
                   controller: _emailController,
                   decoration: InputDecoration(
@@ -333,7 +329,7 @@ class _AccountServerDetailsEditorState
                     hintText: localizations.addAccountEmailHint,
                   ),
                 ),
-                DecoratedPlatformTextField(
+                AdaptiveDecoratedTextField(
                   autocorrect: false,
                   controller: _userNameController,
                   decoration: InputDecoration(
@@ -350,7 +346,7 @@ class _AccountServerDetailsEditorState
                   title: Text(localizations.accountDetailsBaseSectionTitle),
                   initiallyExpanded: true,
                   children: [
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _incomingHostDomainController,
                       decoration: InputDecoration(
@@ -358,7 +354,7 @@ class _AccountServerDetailsEditorState
                         hintText: localizations.accountDetailsIncomingHint,
                       ),
                     ),
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _outgoingHostDomainController,
                       decoration: InputDecoration(
@@ -377,10 +373,11 @@ class _AccountServerDetailsEditorState
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Text(localizations
-                              .accountDetailsIncomingServerTypeLabel),
+                          child: Text(
+                            localizations.accountDetailsIncomingServerTypeLabel,
+                          ),
                         ),
-                        PlatformDropdownButton<ServerType>(
+                        AdaptiveDropdownButton<ServerType>(
                           items: [
                             DropdownMenuItem(
                               child: Text(
@@ -399,9 +396,7 @@ class _AccountServerDetailsEditorState
                           value: _incomingServerType,
                           onChanged: (value) {
                             if (value != null) {
-                              setState(
-                                () => _incomingServerType = value,
-                              );
+                              setState(() => _incomingServerType = value);
                             }
                           },
                         ),
@@ -411,10 +406,11 @@ class _AccountServerDetailsEditorState
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Text(localizations
-                              .accountDetailsIncomingSecurityLabel),
+                          child: Text(
+                            localizations.accountDetailsIncomingSecurityLabel,
+                          ),
                         ),
-                        PlatformDropdownButton<SocketType>(
+                        AdaptiveDropdownButton<SocketType>(
                           items: [
                             DropdownMenuItem(
                               child: Text(
@@ -432,8 +428,9 @@ class _AccountServerDetailsEditorState
                             ),
                             DropdownMenuItem(
                               value: SocketType.plain,
-                              child: Text(localizations
-                                  .accountDetailsSecurityOptionNone),
+                              child: Text(
+                                localizations.accountDetailsSecurityOptionNone,
+                              ),
                             ),
                           ],
                           value: _incomingSecurity,
@@ -445,7 +442,7 @@ class _AccountServerDetailsEditorState
                         ),
                       ],
                     ),
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _incomingHostPortController,
                       keyboardType: TextInputType.number,
@@ -456,7 +453,7 @@ class _AccountServerDetailsEditorState
                         hintText: localizations.accountDetailsPortHint,
                       ),
                     ),
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _incomingUserNameController,
                       decoration: InputDecoration(
@@ -488,7 +485,7 @@ class _AccountServerDetailsEditorState
                             localizations.accountDetailsOutgoingServerTypeLabel,
                           ),
                         ),
-                        PlatformDropdownButton<ServerType>(
+                        AdaptiveDropdownButton<ServerType>(
                           items: [
                             DropdownMenuItem(
                               child: Text(
@@ -513,10 +510,11 @@ class _AccountServerDetailsEditorState
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Text(localizations
-                              .accountDetailsOutgoingSecurityLabel),
+                          child: Text(
+                            localizations.accountDetailsOutgoingSecurityLabel,
+                          ),
                         ),
-                        PlatformDropdownButton<SocketType>(
+                        AdaptiveDropdownButton<SocketType>(
                           items: [
                             DropdownMenuItem(
                               child: Text(
@@ -547,7 +545,7 @@ class _AccountServerDetailsEditorState
                         ),
                       ],
                     ),
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _outgoingHostPortController,
                       keyboardType: TextInputType.number,
@@ -558,7 +556,7 @@ class _AccountServerDetailsEditorState
                         hintText: localizations.accountDetailsPortHint,
                       ),
                     ),
-                    DecoratedPlatformTextField(
+                    AdaptiveDecoratedTextField(
                       autocorrect: false,
                       controller: _outgoingUserNameController,
                       decoration: InputDecoration(

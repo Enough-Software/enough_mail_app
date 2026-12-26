@@ -1,10 +1,10 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/cupertino.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../models/message_source.dart';
 import '../routes/routes.dart';
@@ -21,7 +21,7 @@ class CupertinoSearch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = ref.text;
 
-    return CupertinoSearchFlowTextField(
+    return AdaptiveSearchFlowTextField(
       onSubmitted: (text) => _onSearchSubmitted(ref, text.trim()),
       cancelText: localizations.actionCancel,
     );
@@ -35,9 +35,7 @@ class CupertinoSearch extends ConsumerWidget {
     final next = messageSource.search(ref.text, search);
     ref.context.pushNamed(
       Routes.messageSource,
-      pathParameters: {
-        Routes.pathParameterEmail: messageSource.account.email,
-      },
+      pathParameters: {Routes.pathParameterEmail: messageSource.account.email},
       extra: next,
     );
   }

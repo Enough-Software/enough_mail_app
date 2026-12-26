@@ -237,10 +237,7 @@ enum AppExtensionActionMechanism {
 @JsonSerializable()
 class AppExtensionAction {
   /// Creates a new [AppExtensionAction]
-  const AppExtensionAction({
-    required this.mechanism,
-    required this.url,
-  });
+  const AppExtensionAction({required this.mechanism, required this.url});
 
   /// Creates a new [AppExtensionAction] from the given [json]
   factory AppExtensionAction.fromJson(Map<String, dynamic> json) =>

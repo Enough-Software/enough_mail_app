@@ -49,8 +49,10 @@ class StringHelper {
       for (var lri = 0; lri < longerRunes.length; lri++) {
         final longRune = longerRunes[lri];
         if (shortRune == longRune) {
-          final maxIndex =
-              min(shorterRunes.length - sri, longerRunes.length - lri);
+          final maxIndex = min(
+            shorterRunes.length - sri,
+            longerRunes.length - lri,
+          );
           var length = 1;
           if (length + maxIndex > longestLengthSoFar) {
             // print('sri: $sri lri: $lri, min: $maxIndex');

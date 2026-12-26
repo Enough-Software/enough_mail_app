@@ -49,7 +49,8 @@ extension _MailboxFlagExtensions on MailboxFlag {
             return mailbox?.name ?? name;
         }
       case FolderNameSetting.custom:
-        final customNames = settings.customFolderNames ??
+        final customNames =
+            settings.customFolderNames ??
             (isVirtual
                 ? [
                     localizations.unifiedFolderInbox,

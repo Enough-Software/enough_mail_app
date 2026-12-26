@@ -1,8 +1,9 @@
 import 'package:community_material_icon/community_material_icon.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../adaptive_widgets.dart';
 
 class IconService {
   IconService._();
@@ -12,7 +13,7 @@ class IconService {
   /// Returns the singleton instance
   static IconService get instance => _instance;
 
-  static final _isCupertino = PlatformInfo.isCupertino;
+  static final _isCupertino = PlatformInfo.isIOS;
 
   IconData get share => _isCupertino ? CupertinoIcons.share : Icons.share;
   IconData get location =>

@@ -10,9 +10,9 @@ class ContactManager {
 
   /// Finds the addresses matching the given [search]
   Iterable<MailAddress> find(String search) => addresses.where(
-        (address) =>
-            address.email.contains(search) ||
-            (address.hasPersonalName &&
-                (address.personalName ?? '').contains(search)),
-      );
+    (address) =>
+        address.email.contains(search) ||
+        (address.hasPersonalName &&
+            (address.personalName ?? '').contains(search)),
+  );
 }

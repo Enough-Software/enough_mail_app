@@ -48,8 +48,10 @@ class AccountStorage {
 
   /// Saves the given [accounts] to the storage
   Future<void> saveAccounts(List<Account> accounts) {
-    final accountsJson =
-        accounts.whereType<RealAccount>().map((a) => a.toJson()).toList();
+    final accountsJson = accounts
+        .whereType<RealAccount>()
+        .map((a) => a.toJson())
+        .toList();
     final json = jsonEncode(accountsJson);
 
     return _storage.write(key: _keyAccounts, value: json);

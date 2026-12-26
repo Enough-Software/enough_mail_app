@@ -1,10 +1,10 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/menu_with_badge.dart';
 
@@ -40,7 +40,7 @@ class BasePage extends ConsumerWidget {
   final List<Widget>? appBarActions;
 
   /// The app bar.
-  final PlatformAppBar? appBar;
+  final AdaptiveNavigationBar? appBar;
 
   /// The drawer.
   final Widget? drawer;
@@ -53,7 +53,7 @@ class BasePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    PlatformAppBar? buildAppBar() {
+    AdaptiveNavigationBar? buildAppBar() {
       final title = this.title;
 
       if (title == null && subtitle == null && appBarActions == null) {
@@ -61,11 +61,10 @@ class BasePage extends ConsumerWidget {
       }
       final floatingActionButton = this.floatingActionButton;
 
-      return PlatformAppBar(
-        material: (context, platform) => MaterialAppBarData(
-          elevation: 0,
-        ),
-        cupertino: (context, platform) => CupertinoNavigationBarData(
+      return AdaptiveNavigationBar(
+        material: (context, platform) =>
+            AdaptiveMaterialAppBarData(elevation: 0),
+        cupertino: (context, platform) => AdaptiveCupertinoNavigationBarData(
           transitionBetweenRoutes: false,
           trailing: floatingActionButton == null
               ? null
@@ -79,20 +78,16 @@ class BasePage extends ConsumerWidget {
             : null,
         title: (title == null && subtitle == null)
             ? null
-            : BaseTitle(
-                title: title ?? '',
-                subtitle: subtitle,
-              ),
-        automaticallyImplyLeading: true,
+            : BaseTitle(title: title ?? '', subtitle: subtitle),
         trailingActions: appBarActions ?? [],
       );
     }
 
-    return PlatformPageScaffold(
+    return AdaptivePageScaffold(
       appBar: buildAppBar(),
       body: content,
       bottomBar: bottom,
-      material: (context, platform) => MaterialScaffoldData(
+      material: (context, platform) => AdaptiveMaterialScaffoldData(
         drawer: drawer ?? (includeDrawer ? const AppDrawer() : null),
         floatingActionButton: floatingActionButton,
         // bottomNavBar: bottom,
@@ -104,11 +99,7 @@ class BasePage extends ConsumerWidget {
 /// Renders a title consisting of a title and an optional subtitle.
 class BaseTitle extends StatelessWidget {
   /// Creates a new [BaseTitle].
-  const BaseTitle({
-    super.key,
-    required this.title,
-    this.subtitle,
-  });
+  const BaseTitle({super.key, required this.title, this.subtitle});
 
   /// The title of the app bar.
   final String title;
@@ -162,25 +153,24 @@ class SliverSingleChildHeaderDelegate extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) =>
-      Material(
-        elevation: elevation ?? 0,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: maxHeight),
-          child: Stack(
-            children: [
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                top: 0,
-                child: background ?? const SizedBox.shrink(),
-              ),
-              child,
-            ],
+  ) => Material(
+    elevation: elevation ?? 0,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: maxHeight),
+      child: Stack(
+        children: [
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            top: 0,
+            child: background ?? const SizedBox.shrink(),
           ),
-        ),
-      );
+          child,
+        ],
+      ),
+    ),
+  );
 
   @override
   double get maxExtent => kToolbarHeight + maxHeight;

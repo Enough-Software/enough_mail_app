@@ -1,10 +1,10 @@
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_flutter/enough_mail_flutter.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
 import '../models/message.dart';
@@ -38,8 +38,10 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
     _mimePart = mimePart;
     if (mimePart != null) {
       try {
-        _mediaProvider =
-            MimeMediaProviderFactory.fromMime(mimeMessage, mimePart);
+        _mediaProvider = MimeMediaProviderFactory.fromMime(
+          mimeMessage,
+          mimePart,
+        );
       } catch (e, s) {
         _mediaProvider = MimeMediaProviderFactory.fromError(
           title: ref.text.errorTitle,
@@ -62,7 +64,7 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
     if (mediaProvider == null) {
       final fallbackIcon = IconService.instance.getForMediaType(mediaType);
 
-      return PlatformTextButton(
+      return AdaptiveTextButton(
         onPressed: _isDownloading ? null : _download,
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -93,8 +95,9 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
   }
 
   Widget _buildFallbackPreview(BuildContext context, MediaProvider provider) {
-    final fallbackIcon = IconService.instance
-        .getForMediaType(MediaType.fromText(provider.mediaType));
+    final fallbackIcon = IconService.instance.getForMediaType(
+      MediaType.fromText(provider.mediaType),
+    );
 
     return _buildPreviewWidget(false, fallbackIcon, provider.name);
   }
@@ -103,64 +106,58 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
     bool includeDownloadOption,
     IconData iconData,
     String? name,
-  ) =>
-      SizedBox(
-        width: _width,
-        height: _height,
-        //color: Colors.yellow,
-        child: Stack(
-          children: [
-            Icon(
-              iconData,
-              size: _width,
-              color: Colors.grey[700],
+  ) => SizedBox(
+    width: _width,
+    height: _height,
+    //color: Colors.yellow,
+    child: Stack(
+      children: [
+        Icon(iconData, size: _width, color: Colors.grey[700]),
+        if (name != null)
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Container(
+              width: _width,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0xff000000)],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Text(
+                  name,
+                  overflow: TextOverflow.fade,
+                  style: const TextStyle(fontSize: 8, color: Colors.white),
+                ),
+              ),
             ),
-            if (name != null)
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: Container(
-                  width: _width,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0xff000000)],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Text(
-                      name,
-                      overflow: TextOverflow.fade,
-                      style: const TextStyle(fontSize: 8, color: Colors.white),
-                    ),
-                  ),
+          ),
+        if (includeDownloadOption) ...[
+          Align(
+            alignment: Alignment.topLeft,
+            child: Container(
+              width: _width,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [Color(0x00000000), Color(0xff000000)],
                 ),
               ),
-            if (includeDownloadOption) ...[
-              Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  width: _width,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [Color(0x00000000), Color(0xff000000)],
-                    ),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Icon(Icons.download_rounded, color: Colors.white),
-                  ),
-                ),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.download_rounded, color: Colors.white),
               ),
-              if (_isDownloading)
-                const Center(child: PlatformProgressIndicator()),
-            ],
-          ],
-        ),
-      );
+            ),
+          ),
+          if (_isDownloading) const Center(child: AdaptiveProgressIndicator()),
+        ],
+      ],
+    ),
+  );
   // Container(
   //   width: 80,
   //   height: 80,
@@ -223,17 +220,11 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
       if (mime != null) {
         final message = Message.embedded(mime, widget.message);
 
-        return context.pushNamed(
-          Routes.mailDetails,
-          extra: message,
-        );
+        return context.pushNamed(Routes.mailDetails, extra: message);
       }
     }
 
-    return context.pushNamed(
-      Routes.interactiveMedia,
-      extra: media,
-    );
+    return context.pushNamed(Routes.interactiveMedia, extra: media);
   }
 
   Widget _buildInteractiveFallback(
@@ -242,8 +233,9 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
   ) {
     final sizeText = ref.formatMemory(mediaProvider.size);
     final localizations = ref.text;
-    final iconData = IconService.instance
-        .getForMediaType(MediaType.fromText(mediaProvider.mediaType));
+    final iconData = IconService.instance.getForMediaType(
+      MediaType.fromText(mediaProvider.mediaType),
+    );
 
     return Material(
       child: Padding(
@@ -251,24 +243,16 @@ class _AttachmentChipState extends ConsumerState<AttachmentChip> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(iconData),
-            ),
+            Padding(padding: const EdgeInsets.all(8), child: Icon(iconData)),
             Text(
               mediaProvider.name,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             if (sizeText != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(sizeText),
-              ),
-            PlatformTextButton(
+              Padding(padding: const EdgeInsets.all(8), child: Text(sizeText)),
+            AdaptiveTextButton(
               child: Text(localizations.attachmentActionOpen),
-              onPressed: () => InteractiveMediaScreen.share(
-                mediaProvider,
-              ),
+              onPressed: () => InteractiveMediaScreen.share(mediaProvider),
             ),
           ],
         ),

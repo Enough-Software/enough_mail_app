@@ -32,11 +32,7 @@ class UiSettingsElement {
 
   /// Creates a new [UiSettingsElement] as a divider
   UiSettingsElement.divider()
-      : this(
-          title: '',
-          onTap: null,
-          type: UiSettingsType.divider,
-        );
+    : this(title: '', onTap: null, type: UiSettingsType.divider);
 
   /// The title of the element
   final String title;

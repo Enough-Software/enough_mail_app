@@ -13,12 +13,7 @@ enum GravatarImage {
   blank,
 }
 
-enum GravatarRating {
-  g,
-  pg,
-  r,
-  x,
-}
+enum GravatarRating { g, pg, r, x }
 
 class Gravatar {
   static String imageUrl(

@@ -58,12 +58,12 @@ class ExpansionWrap extends RenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) => RenderExpansionWrap(
-        maxRuns: maxRuns,
-        spacing: spacing,
-        runSpacing: runSpacing,
-        isExpanded: isExpanded,
-        indicatorPosition: indicatorPosition,
-      );
+    maxRuns: maxRuns,
+    spacing: spacing,
+    runSpacing: runSpacing,
+    isExpanded: isExpanded,
+    indicatorPosition: indicatorPosition,
+  );
 
   @override
   void updateRenderObject(
@@ -267,14 +267,14 @@ class RenderExpansionWrap extends RenderBox {
   RenderExpansionWrap({
     required int? maxRuns,
     required double spacing,
-    required runSpacing,
+    required double runSpacing,
     required bool isExpanded,
     required ExpansionWrapIndicatorPosition indicatorPosition,
-  })  : _maxRuns = maxRuns,
-        _spacing = spacing,
-        _runSpacing = runSpacing,
-        _isExpanded = isExpanded,
-        _indicatorPosition = indicatorPosition;
+  }) : _maxRuns = maxRuns,
+       _spacing = spacing,
+       _runSpacing = runSpacing,
+       _isExpanded = isExpanded,
+       _indicatorPosition = indicatorPosition;
 
   int? _maxRuns;
   set maxRuns(int? value) {
@@ -510,12 +510,15 @@ class RenderExpansionWrap extends RenderBox {
     }
     final spacing = _spacing;
     final runSpacing = _runSpacing;
-    final compressIndicatorSize =
-        _layoutBox(compressIndicator, looseConstraints);
+    final compressIndicatorSize = _layoutBox(
+      compressIndicator,
+      looseConstraints,
+    );
     final expandIndicatorSize = _layoutBox(expandIndicator, looseConstraints);
     final indicator = expanded ? compressIndicator : expandIndicator;
-    final indicatorSize =
-        expanded ? compressIndicatorSize : expandIndicatorSize;
+    final indicatorSize = expanded
+        ? compressIndicatorSize
+        : expandIndicatorSize;
     final indicatorWith = indicatorSize.width;
     final originalMaxRuns = _maxRuns ?? double.maxFinite.floor();
     final maxRuns = expanded ? double.maxFinite.floor() : originalMaxRuns;
@@ -563,8 +566,8 @@ class RenderExpansionWrap extends RenderBox {
                   indicator.parentData.toWrapParentData().._isVisible = true;
               final dx =
                   _indicatorPosition == ExpansionWrapIndicatorPosition.border
-                      ? availableWidth - indicatorWith
-                      : currentRunWidth + spacing;
+                  ? availableWidth - indicatorWith
+                  : currentRunWidth + spacing;
               indicatorParentData.offset = Offset(
                 dx,
                 currentRunY + (currentRunHeight - indicatorSize.height) / 2,
@@ -606,10 +609,12 @@ class RenderExpansionWrap extends RenderBox {
       indicator.parentData.isVisible = false;
     }
     size = crossAxisMaxInCompressedState != null
-        ? constraints
-            .constrain(Size(maxRunWidth, crossAxisMaxInCompressedState))
-        : constraints
-            .constrain(Size(maxRunWidth, currentRunY + currentRunHeight));
+        ? constraints.constrain(
+            Size(maxRunWidth, crossAxisMaxInCompressedState),
+          )
+        : constraints.constrain(
+            Size(maxRunWidth, currentRunY + currentRunHeight),
+          );
   }
 
   @override
@@ -638,7 +643,8 @@ class RenderExpansionWrap extends RenderBox {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     for (final RenderBox child in _allChildren) {
       final parentData = child.parentData;
-      final bool isHit = parentData is _WrapParentData &&
+      final bool isHit =
+          parentData is _WrapParentData &&
           parentData._isVisible &&
           result.addWithPaintOffset(
             offset: parentData.offset,

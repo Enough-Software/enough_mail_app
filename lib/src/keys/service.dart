@@ -31,10 +31,7 @@ class KeyService {
 
     const giphyApiKey = String.fromEnvironment('GIPHY_API_KEY');
     _giphy = giphyApiKey.isEmpty ? null : giphyApiKey;
-    addOauth(
-      'imap.gmail.com',
-      const String.fromEnvironment('OAUTH_GMAIL'),
-    );
+    addOauth('imap.gmail.com', const String.fromEnvironment('OAUTH_GMAIL'));
     addOauth(
       'outlook.office365.com',
       const String.fromEnvironment('OAUTH_OUTLOOK'),

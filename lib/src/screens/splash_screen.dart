@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../settings/theme/provider.dart';
 
@@ -25,15 +25,16 @@ class SplashScreen extends ConsumerWidget {
     final text = texts[index];
     final timeOfDay = TimeOfDay.now();
     final isNight = timeOfDay.hour >= 22 || timeOfDay.hour <= 6;
-    final splashColor =
-        isNight ? Colors.black87 : ref.watch(defaultColorSeedProvider);
+    final splashColor = isNight
+        ? Colors.black87
+        : ref.watch(defaultColorSeedProvider);
     final textColor = isNight
         ? Colors.white
         : ThemeData.estimateBrightnessForColor(splashColor) == Brightness.dark
-            ? Colors.white
-            : Colors.black87;
+        ? Colors.white
+        : Colors.black87;
 
-    return PlatformScaffold(
+    return AdaptiveRootScaffold(
       body: Container(
         color: splashColor,
         child: Center(

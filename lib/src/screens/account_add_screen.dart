@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../extensions/extensions.dart';
 import '../hoster/service.dart';
 import '../localization/app_localizations.g.dart';
@@ -27,9 +27,7 @@ import 'base.dart';
 /// Adds a new account
 class AccountAddScreen extends ConsumerStatefulWidget {
   /// Creates a new [AccountAddScreen]
-  const AccountAddScreen({
-    super.key,
-  });
+  const AccountAddScreen({super.key});
 
   @override
   ConsumerState<AccountAddScreen> createState() => _AccountAddScreenState();
@@ -67,16 +65,16 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
   ) async {
     final selectedHoster =
         await ModelBottomSheetHelper.showModalBottomSheet<MailHoster>(
-      context,
-      localizations.accountProviderStepTitle,
-      MailHosterSelector(
-        onSelected: (hoster) {
-          context.pop(hoster);
-        },
-      ),
-      useScrollView: false,
-      appBarActions: [],
-    );
+          context,
+          localizations.accountProviderStepTitle,
+          MailHosterSelector(
+            onSelected: (hoster) {
+              context.pop(hoster);
+            },
+          ),
+          useScrollView: false,
+          appBarActions: [],
+        );
     if (selectedHoster != null) {
       // a standard hoster has been chosen,
       // now query the password or start the oauth process:
@@ -144,7 +142,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
       content: Column(
         children: [
           Expanded(
-            child: PlatformStepper(
+            child: AdaptiveStepper(
               onStepContinue: _isContinueAvailable
                   ? () async {
                       final step = _currentStep + 1;
@@ -263,9 +261,8 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
         config: mailHoster.clientConfig,
       );
       final connectedAccount = await ref.read(
-        firstTimeMailClientSourceProvider(
-          account: RealAccount(mailAccount),
-        ).future,
+        firstTimeMailClientSourceProvider(account: RealAccount(mailAccount))
+            .future,
       );
       _mailClient = connectedAccount?.mailClient;
       final isVerified = _mailClient?.isConnected ?? false;
@@ -309,9 +306,8 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
       config: mailHoster.clientConfig,
     );
     final connectedAccount = await ref.read(
-      firstTimeMailClientSourceProvider(
-        account: RealAccount(mailAccount),
-      ).future,
+      firstTimeMailClientSourceProvider(account: RealAccount(mailAccount))
+          .future,
     );
     _mailClient = connectedAccount?.mailClient;
 
@@ -346,7 +342,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
       ..userName = _userNameController.text.trim();
     ref.read(realAccountsProvider.notifier).addAccount(account);
 
-    if (PlatformInfo.isCupertino) {
+    if (PlatformInfo.isIOS) {
       context.goNamed(Routes.appDrawer);
       unawaited(
         context.pushNamed(
@@ -379,7 +375,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
               ),
         content: Column(
           children: [
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               autocorrect: false,
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
@@ -434,7 +430,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  child: const PlatformProgressIndicator(),
+                  child: const AdaptiveProgressIndicator(),
                 ),
                 Expanded(
                   child: Text(
@@ -463,7 +459,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
                     _emailController.text,
                   ),
                 ),
-                PlatformElevatedButton(
+                AdaptiveFilledButton(
                   child: Text(localizations.addAccountEditManuallyAction),
                   onPressed: () =>
                       _navigateToManualSettings(context, localizations),
@@ -482,93 +478,88 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
     BuildContext context,
     String? appSpecificPasswordSetupUrl,
     AppExtensionActionDescription? extensionForgotPassword,
-  ) =>
-      Column(
-        children: [
-          if (oauthClient != null)
-            ..._buildOauthAuthenticationSection(
-              localizations,
-              mailHoster,
-              context,
-              oauthClient,
-              appSpecificPasswordSetupUrl,
-            )
-          else if (mailHoster.appSpecificPasswordSetupUrl != null)
-            ..._buildAppSpecificPasswordSection(localizations, mailHoster),
-          if (mailHoster.appSpecificPasswordSetupUrl == null ||
-              (_isApplicationSpecificPasswordAcknowledged ?? false))
-            PasswordField(
-              controller: _passwordController,
-              cupertinoShowLabel: false,
-              onChanged: (value) {
-                final bool isValid = value.isNotEmpty &&
-                    (_mailHoster?.clientConfig != null || _isManualSettings);
-                if (isValid != _isContinueAvailable) {
-                  setState(() {
-                    _isContinueAvailable = isValid;
-                  });
-                }
-              },
-              autofocus: true,
-              labelText: localizations.addAccountPasswordLabel,
-              hintText: localizations.addAccountPasswordHint,
-              onSubmitted: (value) {
-                if (_isContinueAvailable) {
-                  _onStepProgressed(2);
-                }
-              },
-            ),
-          PlatformTextButton(
-            onPressed: () => _navigateToManualSettings(context, localizations),
-            child: Text(
-              localizations.addAccountResolvedSettingsWrongAction(
-                _mailHoster?.displayName ?? '<unknown>',
-              ),
-            ),
+  ) => Column(
+    children: [
+      if (oauthClient != null)
+        ..._buildOauthAuthenticationSection(
+          localizations,
+          mailHoster,
+          context,
+          oauthClient,
+          appSpecificPasswordSetupUrl,
+        )
+      else if (mailHoster.appSpecificPasswordSetupUrl != null)
+        ..._buildAppSpecificPasswordSection(localizations, mailHoster),
+      if (mailHoster.appSpecificPasswordSetupUrl == null ||
+          (_isApplicationSpecificPasswordAcknowledged ?? false))
+        PasswordField(
+          controller: _passwordController,
+          cupertinoShowLabel: false,
+          onChanged: (value) {
+            final bool isValid =
+                value.isNotEmpty &&
+                (_mailHoster?.clientConfig != null || _isManualSettings);
+            if (isValid != _isContinueAvailable) {
+              setState(() {
+                _isContinueAvailable = isValid;
+              });
+            }
+          },
+          autofocus: true,
+          labelText: localizations.addAccountPasswordLabel,
+          hintText: localizations.addAccountPasswordHint,
+          onSubmitted: (value) {
+            if (_isContinueAvailable) {
+              _onStepProgressed(2);
+            }
+          },
+        ),
+      AdaptiveTextButton(
+        onPressed: () => _navigateToManualSettings(context, localizations),
+        child: Text(
+          localizations.addAccountResolvedSettingsWrongAction(
+            _mailHoster?.displayName ?? '<unknown>',
           ),
-          if (extensionForgotPassword != null)
-            PlatformTextButton(
-              onPressed: () {
-                final languageCode = localizations.localeName;
-                final url = (extensionForgotPassword.action?.url ?? '')
-                    .replaceAll('{user.email}', _emailController.text)
-                    .replaceAll('{language}', languageCode);
-                launcher.launchUrl(Uri.parse(url));
-              },
-              child: Text(
-                extensionForgotPassword.getLabel(localizations.localeName) ??
-                    '',
-              ),
-            ),
-        ],
-      );
+        ),
+      ),
+      if (extensionForgotPassword != null)
+        AdaptiveTextButton(
+          onPressed: () {
+            final languageCode = localizations.localeName;
+            final url = (extensionForgotPassword.action?.url ?? '')
+                .replaceAll('{user.email}', _emailController.text)
+                .replaceAll('{language}', languageCode);
+            launcher.launchUrl(Uri.parse(url));
+          },
+          child: Text(
+            extensionForgotPassword.getLabel(localizations.localeName) ?? '',
+          ),
+        ),
+    ],
+  );
 
   List<Widget> _buildAppSpecificPasswordSection(
     AppLocalizations localizations,
     MailHoster mailHoster,
-  ) =>
-      [
-        Text(localizations.addAccountApplicationPasswordRequiredInfo),
-        PlatformTextButton(
-          onPressed: () async {
-            await launcher.launchUrl(
-              Uri.parse(mailHoster.appSpecificPasswordSetupUrl ?? ''),
-            );
-          },
-          child: Text(
-            localizations.addAccountApplicationPasswordRequiredButton,
-          ),
-        ),
-        PlatformCheckboxListTile(
-          onChanged: (value) => setState(
-            () => _isApplicationSpecificPasswordAcknowledged = value,
-          ),
-          value: _isApplicationSpecificPasswordAcknowledged,
-          title: Text(
-            localizations.addAccountApplicationPasswordRequiredAcknowledged,
-          ),
-        ),
-      ];
+  ) => [
+    Text(localizations.addAccountApplicationPasswordRequiredInfo),
+    AdaptiveTextButton(
+      onPressed: () async {
+        await launcher.launchUrl(
+          Uri.parse(mailHoster.appSpecificPasswordSetupUrl ?? ''),
+        );
+      },
+      child: Text(localizations.addAccountApplicationPasswordRequiredButton),
+    ),
+    AdaptiveCheckboxListTile(
+      onChanged: (value) =>
+          setState(() => _isApplicationSpecificPasswordAcknowledged = value),
+      value: _isApplicationSpecificPasswordAcknowledged,
+      title: Text(
+        localizations.addAccountApplicationPasswordRequiredAcknowledged,
+      ),
+    ),
+  ];
 
   List<Widget> _buildOauthAuthenticationSection(
     AppLocalizations localizations,
@@ -576,168 +567,148 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
     BuildContext context,
     OauthClient oauthClient,
     String? appSpecificPasswordSetupUrl,
-  ) =>
-      [
-        // The user can continue to sign in with the provider
-        // or by using an app-specific password
-        Text(
-          localizations.addAccountOauthOptionsText(
-            mailHoster.displayName ?? '<unknown>',
-          ),
+  ) => [
+    // The user can continue to sign in with the provider
+    // or by using an app-specific password
+    Text(
+      localizations.addAccountOauthOptionsText(
+        mailHoster.displayName ?? '<unknown>',
+      ),
+    ),
+    FittedBox(
+      child: mailHoster.buildSignInButton(
+        ref,
+        onPressed: () =>
+            _loginWithOAuth(mailHoster, oauthClient, _emailController.text),
+        isSignInButton: true,
+      ),
+    ),
+    if (appSpecificPasswordSetupUrl != null) ...[
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(localizations.addAccountOauthSignInWithAppPassword),
+      ),
+      AdaptiveTextButton(
+        onPressed: () async {
+          await launcher.launchUrl(Uri.parse(appSpecificPasswordSetupUrl));
+        },
+        child: Text(localizations.addAccountApplicationPasswordRequiredButton),
+      ),
+      AdaptiveCheckboxListTile(
+        onChanged: (value) =>
+            setState(() => _isApplicationSpecificPasswordAcknowledged = value),
+        value: _isApplicationSpecificPasswordAcknowledged,
+        title: Text(
+          localizations.addAccountApplicationPasswordRequiredAcknowledged,
         ),
-        FittedBox(
-          child: mailHoster.buildSignInButton(
-            ref,
-            onPressed: () => _loginWithOAuth(
-              mailHoster,
-              oauthClient,
-              _emailController.text,
-            ),
-            isSignInButton: true,
-          ),
-        ),
-        if (appSpecificPasswordSetupUrl != null) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              localizations.addAccountOauthSignInWithAppPassword,
-            ),
-          ),
-          PlatformTextButton(
-            onPressed: () async {
-              await launcher.launchUrl(Uri.parse(appSpecificPasswordSetupUrl));
-            },
-            child: Text(
-              localizations.addAccountApplicationPasswordRequiredButton,
-            ),
-          ),
-          PlatformCheckboxListTile(
-            onChanged: (value) => setState(
-              () => _isApplicationSpecificPasswordAcknowledged = value,
-            ),
-            value: _isApplicationSpecificPasswordAcknowledged,
-            title: Text(
-              localizations.addAccountApplicationPasswordRequiredAcknowledged,
-            ),
-          ),
-        ],
-      ];
+      ),
+    ],
+  ];
 
   Step _buildAccountSetupStep(
     BuildContext context,
     AppLocalizations localizations,
-  ) =>
-      Step(
-        title: Text(_isAccountVerified
-            ? localizations.addAccountSetupAccountStep
-            : localizations.addAccountVerificationStep),
-        content: Column(
-          children: [
-            if (_isAccountVerifying)
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    child: const PlatformProgressIndicator(),
+  ) => Step(
+    title: Text(
+      _isAccountVerified
+          ? localizations.addAccountSetupAccountStep
+          : localizations.addAccountVerificationStep,
+    ),
+    content: Column(
+      children: [
+        if (_isAccountVerifying)
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                child: const AdaptiveProgressIndicator(),
+              ),
+              Expanded(
+                child: Text(
+                  localizations.addAccountVerifyingSettingsLabel(
+                    _emailController.text,
                   ),
-                  Expanded(
-                    child: Text(
-                      localizations.addAccountVerifyingSettingsLabel(
-                        _emailController.text,
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            else if (_isAccountVerified)
-              ..._buildAccountVerifiedSection(localizations)
-            else
-              ..._buildAccountVerificationFailedSection(localizations),
-          ],
-        ),
-      );
+                ),
+              ),
+            ],
+          )
+        else if (_isAccountVerified)
+          ..._buildAccountVerifiedSection(localizations)
+        else
+          ..._buildAccountVerificationFailedSection(localizations),
+      ],
+    ),
+  );
 
   List<Widget> _buildAccountVerificationFailedSection(
     AppLocalizations localizations,
-  ) =>
-      [
-        Text(
-          localizations.addAccountVerifyingFailedInfo(
-            _emailController.text,
-          ),
+  ) => [
+    Text(localizations.addAccountVerifyingFailedInfo(_emailController.text)),
+    if (_mailHoster?.manualImapAccessSetupUrl != null) ...[
+      Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        child: Text(localizations.accountAddImapAccessSetupMightBeRequired),
+      ),
+      AdaptiveTextButton(
+        child: Text(localizations.addAccountSetupImapAccessButtonLabel),
+        onPressed: () => launcher.launchUrl(
+          Uri.parse(_mailHoster?.manualImapAccessSetupUrl ?? ''),
         ),
-        if (_mailHoster?.manualImapAccessSetupUrl != null) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
-            child: Text(
-              localizations.accountAddImapAccessSetupMightBeRequired,
-            ),
-          ),
-          PlatformTextButton(
-            child: Text(
-              localizations.addAccountSetupImapAccessButtonLabel,
-            ),
-            onPressed: () => launcher.launchUrl(
-              Uri.parse(_mailHoster?.manualImapAccessSetupUrl ?? ''),
-            ),
-          ),
-        ],
-      ];
+      ),
+    ],
+  ];
 
   List<Widget> _buildAccountVerifiedSection(AppLocalizations localizations) => [
-        Text(
-          localizations.addAccountVerifyingSuccessInfo(
-            _emailController.text,
-          ),
-        ),
-        DecoratedPlatformTextField(
-          controller: _userNameController,
-          keyboardType: TextInputType.text,
-          textCapitalization: TextCapitalization.words,
-          onChanged: (value) {
-            final bool isValid = value.trim().isNotEmpty &&
-                _accountNameController.text.trim().isNotEmpty;
-            if (isValid != _isContinueAvailable) {
-              setState(() {
-                _isContinueAvailable = isValid;
-              });
-            }
-          },
-          decoration: InputDecoration(
-            labelText: localizations.addAccountNameOfUserLabel,
-            hintText: localizations.addAccountNameOfUserHint,
-            icon: const Icon(Icons.account_circle),
-          ),
-          autofocus: true,
-          cupertinoAlignLabelOnTop: true,
-          onSubmitted: (_) => _accountNameNode.requestFocus(),
-        ),
-        DecoratedPlatformTextField(
-          focusNode: _accountNameNode,
-          controller: _accountNameController,
-          keyboardType: TextInputType.text,
-          onChanged: (value) {
-            final bool isValid =
-                value.isNotEmpty && _userNameController.text.trim().isNotEmpty;
-            if (isValid != _isContinueAvailable) {
-              setState(() {
-                _isContinueAvailable = isValid;
-              });
-            }
-          },
-          decoration: InputDecoration(
-            labelText: localizations.addAccountNameOfAccountLabel,
-            hintText: localizations.addAccountNameOfAccountHint,
-            icon: const Icon(Icons.email),
-          ),
-          cupertinoAlignLabelOnTop: true,
-          onSubmitted: (_) {
-            if (_isContinueAvailable) {
-              _onStepProgressed(3);
-            }
-          },
-        ),
-      ];
+    Text(localizations.addAccountVerifyingSuccessInfo(_emailController.text)),
+    AdaptiveDecoratedTextField(
+      controller: _userNameController,
+      keyboardType: TextInputType.text,
+      textCapitalization: TextCapitalization.words,
+      onChanged: (value) {
+        final bool isValid =
+            value.trim().isNotEmpty &&
+            _accountNameController.text.trim().isNotEmpty;
+        if (isValid != _isContinueAvailable) {
+          setState(() {
+            _isContinueAvailable = isValid;
+          });
+        }
+      },
+      decoration: InputDecoration(
+        labelText: localizations.addAccountNameOfUserLabel,
+        hintText: localizations.addAccountNameOfUserHint,
+        icon: const Icon(Icons.account_circle),
+      ),
+      autofocus: true,
+      cupertinoAlignLabelOnTop: true,
+      onSubmitted: (_) => _accountNameNode.requestFocus(),
+    ),
+    AdaptiveDecoratedTextField(
+      focusNode: _accountNameNode,
+      controller: _accountNameController,
+      keyboardType: TextInputType.text,
+      onChanged: (value) {
+        final bool isValid =
+            value.isNotEmpty && _userNameController.text.trim().isNotEmpty;
+        if (isValid != _isContinueAvailable) {
+          setState(() {
+            _isContinueAvailable = isValid;
+          });
+        }
+      },
+      decoration: InputDecoration(
+        labelText: localizations.addAccountNameOfAccountLabel,
+        hintText: localizations.addAccountNameOfAccountHint,
+        icon: const Icon(Icons.email),
+      ),
+      cupertinoAlignLabelOnTop: true,
+      onSubmitted: (_) {
+        if (_isContinueAvailable) {
+          _onStepProgressed(3);
+        }
+      },
+    ),
+  ];
 
   void _onMailHosterChanged(MailHoster provider, String email) {
     final email = _emailController.text.trim();

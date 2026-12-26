@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../hoster/service.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
@@ -39,7 +39,7 @@ class AccountEditScreen extends HookConsumerWidget {
       findRealAccountByEmailProvider(email: accountEmail),
     );
     if (account == null) {
-      return Center(child: PlatformCircularProgressIndicator());
+      return Center(child: AdaptiveCircularProgressIndicator());
     }
     final unifiedAccount = ref.watch(unifiedAccountProvider);
     final localizations = ref.text;
@@ -78,14 +78,14 @@ class AccountEditScreen extends HookConsumerWidget {
                   if (isRetryingToConnectState.value)
                     const Padding(
                       padding: EdgeInsets.all(8),
-                      child: PlatformProgressIndicator(),
+                      child: AdaptiveProgressIndicator(),
                     )
                   else
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: PlatformTextButtonIcon(
+                          child: AdaptiveTextButtonIcon(
                             onPressed: () => _reconnect(
                               context,
                               ref,
@@ -101,7 +101,7 @@ class AccountEditScreen extends HookConsumerWidget {
                           ),
                         ),
                         Expanded(
-                          child: PlatformTextButton(
+                          child: AdaptiveTextButton(
                             onPressed: () => _updateAuthentication(
                               context,
                               ref,
@@ -119,7 +119,7 @@ class AccountEditScreen extends HookConsumerWidget {
                     ),
                   const Divider(),
                 ],
-                DecoratedPlatformTextField(
+                AdaptiveDecoratedTextField(
                   controller: accountNameController,
                   decoration: InputDecoration(
                     labelText: localizations.addAccountNameOfAccountLabel,
@@ -130,7 +130,7 @@ class AccountEditScreen extends HookConsumerWidget {
                     await saveAccounts();
                   },
                 ),
-                DecoratedPlatformTextField(
+                AdaptiveDecoratedTextField(
                   controller: userNameController,
                   decoration: InputDecoration(
                     labelText: localizations.addAccountNameOfUserLabel,
@@ -142,7 +142,7 @@ class AccountEditScreen extends HookConsumerWidget {
                   },
                 ),
                 if (unifiedAccount != null)
-                  PlatformCheckboxListTile(
+                  AdaptiveCheckboxListTile(
                     value: !account.excludeFromUnified,
                     onChanged: (value) async {
                       final exclude = (value == false);
@@ -189,7 +189,7 @@ class AccountEditScreen extends HookConsumerWidget {
                       );
                       ref.read(realAccountsProvider.notifier).save();
                     },
-                    child: PlatformListTile(
+                    child: AdaptiveListTile(
                       title: Text(alias.toString()),
                       onTap: () {
                         showDialog(
@@ -203,7 +203,7 @@ class AccountEditScreen extends HookConsumerWidget {
                       },
                     ),
                   ),
-                PlatformTextButtonIcon(
+                AdaptiveTextButtonIcon(
                   icon: Icon(iconService.add),
                   label: Text(localizations.editAccountAddAliasAction),
                   onPressed: () {
@@ -221,15 +221,15 @@ class AccountEditScreen extends HookConsumerWidget {
                   },
                 ),
                 // section to test plus alias support
-                PlatformCheckboxListTile(
+                AdaptiveCheckboxListTile(
                   value: account.supportsPlusAliases,
                   onChanged: null,
                   title: Text(localizations.editAccountPlusAliasesSupported),
                 ),
-                PlatformTextButton(
+                AdaptiveTextButton(
                   child: Text(localizations.editAccountCheckPlusAliasAction),
                   onPressed: () async {
-                    final result = await showPlatformDialog<bool>(
+                    final result = await showAdaptivePlatformDialog<bool>(
                       context: context,
                       builder: (context) =>
                           _PlusAliasTestingDialog(account: account),
@@ -249,7 +249,7 @@ class AccountEditScreen extends HookConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: PlatformCheckboxListTile(
+                      child: AdaptiveCheckboxListTile(
                         value: account.bccMyself,
                         onChanged: (value) async {
                           final bccMyself = value ?? false;
@@ -259,8 +259,8 @@ class AccountEditScreen extends HookConsumerWidget {
                         title: Text(localizations.editAccountBccMyself),
                       ),
                     ),
-                    PlatformIconButton(
-                      icon: Icon(CommonPlatformIcons.info),
+                    AdaptiveIconButton(
+                      icon: Icon(AdaptiveIcons.info),
                       onPressed: () => LocalizedDialogHelper.showTextDialog(
                         ref,
                         localizations.editAccountBccMyselfDescriptionTitle,
@@ -271,7 +271,7 @@ class AccountEditScreen extends HookConsumerWidget {
                 ),
 
                 const Divider(),
-                PlatformTextButtonIcon(
+                AdaptiveTextButtonIcon(
                   onPressed: () => context.pushNamed(
                     Routes.accountServerDetails,
                     pathParameters: {Routes.pathParameterEmail: account.email},
@@ -282,15 +282,14 @@ class AccountEditScreen extends HookConsumerWidget {
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: PlatformTextButtonIcon(
+                  child: AdaptiveTextButtonIcon(
                     backgroundColor: Colors.red,
                     style: TextButton.styleFrom(backgroundColor: Colors.red),
                     icon: const Icon(Icons.delete, color: Colors.white),
                     label: Text(
                       localizations.editAccountDeleteAccountAction,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.copyWith(color: Colors.white),
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: Colors.white),
                     ),
                     onPressed: () async {
                       final result =
@@ -325,7 +324,7 @@ class AccountEditScreen extends HookConsumerWidget {
                   const Divider(),
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: PlatformCheckboxListTile(
+                    child: AdaptiveCheckboxListTile(
                       value: account.enableLogging,
                       title: Text(localizations.editAccountEnableLogging),
                       onChanged: (value) {
@@ -377,7 +376,7 @@ class AccountEditScreen extends HookConsumerWidget {
       final result = await LocalizedDialogHelper.showWidgetDialog(
         ref,
         _PasswordUpdateDialog(authentication: mutableAuth),
-        defaultActions: DialogActions.okAndCancel,
+        defaultActions: AdaptiveDialogActions.okAndCancel,
       );
       if (result == true) {
         final mailAccount = account.mailAccount;
@@ -608,13 +607,13 @@ class _PlusAliasTestingDialogState
   Widget build(BuildContext context) {
     final localizations = ref.text;
 
-    return PlatformAlertDialog(
+    return AdaptiveAlertDialogBuilder(
       title: Text(
         localizations.editAccountTestPlusAliasTitle(widget.account.name),
       ),
       content: SizedBox(
         width: double.maxFinite,
-        child: PlatformStepper(
+        child: AdaptiveStepper(
           onStepCancel: _step == 3 ? null : () => context.pop(),
           onStepContinue: !_isContinueAvailable
               ? null
@@ -665,7 +664,7 @@ class _PlusAliasTestingDialogState
               title: Text(
                 localizations.editAccountTestPlusAliasStepTestingTitle,
               ),
-              content: const Center(child: PlatformProgressIndicator()),
+              content: const Center(child: AdaptiveProgressIndicator()),
               isActive: _step == 1,
             ),
             Step(
@@ -742,21 +741,21 @@ class _AliasEditDialogState extends ConsumerState<_AliasEditDialog> {
   Widget build(BuildContext context) {
     final localizations = ref.text;
 
-    return PlatformAlertDialog(
+    return AdaptiveAlertDialogBuilder(
       title: Text(
         widget.isNewAlias
             ? localizations.editAccountAddAliasTitle
             : localizations.editAccountEditAliasTitle,
       ),
       content: _isSaving
-          ? const PlatformProgressIndicator()
+          ? const AdaptiveProgressIndicator()
           : _buildContent(localizations),
       actions: [
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionCancel),
           onPressed: () => context.pop(),
         ),
-        PlatformTextButton(
+        AdaptiveTextButton(
           onPressed: _isEmailValid
               ? () {
                   setState(() {
@@ -785,14 +784,14 @@ class _AliasEditDialogState extends ConsumerState<_AliasEditDialog> {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      DecoratedPlatformTextField(
+      AdaptiveDecoratedTextField(
         controller: _nameController,
         decoration: InputDecoration(
           labelText: localizations.editAccountEditAliasNameLabel,
           hintText: localizations.addAccountNameOfUserHint,
         ),
       ),
-      DecoratedPlatformTextField(
+      AdaptiveDecoratedTextField(
         controller: _emailController,
         decoration: InputDecoration(
           labelText: localizations.editAccountEditAliasEmailLabel,

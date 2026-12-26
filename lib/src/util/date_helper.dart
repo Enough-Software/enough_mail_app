@@ -58,16 +58,15 @@ class DateHelper {
     } else {
       _thisWeek = _today.weekday > firstDayOfWeek
           ? _today.subtract(Duration(days: _today.weekday - firstDayOfWeek))
-          : _today
-              .subtract(Duration(days: _today.weekday + 7 - firstDayOfWeek));
+          : _today.subtract(
+              Duration(days: _today.weekday + 7 - firstDayOfWeek),
+            );
     }
     _lastWeek = _thisWeek.subtract(const Duration(days: 7));
   }
 
   /// Determines the date section of the given [localTime]
-  DateSectionRange determineDateSection(
-    DateTime localTime,
-  ) {
+  DateSectionRange determineDateSection(DateTime localTime) {
     if (_today.weekday != DateTime.now().weekday) {
       _setupDates();
     }
@@ -75,8 +74,8 @@ class DateHelper {
       return localTime.isBefore(_tomorrow)
           ? DateSectionRange.today
           : localTime.isBefore(_dayAfterTomorrow)
-              ? DateSectionRange.tomorrow
-              : DateSectionRange.future;
+          ? DateSectionRange.tomorrow
+          : DateSectionRange.future;
     }
     if (localTime.isAfter(_yesterday)) {
       return DateSectionRange.yesterday;

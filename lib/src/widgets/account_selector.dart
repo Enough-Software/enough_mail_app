@@ -1,9 +1,9 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 
 class AccountSelector extends ConsumerWidget {
   const AccountSelector({
@@ -23,13 +23,15 @@ class AccountSelector extends ConsumerWidget {
         ? allAccounts.where((account) => !account.hasError).toList()
         : allAccounts;
 
-    return PlatformDropdownButton<RealAccount>(
+    return AdaptiveDropdownButton<RealAccount>(
       value: account,
       items: accounts
-          .map((account) => DropdownMenuItem<RealAccount>(
-                value: account,
-                child: Text(account.name),
-              ))
+          .map(
+            (account) => DropdownMenuItem<RealAccount>(
+              value: account,
+              child: Text(account.name),
+            ),
+          )
           .toList(),
       onChanged: (account) {
         if (account != null) {

@@ -1,9 +1,9 @@
 import 'package:enough_icalendar/enough_icalendar.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
@@ -121,14 +121,14 @@ class _IcalComposerState extends ConsumerState<IcalComposer> {
         padding: const EdgeInsets.all(8),
         child: Column(
           children: [
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: _summaryController,
               decoration: InputDecoration(
                 labelText: localizations.icalendarLabelSummary,
               ),
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: _descriptionController,
               keyboardType: TextInputType.multiline,
               minLines: 3,
@@ -138,7 +138,7 @@ class _IcalComposerState extends ConsumerState<IcalComposer> {
               ),
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: _locationController,
               decoration: InputDecoration(
                 labelText: localizations.icalendarLabelLocation,
@@ -188,7 +188,7 @@ class _IcalComposerState extends ConsumerState<IcalComposer> {
                 ),
               ),
             ],
-            PlatformCheckboxListTile(
+            AdaptiveCheckboxListTile(
               value: isAllDay,
               title: Text(localizations.composeAppointmentLabelAllDayEvent),
               onChanged: (value) {
@@ -211,7 +211,7 @@ class _IcalComposerState extends ConsumerState<IcalComposer> {
               },
             ),
             const Divider(),
-            PlatformListTile(
+            AdaptiveListTile(
               title: Text(localizations.composeAppointmentLabelRepeat),
               trailing: recurrenceRule == null
                   ? Text(localizations.composeAppointmentLabelRepeatOptionNever)
@@ -331,7 +331,7 @@ class _DateTimePicker extends ConsumerWidget {
     return Row(
       children: [
         // set date button:
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(
             dt == null
                 ? localizations.composeAppointmentLabelDay
@@ -346,7 +346,7 @@ class _DateTimePicker extends ConsumerWidget {
               firstDate.month,
               firstDate.day,
             );
-            final newStartDate = await showPlatformDatePicker(
+            final newStartDate = await AdaptiveDatePicker.show(
               context: context,
               initialDate: initialDate,
               firstDate: firstDate,
@@ -362,7 +362,7 @@ class _DateTimePicker extends ConsumerWidget {
         ),
         if (!onlyDate)
           // set time button:
-          PlatformTextButton(
+          AdaptiveTextButton(
             child: Text(
               dt == null
                   ? localizations.composeAppointmentLabelTime
@@ -374,7 +374,7 @@ class _DateTimePicker extends ConsumerWidget {
               FocusScope.of(context).unfocus();
               final initialDateTime = dt ?? DateTime.now();
               final initialTime = initialDateTime.toTimeOfDay();
-              final newStartTime = await showPlatformTimePicker(
+              final newStartTime = await AdaptiveTimePicker.show(
                 context: context,
                 initialTime: initialTime,
               );
@@ -458,7 +458,7 @@ class _RecurrenceComposerState extends ConsumerState<_RecurrenceComposer> {
                   localizations.composeAppointmentRecurrenceFrequencyLabel,
                 ),
               ),
-              PlatformDropdownButton<_RepeatFrequency>(
+              AdaptiveDropdownButton<_RepeatFrequency>(
                 items: _RepeatFrequency.values
                     .map(
                       (rf) => DropdownMenuItem<_RepeatFrequency>(
@@ -522,7 +522,7 @@ class _RecurrenceComposerState extends ConsumerState<_RecurrenceComposer> {
                     localizations.composeAppointmentRecurrenceIntervalLabel,
                   ),
                 ),
-                PlatformDropdownButton<int>(
+                AdaptiveDropdownButton<int>(
                   items: List.generate(
                     10,
                     (index) => DropdownMenuItem<int>(
@@ -576,7 +576,7 @@ class _RecurrenceComposerState extends ConsumerState<_RecurrenceComposer> {
                 },
               ),
             ],
-            PlatformListTile(
+            AdaptiveListTile(
               title: Text(localizations.composeAppointmentRecurrenceUntilLabel),
               trailing: Text(
                 rule.until == null
@@ -698,7 +698,7 @@ class _WeekDaySelectorState extends ConsumerState<_WeekDaySelector> {
 
   @override
   Widget build(BuildContext context) => FittedBox(
-    child: PlatformToggleButtons(
+    child: AdaptiveToggleButtons(
       isSelected: _selectedDays,
       onPressed: _toggle,
       children: _weekdays
@@ -787,7 +787,7 @@ class _DayOfMonthSelectorState extends ConsumerState<_DayOfMonthSelector> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PlatformRadioListTile<_DayOfMonthOption>(
+        AdaptiveRadioListTile<_DayOfMonthOption>(
           groupValue: _option,
           value: _DayOfMonthOption.dayOfMonth,
           title: Text(
@@ -811,7 +811,7 @@ class _DayOfMonthSelectorState extends ConsumerState<_DayOfMonthSelector> {
             );
           },
         ),
-        PlatformRadioListTile<_DayOfMonthOption>(
+        AdaptiveRadioListTile<_DayOfMonthOption>(
           groupValue: _option,
           value: _DayOfMonthOption.dayInNumberedWeek,
           title: Text(
@@ -847,7 +847,7 @@ class _DayOfMonthSelectorState extends ConsumerState<_DayOfMonthSelector> {
             padding: const EdgeInsets.fromLTRB(32, 8, 8, 32),
             child: Row(
               children: [
-                PlatformDropdownButton<int>(
+                AdaptiveDropdownButton<int>(
                   items: [
                     DropdownMenuItem<int>(
                       value: 1,
@@ -891,7 +891,7 @@ class _DayOfMonthSelectorState extends ConsumerState<_DayOfMonthSelector> {
                   },
                 ),
                 const Padding(padding: EdgeInsets.all(8)),
-                PlatformDropdownButton<WeekDay>(
+                AdaptiveDropdownButton<WeekDay>(
                   items: _weekdays
                       .map(
                         (wd) => DropdownMenuItem<WeekDay>(
@@ -993,7 +993,7 @@ class _UntilComposerState extends ConsumerState<_UntilComposer> {
           for (final value in _UntilOption.values)
             if (_recommendationDate != null ||
                 value != _UntilOption.recommendation)
-              PlatformRadioListTile<_UntilOption>(
+              AdaptiveRadioListTile<_UntilOption>(
                 groupValue: _option,
                 value: value,
                 onChanged: _onChanged,

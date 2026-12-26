@@ -1,11 +1,11 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../account/model.dart';
 import '../../account/provider.dart';
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../models/compose_data.dart';
 import '../../routes/routes.dart';
@@ -19,9 +19,7 @@ class SettingsSignatureScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final signatureActions = ref.watch(
-      settingsProvider.select(
-        (value) => value.signatureActions,
-      ),
+      settingsProvider.select((value) => value.signatureActions),
     );
     final signatureEnabledFor = useMemoized(() {
       final result = <ComposeAction, bool>{};
@@ -62,19 +60,23 @@ class SettingsSignatureScreen extends HookConsumerWidget {
               children: [
                 Text(localizations.signatureSettingsComposeActionsInfo),
                 for (final action in ComposeAction.values)
-                  PlatformCheckboxListTile(
+                  AdaptiveCheckboxListTile(
                     value: signatureEnabledFor[action],
                     onChanged: (value) {
                       if (value != null) {
                         // TODO(RV): check if this is actually updated
                         signatureEnabledFor[action] = value;
-                        ref.read(settingsProvider.notifier).update(
-                              ref.read(settingsProvider).copyWith(
+                        ref
+                            .read(settingsProvider.notifier)
+                            .update(
+                              ref
+                                  .read(settingsProvider)
+                                  .copyWith(
                                     signatureActions: value
                                         ? signatureActions + [action]
                                         : signatureActions
-                                            .where((a) => a != action)
-                                            .toList(),
+                                              .where((a) => a != action)
+                                              .toList(),
                                   ),
                             );
                       }
@@ -89,13 +91,11 @@ class SettingsSignatureScreen extends HookConsumerWidget {
                   if (accountsWithSignature.isNotEmpty)
                     for (final account in accountsWithSignature) ...[
                       Text(account.name, style: theme.textTheme.titleMedium),
-                      SignatureWidget(
-                        account: account,
-                      ),
+                      SignatureWidget(account: account),
                       const Divider(),
                     ],
                   Text(localizations.signatureSettingsAccountInfo),
-                  PlatformTextButton(
+                  AdaptiveTextButton(
                     onPressed: () {
                       context.pushNamed(Routes.settingsAccounts);
                     },

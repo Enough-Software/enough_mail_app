@@ -1,6 +1,6 @@
-import 'package:enough_platform_widgets/platform.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:enough_mail_app/src/adaptive_widgets.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -54,12 +54,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(PlatformInfo.isCupertino ? CupertinoIcons.lock : Icons.lock),
+              Icon(PlatformInfo.isIOS ? CupertinoIcons.lock : Icons.lock),
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(localizations.lockScreenIntro),
               ),
-              PlatformTextButton(
+              AdaptiveTextButton(
                 child: Text(localizations.lockScreenUnlockAction),
                 onPressed: () => _authenticate(context),
               ),

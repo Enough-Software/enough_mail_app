@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_flutter/enough_mail_flutter.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
@@ -17,7 +17,7 @@ import '../mail/provider.dart';
 import '../models/compose_data.dart';
 import '../models/message.dart';
 import '../models/message_source.dart';
-import '../notification/service.dart';
+import '../notification/provider.dart';
 import '../routes/routes.dart';
 import '../settings/model.dart';
 import '../settings/provider.dart';
@@ -88,8 +88,8 @@ class _DetailsScreenState extends ConsumerState<MessageDetailsScreen> {
             _current.mimeMessage.decodeSubject() ??
             localizations.subjectUndefined,
         appBarActions: [
-          //PlatformIconButton(icon: Icon(Icons.reply), onPressed: reply),
-          PlatformPopupMenuButton<_OverflowMenuChoice>(
+          //AdaptiveIconButton(icon: Icon(Icons.reply), onPressed: reply),
+          AdaptivePopupButton<_OverflowMenuChoice>(
             onSelected: (_OverflowMenuChoice result) {
               switch (result) {
                 case _OverflowMenuChoice.showContents:
@@ -101,12 +101,12 @@ class _DetailsScreenState extends ConsumerState<MessageDetailsScreen> {
               }
             },
             itemBuilder: (BuildContext context) => [
-              PlatformPopupMenuItem<_OverflowMenuChoice>(
+              AdaptivePopupItem<_OverflowMenuChoice>(
                 value: _OverflowMenuChoice.showContents,
                 child: Text(localizations.viewContentsAction),
               ),
               if (ref.read(settingsProvider).enableDeveloperMode)
-                PlatformPopupMenuItem<_OverflowMenuChoice>(
+                AdaptivePopupItem<_OverflowMenuChoice>(
                   value: _OverflowMenuChoice.showSourceCode,
                   child: Text(localizations.viewSourceAction),
                 ),
@@ -178,9 +178,8 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
     } else if (mime.isDownloaded) {
       _blockExternalImages = _shouldImagesBeBlocked(mime);
       if (!mime.isSeen) {
-        Future.delayed(
-          const Duration(milliseconds: 50),
-        ).then((_) => message.source.markAsSeen(message, true));
+        Future.delayed(const Duration(milliseconds: 50))
+            .then((_) => message.source.markAsSeen(message, true));
       }
     } else {
       _messageRequiresRefresh = mime.envelope == null;
@@ -272,7 +271,7 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
               else
                 const SizedBox.shrink(),
               if (_isWebViewZoomedOut)
-                PlatformIconButton(
+                AdaptiveIconButton(
                   icon: const Icon(Icons.zoom_in),
                   onPressed: () => context.pushNamed(
                     Routes.mailContents,
@@ -282,7 +281,7 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
               else
                 const SizedBox.shrink(),
               if (_blockExternalImages)
-                PlatformElevatedButton(
+                AdaptiveFilledButton(
                   child: Text(localizations.detailsActionShowImages),
                   onPressed: () => setState(() {
                     _blockExternalImages = false;
@@ -327,7 +326,7 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
             child: Text(localizations.detailsErrorDownloadInfo),
           ),
           TextButton.icon(
-            icon: Icon(CommonPlatformIcons.refresh),
+            icon: Icon(AdaptiveIcons.refresh),
             label: Text(localizations.detailsErrorDownloadRetry),
             onPressed: () {
               setState(() {
@@ -463,7 +462,9 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
         _blockExternalImages = blockExternalImages;
       });
     }
-    NotificationService.instance.cancelNotificationForMessage(widget.message);
+    ref
+        .read(notificationServiceProvider)
+        .cancelNotificationForMessage(widget.message);
     if (_notifyMarkedAsSeen) {
       widget.message.source.onMarkedAsSeen(widget.message, true);
     }
@@ -622,7 +623,7 @@ class _ThreadSequenceButtonState extends State<ThreadSequenceButton> {
           }
         }
       },
-      child: PlatformIconButton(
+      child: AdaptiveIconButton(
         icon: IconService.buildNumericIcon(context, length),
         onPressed: () {
           if (_overlayEntry != null) {
@@ -676,7 +677,7 @@ class _ThreadSequenceButtonState extends State<ThreadSequenceButton> {
                   builder: (context, snapshot) {
                     final data = snapshot.data;
                     if (data == null) {
-                      return const Center(child: PlatformProgressIndicator());
+                      return const Center(child: AdaptiveProgressIndicator());
                     }
                     final messages = data;
                     final isSentFolder = widget.message.source.isSent;
@@ -688,7 +689,7 @@ class _ThreadSequenceButtonState extends State<ThreadSequenceButton> {
                         shrinkWrap: true,
                         children: messages
                             .map(
-                              (message) => SelectablePlatformListTile(
+                              (message) => AdaptiveSelectableListTile(
                                 title: MessageOverviewContent(
                                   message: message,
                                   isSentMessage: isSentFolder,
@@ -737,7 +738,7 @@ class _ReadReceiptButtonState extends ConsumerState<ReadReceiptButton> {
         style: Theme.of(context).textTheme.bodySmall,
       );
     } else if (_isSendingReadReceipt) {
-      return const PlatformProgressIndicator();
+      return const AdaptiveProgressIndicator();
     } else {
       return ElevatedButton(
         child: Text(localizations.detailsSendReadReceiptAction),
@@ -781,13 +782,13 @@ class _UnsubscribeButtonState extends ConsumerState<UnsubscribeButton> {
   @override
   Widget build(BuildContext context) {
     if (_isActive) {
-      return const PlatformProgressIndicator();
+      return const AdaptiveProgressIndicator();
     }
     final localizations = ref.text;
 
     return widget.message.isNewsletterUnsubscribed
         ? widget.message.isNewsLetterSubscribable
-              ? PlatformElevatedButton(
+              ? AdaptiveFilledButton(
                   onPressed: _resubscribe,
                   child: Text(localizations.detailsNewsletterActionResubscribe),
                 )
@@ -795,7 +796,7 @@ class _UnsubscribeButtonState extends ConsumerState<UnsubscribeButton> {
                   localizations.detailsNewsletterStatusUnsubscribed,
                   style: const TextStyle(fontStyle: FontStyle.italic),
                 )
-        : PlatformElevatedButton(
+        : AdaptiveFilledButton(
             onPressed: _unsubscribe,
             child: Text(localizations.detailsNewsletterActionUnsubscribe),
           );
@@ -925,7 +926,7 @@ class _MailAddressListState extends State<MailAddressList> {
   @override
   Widget build(BuildContext context) => ExpansionWrap(
     spacing: 4,
-    expandIndicator: DensePlatformIconButton(
+    expandIndicator: AdaptiveDenseIconButton(
       icon: const Icon(Icons.keyboard_arrow_down),
       onPressed: () {
         setState(() {
@@ -933,7 +934,7 @@ class _MailAddressListState extends State<MailAddressList> {
         });
       },
     ),
-    compressIndicator: DensePlatformIconButton(
+    compressIndicator: AdaptiveDenseIconButton(
       icon: const Icon(Icons.keyboard_arrow_up),
       onPressed: () {
         setState(() {

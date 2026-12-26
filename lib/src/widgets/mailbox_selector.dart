@@ -1,9 +1,9 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../mail/provider.dart';
 
 class MailboxSelector extends ConsumerWidget {
@@ -25,11 +25,12 @@ class MailboxSelector extends ConsumerWidget {
     final mailboxTreeData = ref.watch(mailboxTreeProvider(account: account));
 
     return mailboxTreeData.when(
-      loading: () => const Center(child: PlatformProgressIndicator()),
+      loading: () => const Center(child: AdaptiveProgressIndicator()),
       error: (error, stack) => Center(child: Text('$error')),
       data: (mailboxTree) {
-        final mailboxes =
-            mailboxTree.flatten((box) => !(box?.isNotSelectable ?? true));
+        final mailboxes = mailboxTree.flatten(
+          (box) => !(box?.isNotSelectable ?? true),
+        );
         final items = mailboxes
             .map(
               (box) =>
@@ -39,14 +40,11 @@ class MailboxSelector extends ConsumerWidget {
         if (showRoot) {
           final first = mailboxes.first;
           if (first != null) {
-            items.insert(
-              0,
-              DropdownMenuItem(child: Text(first.pathSeparator)),
-            );
+            items.insert(0, DropdownMenuItem(child: Text(first.pathSeparator)));
           }
         }
 
-        return PlatformDropdownButton<Mailbox>(
+        return AdaptiveDropdownButton<Mailbox>(
           items: items,
           value: mailbox,
           onChanged: onChanged,

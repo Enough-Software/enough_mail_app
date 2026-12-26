@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../logger.dart';
@@ -7,8 +8,9 @@ import '../logger.dart';
 part 'provider.g.dart';
 
 /// Allows to retrieve the current (raw) app life cycle
-final rawAppLifecycleStateProvider =
-    StateProvider<AppLifecycleState>((ref) => AppLifecycleState.resumed);
+final rawAppLifecycleStateProvider = StateProvider<AppLifecycleState>(
+  (ref) => AppLifecycleState.resumed,
+);
 
 /// Allows to retrieve the current (filtered) app life cycle
 @Riverpod(keepAlive: true)
@@ -54,14 +56,12 @@ class AppLifecycle extends _$AppLifecycle {
 
 /// Easy access to be notified when the app is resumed
 @Riverpod(keepAlive: true)
-bool appIsResumed(AppIsResumedRef ref) => ref.watch(
-      appLifecycleProvider
-          .select((value) => value == AppLifecycleState.resumed),
-    );
+bool appIsResumed(Ref ref) => ref.watch(
+  appLifecycleProvider.select((value) => value == AppLifecycleState.resumed),
+);
 
 /// Easy access to be notified when the app is put to the background
 @Riverpod(keepAlive: true)
-bool appIsInactivated(AppIsInactivatedRef ref) => ref.watch(
-      appLifecycleProvider
-          .select((value) => value == AppLifecycleState.inactive),
-    );
+bool appIsInactivated(Ref ref) => ref.watch(
+  appLifecycleProvider.select((value) => value == AppLifecycleState.inactive),
+);

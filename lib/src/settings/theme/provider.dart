@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../app_lifecycle/provider.dart';
@@ -10,7 +11,7 @@ part 'provider.g.dart';
 
 /// The default color provider
 @Riverpod(keepAlive: true)
-Color defaultColorSeed(DefaultColorSeedRef ref) => Colors.green;
+Color defaultColorSeed(Ref ref) => Colors.green;
 
 /// Provides the settings
 @Riverpod(keepAlive: true)
@@ -23,11 +24,7 @@ class ThemeFinder extends _$ThemeFinder {
     ref.watch(appIsResumedProvider);
     final defaultColor = ref.watch(defaultColorSeedProvider);
 
-    return _fromThemeSettings(
-      themeSettings,
-      defaultColor,
-      context: context,
-    );
+    return _fromThemeSettings(themeSettings, defaultColor, context: context);
   }
 
   static ThemeSettingsData _fromThemeSettings(
@@ -59,10 +56,7 @@ class ThemeFinder extends _$ThemeFinder {
     );
   }
 
-  static Brightness _resolveBrightness(
-    ThemeMode mode,
-    BuildContext? context,
-  ) {
+  static Brightness _resolveBrightness(ThemeMode mode, BuildContext? context) {
     switch (mode) {
       case ThemeMode.system:
         return context != null
@@ -77,23 +71,19 @@ class ThemeFinder extends _$ThemeFinder {
 
   static ThemeData _generateMaterialTheme(Brightness brightness, Color color) =>
       color is MaterialColor
-          ? ThemeData(
-              brightness: brightness,
-              primarySwatch: color,
-              useMaterial3: false,
-            )
-          : ThemeData(
-              brightness: brightness,
-              colorSchemeSeed: color,
-              useMaterial3: true,
-            );
+      ? ThemeData(
+          brightness: brightness,
+          primarySwatch: color,
+          useMaterial3: false,
+        )
+      : ThemeData(
+          brightness: brightness,
+          colorSchemeSeed: color,
+          useMaterial3: true,
+        );
 
   static CupertinoThemeData _generateCupertinoTheme(
     Brightness brightness,
     Color color,
-  ) =>
-      CupertinoThemeData(
-        brightness: brightness,
-        primaryColor: color,
-      );
+  ) => CupertinoThemeData(brightness: brightness, primaryColor: color);
 }

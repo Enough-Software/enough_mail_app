@@ -19,8 +19,15 @@ abstract class MessageSource extends ChangeNotifier
   ///
   /// Set [isSearch] to `true` in case this message source is deemed
   /// to be a search.
-  MessageSource({MessageSource? parent, this.isSearch = false})
-      : _parentMessageSource = parent;
+  MessageSource({
+    MessageSource? parent,
+    this.isSearch = false,
+    NotificationService? notificationService,
+  }) : _notificationService =
+           notificationService ?? NotificationService.instance,
+       _parentMessageSource = parent;
+
+  final NotificationService _notificationService;
 
   /// Retrieves the parent source's name
   String? get parentName => _parentMessageSource?.name;
@@ -192,11 +199,7 @@ abstract class MessageSource extends ChangeNotifier
   /// Just forwards to [deleteMessages]
   @Deprecated('use deleteMessages instead')
   Future<void> deleteMessage(AppLocalizations localizations, Message message) =>
-      deleteMessages(
-        localizations,
-        [message],
-        localizations.resultDeleted,
-      );
+      deleteMessages(localizations, [message], localizations.resultDeleted);
 
   /// Deletes the given messages
   Future<void> deleteMessages(
@@ -204,11 +207,10 @@ abstract class MessageSource extends ChangeNotifier
     List<Message> messages,
     String notification,
   ) {
-    final notificationService = NotificationService.instance;
     for (final message in messages) {
       _removeMessageFromCacheAndCancelNotification(
         message,
-        notificationService,
+        _notificationService,
         notify: false,
       );
     }
@@ -267,22 +269,21 @@ abstract class MessageSource extends ChangeNotifier
     Message message,
     MailboxFlag targetMailboxFlag,
     String notification,
-  ) =>
-      moveMessage(
-        localizations,
-        message,
-        message.source
-                .getMimeSource(message)
-                ?.mailClient
-                .getMailbox(targetMailboxFlag) ??
-            Mailbox(
-              encodedName: 'inbox',
-              encodedPath: 'inbox',
-              flags: [],
-              pathSeparator: '/',
-            ),
-        notification,
-      );
+  ) => moveMessage(
+    localizations,
+    message,
+    message.source
+            .getMimeSource(message)
+            ?.mailClient
+            .getMailbox(targetMailboxFlag) ??
+        Mailbox(
+          encodedName: 'inbox',
+          encodedPath: 'inbox',
+          flags: [],
+          pathSeparator: '/',
+        ),
+    notification,
+  );
 
   Future<void> moveMessage(
     AppLocalizations localizations,
@@ -292,15 +293,17 @@ abstract class MessageSource extends ChangeNotifier
   ) async {
     _removeMessageFromCacheAndCancelNotification(
       message,
-      NotificationService.instance,
+      _notificationService,
       notify: false,
     );
     final mailClient = message.source.getMimeSource(message)?.mailClient;
     if (mailClient == null) {
       throw Exception('Unable to retrieve mime source for $message');
     }
-    final moveResult =
-        await mailClient.moveMessage(message.mimeMessage, targetMailbox);
+    final moveResult = await mailClient.moveMessage(
+      message.mimeMessage,
+      targetMailbox,
+    );
     notifyListeners();
     if (moveResult.canUndo) {
       ScaffoldMessengerService.instance.showTextSnackBar(
@@ -330,11 +333,10 @@ abstract class MessageSource extends ChangeNotifier
     MailboxFlag targetMailboxFlag,
     String notification,
   ) async {
-    final notificationService = NotificationService.instance;
     for (final message in messages) {
       _removeMessageFromCacheAndCancelNotification(
         message,
-        notificationService,
+        _notificationService,
         notify: false,
       );
     }
@@ -342,8 +344,10 @@ abstract class MessageSource extends ChangeNotifier
     final resultsBySource = <AsyncMimeSource, MoveResult>{};
     for (final source in messagesBySource.keys) {
       final messages = messagesBySource[source]!;
-      final moveResult =
-          await source.moveMessagesToFlag(messages, targetMailboxFlag);
+      final moveResult = await source.moveMessagesToFlag(
+        messages,
+        targetMailboxFlag,
+      );
       if (moveResult.canUndo) {
         resultsBySource[source] = moveResult;
       }
@@ -370,11 +374,10 @@ abstract class MessageSource extends ChangeNotifier
     Mailbox targetMailbox,
     String notification,
   ) async {
-    final notificationService = NotificationService.instance;
     for (final message in messages) {
       _removeMessageFromCacheAndCancelNotification(
         message,
-        notificationService,
+        _notificationService,
         notify: false,
       );
     }
@@ -415,13 +418,12 @@ abstract class MessageSource extends ChangeNotifier
   Future<void> moveToInbox(
     AppLocalizations localizations,
     Message message,
-  ) async =>
-      moveMessageToFlag(
-        localizations,
-        message,
-        MailboxFlag.inbox,
-        localizations.resultMovedToInbox,
-      );
+  ) async => moveMessageToFlag(
+    localizations,
+    message,
+    MailboxFlag.inbox,
+    localizations.resultMovedToInbox,
+  );
 
   Future<void> archive(AppLocalizations localizations, Message message) =>
       moveMessageToFlag(
@@ -436,7 +438,7 @@ abstract class MessageSource extends ChangeNotifier
     if (source != null) {
       onMarkedAsSeen(msg, isSeen);
       if (isSeen) {
-        NotificationService.instance.cancelNotificationForMessage(msg);
+        _notificationService.cancelNotificationForMessage(msg);
       }
 
       return source.store(
@@ -463,8 +465,10 @@ abstract class MessageSource extends ChangeNotifier
     msg.isSeen = isSeen;
     final parent = _parentMessageSource;
     if (parent != null) {
-      final parentMsg =
-          parent.cache.getWithMime(msg.mimeMessage, getMimeSource(msg));
+      final parentMsg = parent.cache.getWithMime(
+        msg.mimeMessage,
+        getMimeSource(msg),
+      );
       if (parentMsg != null) {
         return parent.onMarkedAsSeen(parentMsg, isSeen);
       }
@@ -496,7 +500,7 @@ abstract class MessageSource extends ChangeNotifier
   }
 
   Future<void> markMessagesAsSeen(List<Message> messages, bool isSeen) {
-    final notificationService = NotificationService.instance;
+    final notificationService = _notificationService;
     for (final msg in messages) {
       onMarkedAsSeen(msg, isSeen);
       if (isSeen) {
@@ -504,11 +508,9 @@ abstract class MessageSource extends ChangeNotifier
       }
     }
 
-    return storeMessageFlags(
-      messages,
-      [MessageFlags.seen],
-      action: isSeen ? StoreAction.add : StoreAction.remove,
-    );
+    return storeMessageFlags(messages, [
+      MessageFlags.seen,
+    ], action: isSeen ? StoreAction.add : StoreAction.remove);
   }
 
   Future<void> markMessagesAsFlagged(List<Message> messages, bool flagged) {
@@ -516,11 +518,9 @@ abstract class MessageSource extends ChangeNotifier
       msg.isFlagged = flagged;
     }
 
-    return storeMessageFlags(
-      messages,
-      [MessageFlags.flagged],
-      action: flagged ? StoreAction.add : StoreAction.remove,
-    );
+    return storeMessageFlags(messages, [
+      MessageFlags.flagged,
+    ], action: flagged ? StoreAction.add : StoreAction.remove);
   }
 
   Map<AsyncMimeSource, List<MimeMessage>> orderByMimeSource(
@@ -635,8 +635,7 @@ abstract class MessageSource extends ChangeNotifier
     MimeMessage mime,
     AsyncMimeSource mimeSource,
     int index,
-  ) =>
-      Message(mime, this, index);
+  ) => Message(mime, this, index);
 
   /// Loads the message source for the given [payload]
   Future<Message> loadSingleMessage(MailNotificationPayload payload) {
@@ -659,6 +658,7 @@ class MailboxMessageSource extends MessageSource {
     required this.account,
     super.parent,
     super.isSearch,
+    super.notificationService,
   }) {
     _description = description;
     _name = mailbox.name;
@@ -726,10 +726,9 @@ class MailboxMessageSource extends MessageSource {
   @override
   Future<bool> markAllMessagesSeen(bool seen) async {
     cache.markAllMessageSeen(seen);
-    await mimeSource.storeAll(
-      [MessageFlags.seen],
-      action: seen ? StoreAction.add : StoreAction.remove,
-    );
+    await mimeSource.storeAll([
+      MessageFlags.seen,
+    ], action: seen ? StoreAction.add : StoreAction.remove);
 
     return true;
   }
@@ -766,6 +765,7 @@ class MailboxMessageSource extends MessageSource {
       account: account,
       parent: this,
       isSearch: true,
+      notificationService: _notificationService,
     );
   }
 
@@ -785,15 +785,17 @@ class MailboxMessageSource extends MessageSource {
   }
 
   @override
-  Future<Message> loadSingleMessage(
-    MailNotificationPayload payload,
-  ) async {
+  Future<Message> loadSingleMessage(MailNotificationPayload payload) async {
     final payloadMime = MimeMessage()
       ..sequenceId = payload.sequenceId
       ..uid = payload.uid;
     final mime = await mimeSource.mailClient.fetchMessageContents(payloadMime);
 
-    final source = SingleMessageSource(this, account: account);
+    final source = SingleMessageSource(
+      this,
+      account: account,
+      notificationService: _notificationService,
+    );
     final message = Message(mime, source, 0);
     source.singleMessage = message;
 
@@ -818,6 +820,7 @@ class MultipleMessageSource extends MessageSource {
     required this.account,
     super.parent,
     super.isSearch,
+    super.notificationService,
   }) {
     for (final s in mimeSources) {
       s.addSubscriber(this);
@@ -883,9 +886,11 @@ class MultipleMessageSource extends MessageSource {
         if (date == null) {
           date = DateTime.now();
           if (kDebugMode) {
-            print('unable to decode date for $index on '
-                '${sourceMessage.source.mimeSource.mailClient.account.name} '
-                'message is empty: ${sourceMessage.mimeMessage.isEmpty}.');
+            print(
+              'unable to decode date for $index on '
+              '${sourceMessage.source.mimeSource.mailClient.account.name} '
+              'message is empty: ${sourceMessage.mimeMessage.isEmpty}.',
+            );
           }
         }
         if (newestTime == null || date.isAfter(newestTime)) {
@@ -994,8 +999,7 @@ class MultipleMessageSource extends MessageSource {
     MimeMessage mime,
     AsyncMimeSource mimeSource,
     int index,
-  ) =>
-      _UnifiedMessage(mime, this, index, mimeSource);
+  ) => _UnifiedMessage(mime, this, index, mimeSource);
 
   @override
   bool get shouldBlockImages =>
@@ -1034,6 +1038,7 @@ class MultipleMessageSource extends MessageSource {
       account: account,
       parent: this,
       isSearch: true,
+      notificationService: _notificationService,
     ).._description = localizations.searchQueryDescription(name ?? '');
 
     return searchMessageSource;
@@ -1053,8 +1058,9 @@ class MultipleMessageSource extends MessageSource {
   void insertIntoCache(int index, Message message) {
     final mimeSource = getMimeSource(message);
     _indicesCache.insert(index, _MultipleMessageSourceId(mimeSource, index));
-    final multipleSource = _multipleMimeSources
-        .firstWhereOrNull((element) => element.mimeSource == mimeSource);
+    final multipleSource = _multipleMimeSources.firstWhereOrNull(
+      (element) => element.mimeSource == mimeSource,
+    );
     multipleSource?.onMailArrived();
     for (var i = index + 1; i < _indicesCache.length; i++) {
       final id = _indicesCache[i];
@@ -1173,8 +1179,11 @@ class _MultipleMimeSource {
 }
 
 class SingleMessageSource extends MessageSource {
-  SingleMessageSource(MessageSource? parent, {required this.account})
-      : super(parent: parent);
+  SingleMessageSource(
+    MessageSource? parent, {
+    required this.account,
+    super.notificationService,
+  }) : super(parent: parent);
   Message? singleMessage;
 
   @override
@@ -1240,10 +1249,9 @@ class SingleMessageSource extends MessageSource {
 }
 
 class ListMessageSource extends MessageSource {
-  ListMessageSource(
-    MessageSource parent,
-  )   : account = parent.account,
-        super(parent: parent);
+  ListMessageSource(MessageSource parent, {super.notificationService})
+    : account = parent.account,
+      super(parent: parent);
 
   late List<Message> messages;
 
@@ -1333,9 +1341,7 @@ extension _ExtensionsOnMessageIndexedCache on IndexedCache<Message> {
   Message? getWithMime(MimeMessage mime, AsyncMimeSource? mimeSource) {
     final guid = mime.guid;
     if (guid != null) {
-      return firstWhereOrNull(
-        (msg) => msg.mimeMessage.guid == guid,
-      );
+      return firstWhereOrNull((msg) => msg.mimeMessage.guid == guid);
     }
     final sequenceId = mime.sequenceId;
     if (sequenceId != null) {

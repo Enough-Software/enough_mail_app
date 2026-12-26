@@ -13,6 +13,7 @@ import '../app_lifecycle/provider.dart';
 import '../logger.dart';
 import '../mail/provider.dart';
 import '../mail/service.dart';
+import '../notification/provider.dart';
 import '../notification/service.dart';
 import 'model.dart';
 
@@ -84,7 +85,9 @@ class Background extends _$Background {
   Future<void> _saveStateOnPause() async {
     logger.d('save state on pause: isActive=$_isActive');
     if (!_isActive) {
-      return _checkForNewMail();
+      return _checkForNewMail(
+        notificationService: ref.read(notificationServiceProvider),
+      );
     }
 
     final accounts = ref.read(realAccountsProvider);
@@ -108,8 +111,8 @@ class Background extends _$Background {
   }
 
   Future<void> _addNextUidFor(
-    final MailClient mailClient,
-    final BackgroundUpdateInfo info,
+    MailClient mailClient,
+    BackgroundUpdateInfo info,
   ) async {
     try {
       var box = mailClient.selectedMailbox;
@@ -158,7 +161,9 @@ Future<void> backgroundFetchHeadlessTask(HeadlessTask task) async {
   }
 }
 
-Future<void> _checkForNewMail() async {
+Future<void> _checkForNewMail({
+  NotificationService? notificationService,
+}) async {
   logger.d('background check at ${DateTime.now()}');
   final preferences = await SharedPreferences.getInstance();
 
@@ -179,8 +184,9 @@ Future<void> _checkForNewMail() async {
       null,
     ),
   );
-  final notificationService = NotificationService.instance;
-  await notificationService.init(checkForLaunchDetails: false);
+  final usedNotificationService =
+      notificationService ?? NotificationService.instance;
+  await usedNotificationService.init(checkForLaunchDetails: false);
   // final activeMailNotifications =
   //     await notificationService.getActiveMailNotifications();
   // print('background: got '
@@ -193,7 +199,7 @@ Future<void> _checkForNewMail() async {
       _loadNewMessage(
         mailClient,
         previousUidNext,
-        notificationService,
+        usedNotificationService,
         info,
         // activeMailNotifications
         //     .where((n) => n.accountEmail == accountEmail)

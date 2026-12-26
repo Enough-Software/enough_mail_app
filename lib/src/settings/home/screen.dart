@@ -1,7 +1,7 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../screens/base.dart';
 import 'model.dart';
@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
       final subtitle = entry.subtitle;
       final icon = entry.icon;
 
-      return PlatformListTile(
+      return AdaptiveListTile(
         title: Text(entry.title),
         subtitle: subtitle != null ? Text(subtitle) : null,
         leading: icon != null ? Icon(icon) : null,

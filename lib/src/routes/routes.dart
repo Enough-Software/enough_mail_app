@@ -1,18 +1,18 @@
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_media/enough_media.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../models/models.dart';
 import '../notification/model.dart';
 
 /// Should the app drawer be used as root?
 ///
-/// This is `true` on Cupertino platforms.
-final useAppDrawerAsRoot = PlatformInfo.isCupertino;
+/// This is `true` on iOS.
+final useAppDrawerAsRoot = PlatformInfo.isIOS;
 
 /// Defines app navigation routes
 class Routes {

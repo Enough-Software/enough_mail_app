@@ -1,15 +1,17 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_native_contact_picker_plus/flutter_native_contact_picker_plus.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../adaptive_widgets.dart';
 import '../app_lifecycle/provider.dart';
 import '../contact/model.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
+import '../scaffold_messenger/service.dart';
+import '../util/modal_bottom_sheet_helper.dart';
 import '../util/validator.dart';
 import 'icon_text.dart';
 
@@ -55,9 +57,7 @@ class RecipientInputField extends StatefulHookConsumerWidget {
       _RecipientInputFieldState();
 }
 
-enum _AddressAction {
-  copy,
-}
+enum _AddressAction { copy }
 
 class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
   final _focusNode = FocusNode();
@@ -114,18 +114,12 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
                   data: address,
                   feedback: Opacity(
                     opacity: 0.8,
-                    child: Material(
-                      child: _AddressChip(
-                        address: address,
-                      ),
-                    ),
+                    child: Material(child: _AddressChip(address: address)),
                   ),
                   feedbackOffset: const Offset(10, 10),
                   childWhenDragging: Opacity(
                     opacity: 0.6,
-                    child: _AddressChip(
-                      address: address,
-                    ),
+                    child: _AddressChip(address: address),
                   ),
                   child: _AddressChip<_AddressAction>(
                     address: address,
@@ -134,10 +128,10 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
                       setState(() {});
                     },
                     menuItems: [
-                      PlatformPopupMenuItem(
+                      AdaptivePopupItem(
                         value: _AddressAction.copy,
                         child: IconText(
-                          icon: Icon(CommonPlatformIcons.copy),
+                          icon: Icon(AdaptiveIcons.copy),
                           label: Text(localizations.actionAddressCopy),
                         ),
                       ),
@@ -185,47 +179,46 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
             checkEmail(email);
           }
           final contactManager = widget.contactManager;
-          if (contactManager == null) {
-            return [];
-          }
-          final matches = contactManager.find(search).toList();
-          // do not suggest recipients that are already added:
-          widget.addresses.forEach(matches.remove);
-
-          return matches;
+          if (contactManager == null) return [];
+          return contactManager
+              .find(search)
+              .where((address) => !widget.addresses.contains(address));
         },
-        displayStringForOption: (option) => option.toString(),
+        displayStringForOption: (address) => address.toString(),
         fieldViewBuilder:
             (context, textEditingController, focusNode, onFieldSubmitted) =>
-                DecoratedPlatformTextField(
-          controller: textEditingController,
-          focusNode: focusNode,
-          autofocus: widget.autofocus,
-          onSubmitted: (text) {
-            onFieldSubmitted();
-          },
-          onEditingComplete: () => checkEmail(_controller.text),
-          keyboardType: TextInputType.emailAddress,
-          decoration: InputDecoration(
-            labelText: widget.addresses.isNotEmpty ? null : widget.labelText,
-            hintText: widget.hintText,
-            suffixIcon: widget.additionalSuffixIcon == null
-                ? PlatformIconButton(
-                    icon: const Icon(Icons.contacts),
-                    onPressed: () => _pickContact(textEditingController),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      widget.additionalSuffixIcon ?? const SizedBox.shrink(),
-                      PlatformIconButton(
-                        icon: const Icon(Icons.contacts),
-                        onPressed: () => _pickContact(textEditingController),
-                      ),
-                    ],
+                AdaptiveDecoratedTextField(
+                  controller: textEditingController,
+                  focusNode: focusNode,
+                  autofocus: widget.autofocus,
+                  onSubmitted: (text) {
+                    onFieldSubmitted();
+                  },
+                  onEditingComplete: () => checkEmail(_controller.text),
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: widget.addresses.isNotEmpty
+                        ? null
+                        : widget.labelText,
+                    hintText: widget.hintText,
+                    suffixIcon: widget.additionalSuffixIcon == null
+                        ? AdaptiveIconButton(
+                            icon: const Icon(Icons.contacts),
+                            onPressed: () => _pickContact(context),
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              widget.additionalSuffixIcon ??
+                                  const SizedBox.shrink(),
+                              AdaptiveIconButton(
+                                icon: const Icon(Icons.contacts),
+                                onPressed: () => _pickContact(context),
+                              ),
+                            ],
+                          ),
                   ),
-          ),
-        ),
+                ),
         optionsViewBuilder: (context, onSelected, options) => Material(
           child: Align(
             alignment: Alignment.topLeft,
@@ -236,23 +229,20 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
                 padding: const EdgeInsets.all(8),
                 itemCount: options.length,
                 itemBuilder: (BuildContext context, int index) {
-                  final MailAddress option = options.elementAt(index);
-
-                  return PlatformActionChip(
+                  final address = options.elementAt(index);
+                  return AdaptiveActionChip(
                     label: Column(
                       children: [
-                        if (option.hasPersonalName)
-                          Text(
-                            option.personalName ?? '',
-                          ),
-                        Text(option.email, style: theme.textTheme.bodySmall),
+                        if (address.hasPersonalName)
+                          Text(address.personalName ?? ''),
+                        Text(address.email, style: theme.textTheme.bodySmall),
                       ],
                     ),
                     onPressed: () {
                       final currentTextInput = _controller.text;
-                      onSelected(option);
-                      if (!widget.addresses.contains(option)) {
-                        widget.addresses.add(option);
+                      onSelected(address);
+                      if (!widget.addresses.contains(address)) {
+                        widget.addresses.add(address);
                         setState(() {});
                         _controller.text = '';
                       } else {
@@ -281,38 +271,110 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
     }
   }
 
-  Future<bool> _requestContactPermission() async {
-    final status = await Permission.contacts.request();
-    return status.isGranted;
+  /// Loads the device contacts that have at least one email address.
+  ///
+  /// The native contact picker of Android only offers contacts that have a
+  /// phone number, which is useless for a mail client - therefore, the
+  /// contacts are loaded here and presented in a bottom sheet instead.
+  Future<List<MailAddress>> _loadDeviceContacts() async {
+    final status = await FlutterContacts.permissions.check(.read);
+    if (status != .granted &&
+        await FlutterContacts.permissions.request(.read) != .granted) {
+      return [];
+    }
+
+    final contacts = await FlutterContacts.getAll(properties: {.name, .email});
+    final result = <MailAddress>[];
+    for (final contact in contacts) {
+      for (final email in contact.emails) {
+        final address = email.address.trim();
+        if (address.isEmpty ||
+            widget.addresses.any(
+              (a) => a.email.toLowerCase() == address.toLowerCase(),
+            )) {
+          continue;
+        }
+        result.add(MailAddress(contact.displayName, address));
+      }
+    }
+    result.sort(
+      (a, b) =>
+          (a.personalName ?? a.email).compareTo(b.personalName ?? b.email),
+    );
+    return result;
   }
 
-  Future<void> _pickContact(TextEditingController controller) async {
-    if (!await _requestContactPermission()) {
-      return;
-    }
+  Future<void> _pickContact(BuildContext context) async {
+    final localizations = ref.text;
     try {
+      final contacts = await _loadDeviceContacts();
+      if (contacts.isEmpty) {
+        ScaffoldMessengerService.instance.showTextSnackBar(
+          localizations,
+          localizations.composePickContactNone,
+        );
+        return;
+      }
+
       ref
           .read(appLifecycleProvider.notifier)
           .ignoreNextInactivationCycle(timeout: const Duration(seconds: 120));
 
-      final contact = await FlutterContactPickerPlus().selectContact();
-      if (contact == null) {
+      if (!context.mounted) {
         return;
       }
-      final email = contact.emailAddresses?.first.email;
-      if (email != null) {
-        widget.addresses.add(
-          MailAddress(
-            contact.fullName,
-            email,
-          ),
-        );
+
+      final contact =
+          await ModelBottomSheetHelper.showModalBottomSheet<MailAddress>(
+            context,
+            localizations.composePickContactTitle,
+            _ContactPicker(
+              contacts: contacts,
+              onSelected: (contact) => context.pop(contact),
+            ),
+            appBarActions: const [],
+            useScrollView: false,
+          );
+      if (contact == null || widget.addresses.contains(contact)) {
+        return;
       }
+      widget.addresses.add(contact);
       setState(() {});
     } catch (e, s) {
       logger.e('Unable to pick contact $e', error: e, stackTrace: s);
     }
   }
+}
+
+/// Presents the device contacts that have email addresses to pick from.
+class _ContactPicker extends StatelessWidget {
+  const _ContactPicker({required this.contacts, required this.onSelected});
+
+  /// The contacts to present
+  final List<MailAddress> contacts;
+
+  /// Called when a contact has been selected
+  final void Function(MailAddress contact) onSelected;
+
+  @override
+  Widget build(BuildContext context) => ListView.separated(
+    itemBuilder: (context, index) {
+      final contact = contacts[index];
+      return Center(
+        child: AdaptiveActionChip(
+          label: Column(
+            children: [
+              Text(contact.personalName ?? contact.email),
+              Text(contact.email, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+          onPressed: () => onSelected(contact),
+        ),
+      );
+    },
+    separatorBuilder: (context, index) => const Divider(),
+    itemCount: contacts.length,
+  );
 }
 
 class _AddressChip<T> extends StatelessWidget {
@@ -327,14 +389,14 @@ class _AddressChip<T> extends StatelessWidget {
   final VoidCallback? onDeleted;
 
   /// Compare [onMenuItemSelected]
-  final List<PlatformPopupMenuItem<T>>? menuItems;
+  final List<AdaptivePopupItem<T>>? menuItems;
 
   /// Compare [menuItems]
   final void Function(T value)? onMenuItemSelected;
 
   @override
   Widget build(BuildContext context) {
-    final content = PlatformChip(
+    final content = AdaptiveChip(
       label: Column(
         children: [
           Text(address.personalName ?? ''),
@@ -350,7 +412,7 @@ class _AddressChip<T> extends StatelessWidget {
     }
     final theme = Theme.of(context);
 
-    return PlatformPopupMenuButton<T>(
+    return AdaptivePopupButton<T>(
       cupertinoButtonPadding: EdgeInsets.zero,
       title: address.hasPersonalName ? Text(address.personalName ?? '') : null,
       message: Text(address.email, style: theme.textTheme.bodySmall),

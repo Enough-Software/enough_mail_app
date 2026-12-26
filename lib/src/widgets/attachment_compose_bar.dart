@@ -2,14 +2,14 @@ import 'package:enough_giphy_flutter/enough_giphy_flutter.dart';
 import 'package:enough_icalendar/enough_icalendar.dart';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_media/enough_media.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../adaptive_widgets.dart';
 import '../app_lifecycle/provider.dart';
 import '../keys/service.dart';
 import '../localization/app_localizations.g.dart';
@@ -68,7 +68,7 @@ class _AttachmentComposeBarState extends State<AttachmentComposeBar> {
           attachment: attachment,
           onRemove: removeAttachment,
         ),
-      if (widget.isDownloading) const PlatformProgressIndicator(),
+      if (widget.isDownloading) const AdaptiveProgressIndicator(),
       AddAttachmentPopupButton(
         composeData: widget.composeData,
         update: () => setState(() {}),
@@ -105,10 +105,10 @@ class AddAttachmentPopupButton extends ConsumerWidget {
     // TODO(RV): implement brightness access
     // themeService.brightness(context);
 
-    return PlatformPopupMenuButton<int>(
-      icon: Icon(CommonPlatformIcons.add),
+    return AdaptivePopupButton<int>(
+      icon: Icon(AdaptiveIcons.add),
       itemBuilder: (context) => [
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 0,
           child: IconText(
             icon: Icon(iconService.mediaFile),
@@ -116,7 +116,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
             brightness: brightness,
           ),
         ),
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 1,
           child: IconText(
             icon: Icon(iconService.mediaPhoto),
@@ -124,7 +124,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
             brightness: brightness,
           ),
         ),
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 2,
           child: IconText(
             icon: Icon(iconService.mediaVideo),
@@ -132,7 +132,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
             brightness: brightness,
           ),
         ),
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 3,
           child: IconText(
             icon: Icon(iconService.mediaAudio),
@@ -140,7 +140,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
             brightness: brightness,
           ),
         ),
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 4,
           child: IconText(
             icon: Icon(iconService.location),
@@ -149,7 +149,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
           ),
         ),
         if (KeyService.instance.hasGiphy)
-          PlatformPopupMenuItem(
+          AdaptivePopupItem(
             value: 5,
             child: IconText(
               icon: Icon(iconService.mediaGif),
@@ -157,7 +157,7 @@ class AddAttachmentPopupButton extends ConsumerWidget {
               brightness: brightness,
             ),
           ),
-        PlatformPopupMenuItem(
+        AdaptivePopupItem(
           value: 6,
           child: IconText(
             icon: Icon(iconService.appointment),
@@ -223,20 +223,13 @@ class AddAttachmentPopupButton extends ConsumerWidget {
   }
 
   Future<bool> _addAttachmentFile({FileType fileType = FileType.any}) async {
-    final result = await FilePicker.pickFiles(
-      type: fileType,
-      allowMultiple: true,
-      withData: true,
-    );
-    if (result == null) {
-      return false;
-    }
-    for (final file in result.files) {
+    final result = await FilePicker.pickFiles(type: fileType);
+    for (final file in result) {
       final path = file.path;
-      final bytes = file.bytes;
-      if (path == null || bytes == null) {
+      if (path == null) {
         continue;
       }
+      final bytes = await file.readAsBytes();
       final lastDotIndex = path.lastIndexOf('.');
       MediaType mediaType;
       if (lastDotIndex == -1 || lastDotIndex == path.length - 1) {

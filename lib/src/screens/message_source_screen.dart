@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
@@ -17,7 +17,7 @@ import '../models/date_sectioned_message_source.dart';
 import '../models/message.dart';
 import '../models/message_source.dart';
 import '../models/swipe.dart';
-import '../notification/service.dart';
+import '../notification/provider.dart';
 import '../routes/routes.dart';
 import '../scaffold_messenger/service.dart';
 import '../settings/provider.dart';
@@ -138,7 +138,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
               }
             },
           )
-        : (PlatformInfo.isCupertino)
+        : (PlatformInfo.isIOS)
         ? Text(source.localizedName(localizations, settings))
         : BaseTitle(
             title: source.localizedName(localizations, settings),
@@ -148,7 +148,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
     final appBarActions = [
       if (_isInSearchMode && _hasSearchInput)
         IconButton(
-          icon: Icon(CommonPlatformIcons.clear),
+          icon: Icon(AdaptiveIcons.clear),
           onPressed: () {
             _searchEditingController.text = '';
             setState(() {
@@ -157,8 +157,8 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
           },
         ),
 
-      if (source.supportsSearching && !PlatformInfo.isCupertino)
-        PlatformIconButton(
+      if (source.supportsSearching && !PlatformInfo.isIOS)
+        AdaptiveIconButton(
           icon: Icon(_isInSearchMode ? Icons.arrow_back : Icons.search),
           onPressed: () {
             if (_isInSearchMode) {
@@ -172,7 +172,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
             }
           },
         ),
-      if (PlatformInfo.isCupertino)
+      if (PlatformInfo.isIOS)
         CupertinoButton(
           padding: EdgeInsets.zero,
           child: Text(
@@ -188,15 +188,15 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
         ),
 
       // if (!_isInSearchMode)
-      //   PlatformPopupMenuButton<_Visualization>(
+      //   AdaptivePopupButton<_Visualization>(
       //     onSelected: switchVisualization,
       //     itemBuilder: (context) => [
       //       _visualization == _Visualization.list
-      //           ? PlatformPopupMenuItem<_Visualization>(
+      //           ? AdaptivePopupItem<_Visualization>(
       //               value: _Visualization.stack,
       //               child: Text(localizations.homeActionsShowAsStack),
       //             )
-      //           : PlatformPopupMenuItem<_Visualization>(
+      //           : AdaptivePopupItem<_Visualization>(
       //               value: _Visualization.list,
       //               child: Text(localizations.homeActionsShowAsList),
       //             ),
@@ -220,13 +220,13 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         child: Wrap(
           children: [
-            PlatformTextButtonIcon(
+            AdaptiveTextButtonIcon(
               style: style,
               icon: Icon(iconService.messageActionDelete),
               label: Text(localizations.homeDeleteAllAction, style: textStyle),
               onPressed: _deleteAllMessages,
             ),
-            PlatformTextButtonIcon(
+            AdaptiveTextButtonIcon(
               style: style,
               icon: Icon(iconService.messageIsSeen),
               label: Text(
@@ -237,7 +237,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                 await source.markAllMessagesSeen(true);
               },
             ),
-            PlatformTextButtonIcon(
+            AdaptiveTextButtonIcon(
               style: style,
               icon: Icon(iconService.messageIsNotSeen),
               label: Text(
@@ -253,19 +253,18 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
       );
     }
     final isSentFolder = source.isSent;
-    final showSearchTextField =
-        PlatformInfo.isCupertino && source.supportsSearching;
+    final showSearchTextField = PlatformInfo.isIOS && source.supportsSearching;
     final hasAccountWithError = ref.watch(hasAccountWithErrorProvider);
 
-    return PlatformPageScaffold(
+    return AdaptivePageScaffold(
       bottomBar: _isInSelectionMode
           ? buildSelectionModeBottomBar(localizations)
-          : PlatformInfo.isCupertino
+          : PlatformInfo.isIOS
           ? CupertinoStatusBar(
               info: CupertinoStatusBar.createInfo(source.description),
-              rightAction: PlatformIconButton(
+              rightAction: AdaptiveIconButton(
                 // TODO(RV): use CupertinoIcons.create once available
-                icon: const Icon(CupertinoIcons.pen),
+                icon: const Icon(CupertinoIcons.create),
                 onPressed: () => context.pushNamed(
                   Routes.mailCompose,
                   extra: ComposeData(
@@ -277,15 +276,15 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
               ),
             )
           : null,
-      material: (context, platform) => MaterialScaffoldData(
+      material: (context, platform) => AdaptiveMaterialScaffoldData(
         drawer: const AppDrawer(),
         floatingActionButton: _visualization == _Visualization.stack
             ? null
             : const NewMailMessageButton(),
       ),
-      // cupertino: (context, platform) => CupertinoPageScaffoldData(),
+      // cupertino: (context, platform) => AdaptiveCupertinoPageScaffoldData(),
       appBar: (_visualization == _Visualization.stack)
-          ? PlatformAppBar(
+          ? AdaptiveNavigationBar(
               title: appBarTitle,
               trailingActions: appBarActions,
               leading: hasAccountWithError ? const MenuWithBadge() : null,
@@ -303,7 +302,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(8),
-                      child: PlatformProgressIndicator(),
+                      child: AdaptiveProgressIndicator(),
                     ),
                     Expanded(
                       child: Padding(
@@ -348,7 +347,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                   child: CustomScrollView(
                     physics: const BouncingScrollPhysics(),
                     slivers: [
-                      EnoughPlatformSliverAppBar(
+                      AdaptiveSliverAppBar(
                         stretch: true,
                         title: appBarTitle,
                         leading: hasAccountWithError
@@ -387,7 +386,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                                   .getCachedElementAt(index),
                               builder: (context, snapshot) {
                                 if (snapshot.hasError) {
-                                  return PlatformListTile(
+                                  return AdaptiveListTile(
                                     title: const Row(
                                       children: [
                                         Icon(Icons.replay),
@@ -597,7 +596,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
     final isAnyUnflagged = _selectedMessages.any((m) => !m.isFlagged);
     final iconService = IconService.instance;
 
-    return PlatformBottomBar(
+    return AdaptiveBottomBar(
       cupertinoBlurBackground: true,
       child: SafeArea(
         top: false,
@@ -608,61 +607,61 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
               child: Text('${_selectedMessages.length}'),
             ),
             if (isAnyUnseen)
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageIsNotSeen),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.seen),
               )
             else
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageIsSeen),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.unseen),
               ),
             if (isAnyUnflagged)
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageIsNotFlagged),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.flag),
               )
             else
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageIsFlagged),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.unflag),
               ),
             if (isJunk)
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageActionMoveFromJunkToInbox),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.inbox),
               )
             else
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageActionMoveToJunk),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.junk),
               ),
             const Spacer(),
             if (isTrash)
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageActionMoveToInbox),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.inbox),
               )
             else
-              PlatformIconButton(
+              AdaptiveIconButton(
                 icon: Icon(iconService.messageActionDelete),
                 onPressed: () => _handleMultipleChoice(_MultipleChoice.delete),
               ),
-            PlatformIconButton(
+            AdaptiveIconButton(
               icon: const Icon(Icons.close),
               onPressed: leaveSelectionMode,
             ),
-            PlatformPopupMenuButton<_MultipleChoice>(
+            AdaptivePopupButton<_MultipleChoice>(
               onSelected: _handleMultipleChoice,
               itemBuilder: (context) => [
-                PlatformPopupMenuItem(
+                AdaptivePopupItem(
                   value: _MultipleChoice.forwardAsAttachment,
                   child: IconText(
                     icon: Icon(iconService.messageActionForwardAsAttachment),
                     label: Text(localizations.messageActionForwardAsAttachment),
                   ),
                 ),
-                PlatformPopupMenuItem(
+                AdaptivePopupItem(
                   value: _MultipleChoice.forwardAttachments,
                   child: IconText(
                     icon: Icon(iconService.messageActionForwardAttachments),
@@ -670,7 +669,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                   ),
                 ),
                 if (isTrash)
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.inbox,
                     child: IconText(
                       icon: Icon(iconService.messageActionMoveToInbox),
@@ -678,16 +677,16 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   )
                 else
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.delete,
                     child: IconText(
                       icon: Icon(iconService.messageActionDelete),
                       label: Text(localizations.messageActionDelete),
                     ),
                   ),
-                const PlatformPopupDivider(),
+                const AdaptivePopupDivider(),
                 if (isAnyUnseen)
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.seen,
                     child: IconText(
                       icon: Icon(iconService.messageIsSeen),
@@ -695,7 +694,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   )
                 else
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.unseen,
                     child: IconText(
                       icon: Icon(iconService.messageIsNotSeen),
@@ -705,7 +704,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   ),
                 if (isAnyUnflagged)
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.flag,
                     child: IconText(
                       icon: Icon(iconService.messageIsFlagged),
@@ -715,7 +714,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   )
                 else
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.unflag,
                     child: IconText(
                       icon: Icon(iconService.messageIsNotFlagged),
@@ -725,8 +724,8 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   ),
                 if (source.supportsMessageFolders) ...[
-                  const PlatformPopupDivider(),
-                  PlatformPopupMenuItem(
+                  const AdaptivePopupDivider(),
+                  AdaptivePopupItem(
                     value: _MultipleChoice.move,
                     child: IconText(
                       icon: Icon(iconService.messageActionMove),
@@ -734,7 +733,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                   ),
                   if (isJunk)
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _MultipleChoice.inbox,
                       child: IconText(
                         icon: Icon(
@@ -744,7 +743,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                       ),
                     )
                   else
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _MultipleChoice.junk,
                       child: IconText(
                         icon: Icon(iconService.messageActionMoveToJunk),
@@ -752,7 +751,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                       ),
                     ),
                   if (source.isArchive)
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _MultipleChoice.inbox,
                       child: IconText(
                         icon: Icon(iconService.messageActionMoveToInbox),
@@ -760,7 +759,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                       ),
                     )
                   else
-                    PlatformPopupMenuItem(
+                    AdaptivePopupItem(
                       value: _MultipleChoice.archive,
                       child: IconText(
                         icon: Icon(iconService.messageActionArchive),
@@ -769,14 +768,14 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
                     ),
                 ], // folders are supported
                 if (_selectedMessages.length == 1)
-                  PlatformPopupMenuItem(
+                  AdaptivePopupItem(
                     value: _MultipleChoice.viewInSafeMode,
                     child: IconText(
                       icon: Icon(iconService.messageActionViewInSafeMode),
                       label: Text(localizations.messageActionViewInSafeMode),
                     ),
                   ),
-                PlatformPopupMenuItem(
+                AdaptivePopupItem(
                   value: _MultipleChoice.addNotification,
                   child: IconText(
                     icon: Icon(iconService.messageActionAddNotification),
@@ -925,7 +924,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
         break;
       case _MultipleChoice.addNotification:
         endSelectionMode = false;
-        final notificationService = NotificationService.instance;
+        final notificationService = ref.read(notificationServiceProvider);
         for (final message in _selectedMessages) {
           await notificationService.sendLocalNotificationForMailMessage(
             message,
@@ -1071,7 +1070,7 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
         child: MailboxTree(account: account, onSelected: moveTo),
       ),
       title: localizations.multipleMoveTitle(_selectedMessages.length),
-      defaultActions: DialogActions.cancel,
+      defaultActions: AdaptiveDialogActions.cancel,
     );
   }
 
@@ -1209,11 +1208,11 @@ class _MessageSourceScreenState extends ConsumerState<MessageSourceScreen>
       ),
       title: localizations.homeDeleteAllTitle,
       actions: [
-        PlatformDialogActionText(
+        AdaptiveDialogActionText(
           text: localizations.actionCancel,
           onPressed: () => context.pop(false),
         ),
-        PlatformDialogActionText(
+        AdaptiveDialogActionText(
           text: localizations.homeDeleteAllAction,
           isDestructiveAction: true,
           onPressed: () => context.pop(true),
@@ -1274,7 +1273,7 @@ class _CheckboxTextState extends State<CheckboxText> {
   }
 
   @override
-  Widget build(BuildContext context) => PlatformCheckboxListTile(
+  Widget build(BuildContext context) => AdaptiveCheckboxListTile(
     title: Text(widget.text),
     value: _value,
     onChanged: (value) {
@@ -1342,18 +1341,22 @@ class _MessageOverviewState extends State<MessageOverview> {
   }
 
   @override
-  Widget build(BuildContext context) => (widget.animationController != null)
-      ? SizeTransition(
-          sizeFactor: CurvedAnimation(
-            parent: widget.animationController!,
-            curve: Curves.easeOut,
-          ),
-          child: buildMessageOverview(),
-        )
-      : buildMessageOverview();
+  Widget build(BuildContext context) {
+    final animationController = widget.animationController;
+
+    return (animationController != null)
+        ? SizeTransition(
+            sizeFactor: CurvedAnimation(
+              parent: animationController,
+              curve: Curves.easeOut,
+            ),
+            child: buildMessageOverview(),
+          )
+        : buildMessageOverview();
+  }
 
   Widget buildMessageOverview() => widget.isInSelectionMode
-      ? PlatformCheckboxListTile(
+      ? AdaptiveCheckboxListTile(
           value: widget.message.isSelected,
           selected: widget.message.isSelected,
           title: MessageOverviewContent(
@@ -1362,7 +1365,7 @@ class _MessageOverviewState extends State<MessageOverview> {
           ),
           onChanged: (value) => widget.onTap(widget.message),
         )
-      : SelectablePlatformListTile(
+      : AdaptiveSelectableListTile(
           visualDensity: VisualDensity.compact,
           title: MessageOverviewContent(
             message: widget.message,

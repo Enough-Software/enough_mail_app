@@ -1,5 +1,5 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../localization/app_localizations.g.dart';
@@ -28,8 +28,9 @@ class MessageOverviewContent extends ConsumerWidget {
     final mime = msg.mimeMessage;
     final localizations = ref.text;
     final threadSequence = mime.threadSequence;
-    final threadLength =
-        threadSequence != null ? threadSequence.toList().length : 0;
+    final threadLength = threadSequence != null
+        ? threadSequence.toList().length
+        : 0;
     final subject = mime.decodeSubject() ?? localizations.subjectUndefined;
     final senderOrRecipients = _getSenderOrRecipients(mime, localizations);
     final hasAttachments = msg.hasAttachment;
@@ -37,7 +38,7 @@ class MessageOverviewContent extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.zero,
       color: msg.isFlagged ? theme.colorScheme.secondary : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,8 +55,9 @@ class MessageOverviewContent extends ConsumerWidget {
                     overflow: TextOverflow.fade,
                     softWrap: false,
                     style: TextStyle(
-                      fontWeight:
-                          msg.isSeen ? FontWeight.normal : FontWeight.bold,
+                      fontWeight: msg.isSeen
+                          ? FontWeight.normal
+                          : FontWeight.bold,
                     ),
                   ),
                 ),
@@ -89,6 +91,7 @@ class MessageOverviewContent extends ConsumerWidget {
           ),
           Text(
             subject,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontStyle: FontStyle.italic,

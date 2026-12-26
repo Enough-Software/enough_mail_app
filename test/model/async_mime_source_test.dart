@@ -132,7 +132,7 @@ void main() async {
     final newMessage = source.createMessage(101);
     final oldDate =
         firstMessage.decodeDate()?.subtract(const Duration(seconds: 30)) ??
-            DateTime.now();
+        DateTime.now();
     newMessage.setHeader(
       MailConventions.headerDate,
       DateCodec.encodeDate(oldDate),
@@ -184,14 +184,12 @@ void main() async {
     final source = FakeMimeSource(size: 100);
     expect(source.size, 100);
     final firstMessage = source.messages[0];
-    final oldDate = firstMessage
-        .decodeDate()
-        ?.subtract(const Duration(days: 120, seconds: 30));
+    final oldDate = firstMessage.decodeDate()?.subtract(
+      const Duration(days: 120, seconds: 30),
+    );
     source.messages[97].setHeader(
       MailConventions.headerDate,
-      DateCodec.encodeDate(
-        oldDate ?? DateTime.now(),
-      ),
+      DateCodec.encodeDate(oldDate ?? DateTime.now()),
     );
     // first page should be sorted:
     await expectMessagesOrderedByDate(source, numberToTest: 20);
@@ -732,44 +730,41 @@ void main() async {
       },
     );
 
-    test(
-      'delete 1 message, then 1 message added, 2 removed, 2 changed flags after resync',
-      () async {
-        final source = FakeMimeSource(size: 100);
-        expect(source.size, 100);
-        final seenMessage = await source.getMessage(1);
-        seenMessage.isSeen = true;
-        final deleteMessage = await source.getMessage(2);
-        await source.deleteMessages([deleteMessage]);
-        expect(source.size, 99);
-        final firstMessage = await source.getMessage(0);
-        expect(firstMessage.sequenceId, 99);
-        final messages = <MimeMessage>[];
-        for (int i = 0; i < 20; i++) {
-          final message = source.createMessage(100 - i)..sequenceId = 99 - i;
-          messages.add(message);
-        }
-        messages[2].isAnswered = true;
-        messages
-          ..removeAt(3)
-          ..removeAt(7)
-          ..insert(0, source.createMessage(101));
-        await source.resyncMessagesManually(messages);
-        expect(source.size, 98);
-        for (int i = 0; i < messages.length; i++) {
-          final message = await source.getMessage(i);
-          expect(
-            message.guid,
-            messages[i].guid,
-            reason: 'invalid message ${message.guid} at $i',
-          );
-          expect(
-            message.flags,
-            messages[i].flags,
-            reason: 'flags differ for message ${message.guid} at $i',
-          );
-        }
-      },
-    );
+    test('delete 1 message, then 1 message added, 2 removed, 2 changed flags after resync', () async {
+      final source = FakeMimeSource(size: 100);
+      expect(source.size, 100);
+      final seenMessage = await source.getMessage(1);
+      seenMessage.isSeen = true;
+      final deleteMessage = await source.getMessage(2);
+      await source.deleteMessages([deleteMessage]);
+      expect(source.size, 99);
+      final firstMessage = await source.getMessage(0);
+      expect(firstMessage.sequenceId, 99);
+      final messages = <MimeMessage>[];
+      for (int i = 0; i < 20; i++) {
+        final message = source.createMessage(100 - i)..sequenceId = 99 - i;
+        messages.add(message);
+      }
+      messages[2].isAnswered = true;
+      messages
+        ..removeAt(3)
+        ..removeAt(7)
+        ..insert(0, source.createMessage(101));
+      await source.resyncMessagesManually(messages);
+      expect(source.size, 98);
+      for (int i = 0; i < messages.length; i++) {
+        final message = await source.getMessage(i);
+        expect(
+          message.guid,
+          messages[i].guid,
+          reason: 'invalid message ${message.guid} at $i',
+        );
+        expect(
+          message.flags,
+          messages[i].flags,
+          reason: 'flags differ for message ${message.guid} at $i',
+        );
+      }
+    });
   });
 }

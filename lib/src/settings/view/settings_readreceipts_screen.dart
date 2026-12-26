@@ -1,7 +1,7 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../screens/base.dart';
 import '../model.dart';
@@ -13,9 +13,7 @@ class SettingsReadReceiptsScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final readReceiptDisplaySetting = ref.watch(
-      settingsProvider.select(
-        (value) => value.readReceiptDisplaySetting,
-      ),
+      settingsProvider.select((value) => value.readReceiptDisplaySetting),
     );
     final theme = Theme.of(context);
     final localizations = ref.text;
@@ -36,19 +34,19 @@ class SettingsReadReceiptsScreen extends HookConsumerWidget {
                   localizations.readReceiptsSettingsIntroduction,
                   style: theme.textTheme.bodySmall,
                 ),
-                PlatformRadioListTile<ReadReceiptDisplaySetting>(
+                AdaptiveRadioListTile<ReadReceiptDisplaySetting>(
                   value: ReadReceiptDisplaySetting.always,
                   groupValue: readReceiptDisplaySetting,
                   onChanged: onReadReceiptDisplaySettingChanged,
                   title: Text(localizations.readReceiptOptionAlways),
                 ),
-                PlatformRadioListTile<ReadReceiptDisplaySetting>(
+                AdaptiveRadioListTile<ReadReceiptDisplaySetting>(
                   value: ReadReceiptDisplaySetting.never,
                   groupValue: readReceiptDisplaySetting,
                   onChanged: onReadReceiptDisplaySettingChanged,
                   title: Text(localizations.readReceiptOptionNever),
                 ),
-                // PlatformRadioListTile<ReadReceiptDisplaySetting>(
+                // AdaptiveRadioListTile<ReadReceiptDisplaySetting>(
                 //   value: ReadReceiptDisplaySetting.forContacts,
                 //   groupValue: readReceiptDisplaySetting,
                 //   onChanged: onReadReceiptDisplaySettingChanged,
@@ -68,8 +66,8 @@ class SettingsReadReceiptsScreen extends HookConsumerWidget {
   ) async {
     if (value == null) return;
     final settings = ref.read(settingsProvider);
-    await ref.read(settingsProvider.notifier).update(
-          settings.copyWith(readReceiptDisplaySetting: value),
-        );
+    await ref
+        .read(settingsProvider.notifier)
+        .update(settings.copyWith(readReceiptDisplaySetting: value));
   }
 }

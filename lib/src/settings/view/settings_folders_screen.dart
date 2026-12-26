@@ -1,11 +1,11 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../account/model.dart';
 import '../../account/provider.dart';
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../mail/provider.dart';
 import '../../models/models.dart';
@@ -44,19 +44,19 @@ class SettingsFoldersScreen extends ConsumerWidget {
                   localizations.folderNamesIntroduction,
                   style: theme.textTheme.bodySmall,
                 ),
-                PlatformRadioListTile<FolderNameSetting>(
+                AdaptiveRadioListTile<FolderNameSetting>(
                   value: FolderNameSetting.localized,
                   groupValue: folderNameSetting,
                   onChanged: onFolderNameSettingChanged,
                   title: Text(localizations.folderNamesSettingLocalized),
                 ),
-                PlatformRadioListTile<FolderNameSetting>(
+                AdaptiveRadioListTile<FolderNameSetting>(
                   value: FolderNameSetting.server,
                   groupValue: folderNameSetting,
                   onChanged: onFolderNameSettingChanged,
                   title: Text(localizations.folderNamesSettingServer),
                 ),
-                PlatformRadioListTile<FolderNameSetting>(
+                AdaptiveRadioListTile<FolderNameSetting>(
                   value: FolderNameSetting.custom,
                   groupValue: folderNameSetting,
                   onChanged: onFolderNameSettingChanged,
@@ -64,15 +64,13 @@ class SettingsFoldersScreen extends ConsumerWidget {
                 ),
                 if (folderNameSetting == FolderNameSetting.custom) ...[
                   const Divider(),
-                  PlatformTextButtonIcon(
-                    icon: Icon(CommonPlatformIcons.edit),
+                  AdaptiveTextButtonIcon(
+                    icon: Icon(AdaptiveIcons.edit),
                     label: Text(localizations.folderNamesEditAction),
                     onPressed: () => _editFolderNames(context, settings, ref),
                   ),
                 ],
-                const Divider(
-                  height: 8,
-                ),
+                const Divider(height: 8),
                 const FolderManagement(),
               ],
             ),
@@ -104,12 +102,12 @@ class SettingsFoldersScreen extends ConsumerWidget {
       ref,
       CustomFolderNamesEditor(customNames: customNames),
       title: localizations.folderNamesCustomTitle,
-      defaultActions: DialogActions.okAndCancel,
+      defaultActions: AdaptiveDialogActions.okAndCancel,
     );
     if (result == true) {
-      await ref.read(settingsProvider.notifier).update(
-            settings.copyWith(customFolderNames: customNames),
-          );
+      await ref
+          .read(settingsProvider.notifier)
+          .update(settings.copyWith(customFolderNames: customNames));
     }
   }
 
@@ -120,9 +118,9 @@ class SettingsFoldersScreen extends ConsumerWidget {
   ) async {
     final settings = ref.read(settingsProvider);
 
-    await ref.read(settingsProvider.notifier).update(
-          settings.copyWith(folderNameSetting: value),
-        );
+    await ref
+        .read(settingsProvider.notifier)
+        .update(settings.copyWith(folderNameSetting: value));
   }
 }
 
@@ -149,7 +147,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
       child: SafeArea(
         child: Column(
           children: [
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: inboxController,
               decoration: InputDecoration(
                 labelText: localizations.folderInbox,
@@ -158,7 +156,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
               onChanged: (value) => customNames[0] = value,
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: draftsController,
               decoration: InputDecoration(
                 labelText: localizations.folderDrafts,
@@ -167,7 +165,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
               onChanged: (value) => customNames[1] = value,
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: sentController,
               decoration: InputDecoration(
                 labelText: localizations.folderSent,
@@ -176,7 +174,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
               onChanged: (value) => customNames[2] = value,
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: trashController,
               decoration: InputDecoration(
                 labelText: localizations.folderTrash,
@@ -185,7 +183,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
               onChanged: (value) => customNames[3] = value,
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: archiveController,
               decoration: InputDecoration(
                 labelText: localizations.folderArchive,
@@ -194,7 +192,7 @@ class CustomFolderNamesEditor extends HookConsumerWidget {
               onChanged: (value) => customNames[4] = value,
               cupertinoAlignLabelOnTop: true,
             ),
-            DecoratedPlatformTextField(
+            AdaptiveDecoratedTextField(
               controller: junkController,
               decoration: InputDecoration(
                 labelText: localizations.folderJunk,
@@ -225,8 +223,9 @@ class _FolderManagementState extends ConsumerState<FolderManagement> {
   @override
   void initState() {
     final account = ref.read(currentAccountProvider);
-    _account =
-        account is RealAccount ? account : ref.read(realAccountsProvider).first;
+    _account = account is RealAccount
+        ? account
+        : ref.read(realAccountsProvider).first;
     _folderNameController = TextEditingController();
     super.initState();
   }
@@ -308,25 +307,21 @@ class MailboxWidget extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PlatformTextButtonIcon(
+        AdaptiveTextButtonIcon(
           onPressed: () => _createFolder(context, ref),
-          icon: Icon(CommonPlatformIcons.add),
+          icon: Icon(AdaptiveIcons.add),
           label: Text(localizations.folderAddAction),
         ),
         if (mailbox != null)
-          PlatformTextButtonIcon(
+          AdaptiveTextButtonIcon(
             onPressed: () => _deleteFolder(context, ref),
             backgroundColor: Colors.red,
             style: TextButton.styleFrom(backgroundColor: Colors.red),
-            icon: Icon(
-              CommonPlatformIcons.delete,
-              color: Colors.white,
-            ),
+            icon: Icon(AdaptiveIcons.delete, color: Colors.white),
             label: Text(
               localizations.folderDeleteAction,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
-                  ),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: Colors.white),
             ),
           ),
       ],
@@ -338,7 +333,7 @@ class MailboxWidget extends ConsumerWidget {
     final folderNameController = TextEditingController();
     final result = await LocalizedDialogHelper.showWidgetDialog(
       ref,
-      DecoratedPlatformTextField(
+      AdaptiveDecoratedTextField(
         controller: folderNameController,
         decoration: InputDecoration(
           labelText: localizations.folderAddNameLabel,
@@ -347,16 +342,13 @@ class MailboxWidget extends ConsumerWidget {
         textInputAction: TextInputAction.done,
       ),
       title: localizations.folderAddTitle,
-      defaultActions: DialogActions.okAndCancel,
+      defaultActions: AdaptiveDialogActions.okAndCancel,
     );
     if (result == true) {
       try {
         await ref
             .read(mailClientSourceProvider(account: account).notifier)
-            .createMailbox(
-              folderNameController.text,
-              mailbox,
-            );
+            .createMailbox(folderNameController.text, mailbox);
         ScaffoldMessengerService.instance.showTextSnackBar(
           localizations,
           localizations.folderAddResultSuccess,

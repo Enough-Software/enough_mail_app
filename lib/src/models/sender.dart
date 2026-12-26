@@ -7,11 +7,8 @@ import '../account/model.dart';
 @immutable
 class Sender {
   /// Creates a new sender
-  Sender(
-    this.address,
-    this.account, {
-    this.isPlaceHolderForPlusAlias = false,
-  }) : emailLowercase = address.email.toLowerCase();
+  Sender(this.address, this.account, {this.isPlaceHolderForPlusAlias = false})
+    : emailLowercase = address.email.toLowerCase();
 
   /// The address
   final MailAddress address;

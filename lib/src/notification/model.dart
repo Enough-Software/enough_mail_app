@@ -26,14 +26,12 @@ class MailNotificationPayload {
   });
 
   /// Creates a new payload from the given [mimeMessage]
-  MailNotificationPayload.fromMail(
-    MimeMessage mimeMessage,
-    this.accountEmail,
-  )   : uid = mimeMessage.uid ?? 0,
-        guid = mimeMessage.guid ?? 0,
-        sequenceId = mimeMessage.sequenceId ?? 0,
-        subject = mimeMessage.decodeSubject() ?? '',
-        size = mimeMessage.size ?? 0;
+  MailNotificationPayload.fromMail(MimeMessage mimeMessage, this.accountEmail)
+    : uid = mimeMessage.uid ?? 0,
+      guid = mimeMessage.guid ?? 0,
+      sequenceId = mimeMessage.sequenceId ?? 0,
+      subject = mimeMessage.decodeSubject() ?? '',
+      size = mimeMessage.size ?? 0;
 
   /// Creates a new payload from the given [json]
   factory MailNotificationPayload.fromJson(Map<String, dynamic> json) =>

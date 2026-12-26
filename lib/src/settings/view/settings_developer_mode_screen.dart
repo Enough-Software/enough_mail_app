@@ -1,5 +1,4 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../account/model.dart';
 import '../../account/provider.dart';
+import '../../adaptive_widgets.dart';
 import '../../extensions/extensions.dart';
 import '../../localization/extension.dart';
 import '../../screens/base.dart';
@@ -23,9 +23,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
     final theme = Theme.of(context);
     final localizations = ref.text;
     final isDeveloperModeEnabled = ref.watch(
-      settingsProvider.select(
-        (value) => value.enableDeveloperMode,
-      ),
+      settingsProvider.select((value) => value.enableDeveloperMode),
     );
 
     final developerModeState = useState(isDeveloperModeEnabled);
@@ -47,12 +45,14 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
                   localizations.developerModeIntroduction,
                   style: theme.textTheme.bodySmall,
                 ),
-                PlatformCheckboxListTile(
+                AdaptiveCheckboxListTile(
                   value: isDeveloperModeEnabled,
                   onChanged: (value) async {
                     developerModeState.value = value ?? false;
                     final settings = ref.read(settingsProvider);
-                    await ref.read(settingsProvider.notifier).update(
+                    await ref
+                        .read(settingsProvider.notifier)
+                        .update(
                           settings.copyWith(
                             enableDeveloperMode: value ?? false,
                           ),
@@ -69,7 +69,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
                   localizations.extensionsIntro,
                   style: theme.textTheme.bodySmall,
                 ),
-                PlatformTextButton(
+                AdaptiveTextButton(
                   child: Text(localizations.extensionsLearnMoreAction),
                   onPressed: () => launchUrl(
                     Uri.parse(
@@ -77,15 +77,15 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
                     ),
                   ),
                 ),
-                PlatformListTile(
+                AdaptiveListTile(
                   title: Text(localizations.extensionsReloadAction),
                   onTap: () => _reloadExtensions(context, ref),
                 ),
-                PlatformListTile(
+                AdaptiveListTile(
                   title: Text(localizations.extensionDeactivateAllAction),
                   onTap: () => _deactivateAllExtensions(ref),
                 ),
-                PlatformListTile(
+                AdaptiveListTile(
                   title: Text(localizations.extensionsManualAction),
                   onTap: () => _loadExtensionManually(context, ref),
                 ),
@@ -105,7 +105,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
     final controller = TextEditingController();
     final url = await LocalizedDialogHelper.showWidgetDialog<String>(
       ref,
-      DecoratedPlatformTextField(
+      AdaptiveDecoratedTextField(
         controller: controller,
         decoration: InputDecoration(
           labelText: localizations.extensionsManualUrlLabel,
@@ -114,11 +114,11 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
       ),
       title: localizations.extensionsManualAction,
       actions: [
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionCancel),
           onPressed: () => context.pop(),
         ),
-        PlatformTextButton(
+        AdaptiveTextButton(
           child: Text(localizations.actionOk),
           onPressed: () {
             final urlText = controller.text.trim();
@@ -143,7 +143,9 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
           ((currentAccount is RealAccount)
                   ? currentAccount
                   : ref.read(realAccountsProvider).first)
-              .appExtensions = [appExtension];
+              .appExtensions = [
+            appExtension,
+          ];
           if (context.mounted) {
             _showExtensionDetails(context, ref, url, appExtension);
           }
@@ -197,7 +199,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
         child: Column(
           children: [
             for (final domain in domains)
-              PlatformListTile(
+              AdaptiveListTile(
                 title: Text(domain.domain),
                 subtitle: Text(AppExtension.urlFor(domain.domain)),
                 trailing: FutureBuilder<AppExtension?>(
@@ -207,7 +209,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
                     if (data != null) {
                       domain.account?.appExtensions?.add(data);
 
-                      return PlatformIconButton(
+                      return AdaptiveIconButton(
                         icon: const Icon(Icons.check),
                         onPressed: () => _showExtensionDetails(
                           context,
@@ -221,7 +223,7 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
                       return const Icon(Icons.cancel_outlined);
                     }
 
-                    return const PlatformProgressIndicator();
+                    return const AdaptiveProgressIndicator();
                   },
                 ),
               ),
@@ -257,8 +259,9 @@ class SettingsDeveloperModeScreen extends HookConsumerWidget {
     List<_AccountDomain> domains,
   ) {
     if (!domains.any((k) => k.domain == domain)) {
-      domains
-          .add(_AccountDomain(account, domain, AppExtension.loadFrom(domain)));
+      domains.add(
+        _AccountDomain(account, domain, AppExtension.loadFrom(domain)),
+      );
     }
   }
 

@@ -1,11 +1,11 @@
 import 'package:community_material_icon/community_material_icon.dart';
 import 'package:enough_ascii_art/enough_ascii_art.dart';
 import 'package:enough_html_editor/enough_html_editor.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../util/localized_dialog_helper.dart';
 
@@ -18,21 +18,18 @@ class EditorArtExtensionButton extends ConsumerWidget {
   final HtmlEditorApi editorApi;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PlatformIconButton(
-        icon: const Icon(CommunityMaterialIcons.format_font),
-        onPressed: () => showArtExtensionDialog(ref, editorApi),
-      );
+  Widget build(BuildContext context, WidgetRef ref) => AdaptiveIconButton(
+    icon: const Icon(CommunityMaterialIcons.format_font),
+    onPressed: () => showArtExtensionDialog(ref, editorApi),
+  );
 
   /// Shows the art extension dialog.
-  static void showArtExtensionDialog(
-    WidgetRef ref,
-    HtmlEditorApi editorApi,
-  ) {
+  static void showArtExtensionDialog(WidgetRef ref, HtmlEditorApi editorApi) {
     //final localizations = ref.text;
     LocalizedDialogHelper.showWidgetDialog(
       ref,
       _EditorArtExtensionWidget(editorApi: editorApi),
-      defaultActions: DialogActions.cancel,
+      defaultActions: AdaptiveDialogActions.cancel,
     );
   }
 }
@@ -97,7 +94,7 @@ class _EditorArtExtensionWidgetState
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: DecoratedPlatformTextField(
+            child: AdaptiveDecoratedTextField(
               controller: _inputController,
               onChanged: _updateTexts,
               decoration: InputDecoration(
@@ -108,11 +105,8 @@ class _EditorArtExtensionWidgetState
           ),
           for (final unicodeFont in UnicodeFont.values)
             if (unicodeFont != UnicodeFont.normal) ...[
-              Text(
-                captions[unicodeFont] ?? '',
-                style: captionStyle,
-              ),
-              PlatformTextButton(
+              Text(captions[unicodeFont] ?? '', style: captionStyle),
+              AdaptiveTextButton(
                 child: Text(
                   _textsByUnicodeFont[unicodeFont] ??
                       localizations.editorArtWaitingForInputHint,
@@ -132,11 +126,13 @@ class _EditorArtExtensionWidgetState
     );
   }
 
-  void _updateTexts(final String? input) {
+  void _updateTexts(String? input) {
     for (final unicodeFont in UnicodeFont.values) {
       if (unicodeFont != UnicodeFont.normal) {
-        _textsByUnicodeFont[unicodeFont] =
-            UnicodeFontConverter.encode(input ?? 'hello world', unicodeFont);
+        _textsByUnicodeFont[unicodeFont] = UnicodeFontConverter.encode(
+          input ?? 'hello world',
+          unicodeFont,
+        );
       }
     }
     setState(() {});

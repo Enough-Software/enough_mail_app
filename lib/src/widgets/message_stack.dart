@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../models/message.dart';
 import '../models/message_source.dart';
@@ -105,10 +105,7 @@ class _MessageStackState extends ConsumerState<MessageStack> {
           alignment: Alignment.topRight,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Text(
-              dayName,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(dayName, style: Theme.of(context).textTheme.bodySmall),
           ),
         ),
         // right: delete
@@ -164,10 +161,11 @@ class _MessageStackState extends ConsumerState<MessageStack> {
           alignment: Alignment.bottomLeft,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: PlatformIconButton(
+            child: AdaptiveIconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed:
-                  _currentMessageIndex == 0 ? null : moveToPreviousMessage,
+              onPressed: _currentMessageIndex == 0
+                  ? null
+                  : moveToPreviousMessage,
             ),
           ),
         ),
@@ -216,10 +214,10 @@ class _MessageStackState extends ConsumerState<MessageStack> {
         );
         snack = 'deleted';
         undo = () => message.source.storeMessageFlags(
-              [message],
-              [MessageFlags.deleted],
-              action: StoreAction.remove,
-            ); // TODO(RV): add re-integration into message source
+          [message],
+          [MessageFlags.deleted],
+          action: StoreAction.remove,
+        ); // TODO(RV): add re-integration into message source
         break;
       case _DragAction.reply:
         // TODO(RV): implement quick reply
@@ -258,7 +256,7 @@ class _MessageDragTarget extends StatefulWidget {
   final _DragAction action;
   final Object? data;
   final Function(Message message, _DragAction action, {Object? data})
-      onComplete;
+  onComplete;
   final double? width;
   final double? height;
 
@@ -325,39 +323,36 @@ class _MessageDragTargetState extends State<_MessageDragTarget> {
 
   @override
   Widget build(BuildContext context) => DragTarget<Message>(
-        builder: (context, candidateData, rejectedData) => Padding(
-          padding: const EdgeInsets.all(8),
-          child: AnimatedContainer(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(width / 5),
-            ),
-            width: width,
-            height: height,
-            alignment: Alignment.centerLeft,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.bounceOut,
-            child: Center(child: Text(text)),
-          ),
+    builder: (context, candidateData, rejectedData) => Padding(
+      padding: const EdgeInsets.all(8),
+      child: AnimatedContainer(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(width / 5),
         ),
-        onWillAcceptWithDetails: (data) {
-          startAccepting();
+        width: width,
+        height: height,
+        alignment: Alignment.centerLeft,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.bounceOut,
+        child: Center(child: Text(text)),
+      ),
+    ),
+    onWillAcceptWithDetails: (data) {
+      startAccepting();
 
-          return true;
-        },
-        onAcceptWithDetails: (data) async {
-          endAccepting();
-          widget.onComplete(data.data, widget.action, data: widget.data);
-        },
-        onLeave: (data) => endAccepting(),
-      );
+      return true;
+    },
+    onAcceptWithDetails: (data) async {
+      endAccepting();
+      widget.onComplete(data.data, widget.action, data: widget.data);
+    },
+    onLeave: (data) => endAccepting(),
+  );
 }
 
 class _MessageDraggable extends StatefulWidget {
-  const _MessageDraggable({
-    required this.message,
-    required this.angle,
-  });
+  const _MessageDraggable({required this.message, required this.angle});
   final Message message;
   final double angle;
 
@@ -391,8 +386,8 @@ class _MessageDraggableState extends State<_MessageDraggable>
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) =>
-            Draggable<Message>(
+    builder: (BuildContext context, BoxConstraints constraints) =>
+        Draggable<Message>(
           data: widget.message,
           feedback: ConstrainedBox(
             constraints: constraints,
@@ -416,7 +411,7 @@ class _MessageDraggableState extends State<_MessageDraggable>
           },
           child: MessageCard(message: widget.message, angle: widget.angle),
         ),
-      );
+  );
 }
 
 class MessageCard extends StatefulWidget {
@@ -447,19 +442,19 @@ class _MessageCardState extends State<MessageCard> {
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
-        angle: widget.angle,
-        child: Card(
-          elevation: 18,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: widget.message.mimeMessage.isEmpty
-                  ? const Text('...')
-                  : buildMessageContents(),
-            ),
-          ),
+    angle: widget.angle,
+    child: Card(
+      elevation: 18,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: widget.message.mimeMessage.isEmpty
+              ? const Text('...')
+              : buildMessageContents(),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget buildMessageContents() {
     final mime = widget.message.mimeMessage;
@@ -507,7 +502,7 @@ class _MessageCardState extends State<MessageCard> {
             case ConnectionState.none:
             case ConnectionState.waiting:
             case ConnectionState.active:
-              return const Center(child: PlatformProgressIndicator());
+              return const Center(child: AdaptiveProgressIndicator());
             case ConnectionState.done:
               if (snapshot.hasError) {
                 return const Text('Unable to download message');

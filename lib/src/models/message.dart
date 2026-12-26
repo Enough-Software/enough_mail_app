@@ -12,11 +12,11 @@ class Message extends ChangeNotifier {
   Message(this.mimeMessage, this.source, this.sourceIndex);
 
   Message.embedded(this.mimeMessage, Message parent)
-      : source = SingleMessageSource(
-          parent.source,
-          account: parent.source.account,
-        ),
-        sourceIndex = 0 {
+    : source = SingleMessageSource(
+        parent.source,
+        account: parent.source.account,
+      ),
+      sourceIndex = 0 {
     (source as SingleMessageSource).singleMessage = this;
     isEmbedded = true;
   }
@@ -37,12 +37,14 @@ class Message extends ChangeNotifier {
       infos = mimeMessage.findContentInfo();
       final inlineAttachments = mimeMessage
           .findContentInfo(disposition: ContentDisposition.inline)
-          .where((info) =>
-              info.fetchId.isNotEmpty &&
-              !(info.isText ||
-                  info.isImage ||
-                  info.mediaType?.sub ==
-                      MediaSubtype.messageDispositionNotification));
+          .where(
+            (info) =>
+                info.fetchId.isNotEmpty &&
+                !(info.isText ||
+                    info.isImage ||
+                    info.mediaType?.sub ==
+                        MediaSubtype.messageDispositionNotification),
+          );
       infos.addAll(inlineAttachments);
       _attachments = infos;
     }
@@ -196,7 +198,7 @@ extension NewsLetter on MimeMessage {
     return null;
   }
 
-  List<Uri>? _decodeUris(final String name) {
+  List<Uri>? _decodeUris(String name) {
     final value = getHeaderValue(name);
     if (value == null) {
       return null;
@@ -232,12 +234,9 @@ extension NewsLetter on MimeMessage {
     if (uris == null) {
       return false;
     }
-    final httpUri = uris.firstWhereOrNull(
-          (uri) => uri.scheme.toLowerCase() == 'https',
-        ) ??
-        uris.firstWhereOrNull(
-          (uri) => uri.scheme.toLowerCase() == 'http',
-        );
+    final httpUri =
+        uris.firstWhereOrNull((uri) => uri.scheme.toLowerCase() == 'https') ??
+        uris.firstWhereOrNull((uri) => uri.scheme.toLowerCase() == 'http');
 
     // unsubscribe via one click POST request: https://tools.ietf.org/html/rfc8058
     if (hasListUnsubscribePostHeader() && httpUri != null) {
@@ -279,12 +278,9 @@ extension NewsLetter on MimeMessage {
       return true;
     }
     // manually open subscribe web page:
-    final httpUri = uris.firstWhereOrNull(
-          (uri) => uri.scheme.toLowerCase() == 'https',
-        ) ??
-        uris.firstWhereOrNull(
-          (uri) => uri.scheme.toLowerCase() == 'http',
-        );
+    final httpUri =
+        uris.firstWhereOrNull((uri) => uri.scheme.toLowerCase() == 'https') ??
+        uris.firstWhereOrNull((uri) => uri.scheme.toLowerCase() == 'http');
     if (httpUri != null) {
       return url_launcher.launchUrl(httpUri);
     }

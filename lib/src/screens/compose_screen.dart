@@ -4,16 +4,16 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:enough_html_editor/enough_html_editor.dart';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_html/enough_mail_html.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
 import 'package:enough_text_editor/enough_text_editor.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../contact/provider.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
@@ -95,9 +95,9 @@ class SenderDropdown extends HookConsumerWidget {
 
     final senderState = useState(getInitialSender());
 
-    return PlatformDropdownButton<Sender>(
+    return AdaptiveDropdownButton<Sender>(
       material: (context, platform) =>
-          MaterialDropdownButtonData(isExpanded: true),
+          AdaptiveMaterialDropdownButtonData(isExpanded: true),
       items: senders
           .map(
             (s) => DropdownMenuItem<Sender>(
@@ -443,11 +443,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
           localizations.errorTitle,
           localizations.composeSendErrorInfo(message),
           actions: [
-            PlatformTextButton(
+            AdaptiveTextButton(
               onPressed: currentContext.pop,
               child: Text(localizations.actionCancel),
             ),
-            PlatformTextButton(
+            AdaptiveTextButton(
               child: Text(localizations.composeContinueEditingAction),
               onPressed: () {
                 currentContext.pop();
@@ -528,12 +528,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
           );
         }
       },
-      child: PlatformScaffold(
+      child: AdaptiveRootScaffold(
         material: (context, platform) =>
-            MaterialScaffoldData(drawer: const AppDrawer()),
+            AdaptiveMaterialScaffoldData(drawer: const AppDrawer()),
         body: CustomScrollView(
           slivers: [
-            EnoughPlatformSliverAppBar(
+            AdaptiveSliverAppBar(
               title: Text(titleText),
               pinned: true,
               stretch: true,
@@ -542,11 +542,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                   composeData: widget.data,
                   update: () => setState(() {}),
                 ),
-                PlatformIconButton(
+                AdaptiveIconButton(
                   icon: const Icon(Icons.send),
                   onPressed: () => _send(localizations),
                 ),
-                PlatformPopupMenuButton<_OverflowMenuChoice>(
+                AdaptivePopupButton<_OverflowMenuChoice>(
                   onSelected: (result) {
                     switch (result) {
                       case _OverflowMenuChoice.showSourceCode:
@@ -567,32 +567,32 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                     }
                   },
                   itemBuilder: (context) => [
-                    PlatformPopupMenuItem<_OverflowMenuChoice>(
+                    AdaptivePopupItem<_OverflowMenuChoice>(
                       value: _OverflowMenuChoice.saveAsDraft,
                       child: Text(localizations.composeSaveDraftAction),
                     ),
-                    PlatformPopupMenuItem<_OverflowMenuChoice>(
+                    AdaptivePopupItem<_OverflowMenuChoice>(
                       value: _OverflowMenuChoice.requestReadReceipt,
                       child: Text(
                         localizations.composeRequestReadReceiptAction,
                       ),
                     ),
                     if (_composeMode == ComposeMode.html)
-                      PlatformPopupMenuItem<_OverflowMenuChoice>(
+                      AdaptivePopupItem<_OverflowMenuChoice>(
                         value: _OverflowMenuChoice.convertToPlainTextEditor,
                         child: Text(
                           localizations.composeConvertToPlainTextEditorAction,
                         ),
                       )
                     else
-                      PlatformPopupMenuItem<_OverflowMenuChoice>(
+                      AdaptivePopupItem<_OverflowMenuChoice>(
                         value: _OverflowMenuChoice.convertToHtmlEditor,
                         child: Text(
                           localizations.composeConvertToHtmlEditorAction,
                         ),
                       ),
                     if (ref.read(settingsProvider).enableDeveloperMode)
-                      PlatformPopupMenuItem<_OverflowMenuChoice>(
+                      AdaptivePopupItem<_OverflowMenuChoice>(
                         value: _OverflowMenuChoice.showSourceCode,
                         child: Text(localizations.viewSourceAction),
                       ),
@@ -613,9 +613,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                     // SenderDropdown(
                     //   from: widget.data.messageBuilder.from,
                     //   onChanged:
-                    PlatformDropdownButton<Sender>(
+                    AdaptiveDropdownButton<Sender>(
                       material: (context, platform) =>
-                          MaterialDropdownButtonData(isExpanded: true),
+                          AdaptiveMaterialDropdownButtonData(isExpanded: true),
                       items: _senders
                           .map(
                             (s) => DropdownMenuItem<Sender>(
@@ -664,7 +664,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                       autofocus: _focus == _Autofocus.to,
                       labelText: localizations.detailsHeaderTo,
                       hintText: localizations.composeRecipientHint,
-                      additionalSuffixIcon: PlatformTextButton(
+                      additionalSuffixIcon: AdaptiveTextButton(
                         child: Text(localizations.detailsHeaderCc),
                         onPressed: () =>
                             setState(() => _isCcBccVisible = !_isCcBccVisible),
@@ -710,7 +710,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
             ),
             if (_isReadReceiptRequested)
               SliverToBoxAdapter(
-                child: PlatformCheckboxListTile(
+                child: AdaptiveCheckboxListTile(
                   value: true,
                   title: Text(localizations.composeRequestReadReceiptAction),
                   onChanged: (value) {
@@ -734,7 +734,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                     case ConnectionState.none:
                     case ConnectionState.waiting:
                     case ConnectionState.active:
-                      return const Center(child: PlatformProgressIndicator());
+                      return const Center(child: AdaptiveProgressIndicator());
                     case ConnectionState.done:
                       if (_composeMode == ComposeMode.html) {
                         final text = snapshot.data ?? '<p></p>';
@@ -824,11 +824,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
           localizations.errorTitle,
           localizations.composeMessageSavedAsDraftErrorInfo(e.toString()),
           actions: [
-            PlatformTextButton(
+            AdaptiveTextButton(
               onPressed: currentContext.pop,
               child: Text(localizations.actionCancel),
             ),
-            PlatformTextButton(
+            AdaptiveTextButton(
               child: Text(localizations.composeContinueEditingAction),
               onPressed: () {
                 currentContext.pop();

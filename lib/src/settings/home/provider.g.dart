@@ -6,22 +6,58 @@ part of 'provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$settingsUiElementsHash() =>
-    r'6f166928555e263afd52c81de4234103fe1f6c30';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [SettingsUiElements].
 @ProviderFor(SettingsUiElements)
-final settingsUiElementsProvider =
-    NotifierProvider<SettingsUiElements, void>.internal(
-  SettingsUiElements.new,
-  name: r'settingsUiElementsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$settingsUiElementsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final settingsUiElementsProvider = SettingsUiElementsProvider._();
 
-typedef _$SettingsUiElements = Notifier<void>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+final class SettingsUiElementsProvider
+    extends $NotifierProvider<SettingsUiElements, void> {
+  SettingsUiElementsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'settingsUiElementsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$settingsUiElementsHash();
+
+  @$internal
+  @override
+  SettingsUiElements create() => SettingsUiElements();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$settingsUiElementsHash() =>
+    r'd014a01ef7bd886a52cc2e8408fd8bd0a2802ac2';
+
+abstract class _$SettingsUiElements extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

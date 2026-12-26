@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../account/model.dart';
@@ -12,7 +12,7 @@ import '../models/async_mime_source.dart';
 import '../models/message.dart';
 import '../models/message_source.dart';
 import '../notification/model.dart';
-import '../notification/service.dart';
+import '../notification/provider.dart';
 import '../settings/provider.dart';
 import 'service.dart';
 
@@ -23,9 +23,8 @@ part 'provider.g.dart';
 class Source extends _$Source {
   @override
   Future<MessageSource> build({required Account account, Mailbox? mailbox}) {
-    Future.delayed(
-      const Duration(milliseconds: 10),
-    ).then((_) => ref.read(currentMailboxProvider.notifier).state = mailbox);
+    Future.delayed(const Duration(milliseconds: 10))
+        .then((_) => ref.read(currentMailboxProvider.notifier).state = mailbox);
     final usedMailbox = mailbox?.isInbox ?? true ? null : mailbox;
     if (account is RealAccount) {
       return ref.watch(
@@ -102,6 +101,7 @@ class UnifiedSource extends _$UnifiedSource {
       account.name,
       mailbox?.identityFlag ?? MailboxFlag.inbox,
       account: account,
+      notificationService: ref.read(notificationServiceProvider),
     );
   }
 }
@@ -128,16 +128,14 @@ class RealSource extends _$RealSource {
       account.email,
       mailbox ?? source.mailbox,
       account: account,
+      notificationService: ref.read(notificationServiceProvider),
     );
   }
 }
 
 //// Loads the mailbox tree for the given account
 @Riverpod(keepAlive: true)
-Future<Tree<Mailbox?>> mailboxTree(
-  MailboxTreeRef ref, {
-  required Account account,
-}) async {
+Future<Tree<Mailbox?>> mailboxTree(Ref ref, {required Account account}) async {
   logger.d('Creating mailbox tree for ${account.key}');
   if (account is RealAccount) {
     final source = await ref.watch(realSourceProvider(account: account).future);
@@ -165,7 +163,7 @@ Future<Tree<Mailbox?>> mailboxTree(
 //// Loads the mailbox tree for the given account
 @riverpod
 Future<Mailbox?> findMailbox(
-  FindMailboxRef ref, {
+  Ref ref, {
   required Account account,
   required String encodedMailboxPath,
 }) async {
@@ -233,10 +231,12 @@ class RealMimeSource extends _$RealMimeSource implements MimeSourceSubscriber {
         'new message: ${mime.decodeSubject()}',
       );
       if (!mime.isSeen && source.isInbox) {
-        NotificationService.instance.sendLocalNotificationForMail(
-          mime,
-          source.mailClient.account.email,
-        );
+        ref
+            .read(notificationServiceProvider)
+            .sendLocalNotificationForMail(
+              mime,
+              source.mailClient.account.email,
+            );
       }
     }
   }
@@ -249,13 +249,13 @@ class RealMimeSource extends _$RealMimeSource implements MimeSourceSubscriber {
   @override
   void onMailFlagsUpdated(MimeMessage mime, AsyncMimeSource source) {
     if (mime.isSeen) {
-      NotificationService.instance.cancelNotificationForMime(mime);
+      ref.read(notificationServiceProvider).cancelNotificationForMime(mime);
     }
   }
 
   @override
   void onMailVanished(MimeMessage mime, AsyncMimeSource source) {
-    NotificationService.instance.cancelNotificationForMime(mime);
+    ref.read(notificationServiceProvider).cancelNotificationForMime(mime);
   }
 }
 
@@ -318,7 +318,7 @@ class MailClientSource extends _$MailClientSource {
 /// Carries out a search for mail messages
 @riverpod
 Future<MessageSource> mailSearch(
-  MailSearchRef ref, {
+  Ref ref, {
   required AppLocalizations localizations,
   required MailSearch search,
 }) async {
@@ -332,7 +332,7 @@ Future<MessageSource> mailSearch(
 /// Loads the message source for the given payload
 @riverpod
 Future<Message> singleMessageLoader(
-  SingleMessageLoaderRef ref, {
+  Ref ref, {
   required MailNotificationPayload payload,
 }) async {
   final account = ref.watch(
@@ -349,7 +349,7 @@ Future<Message> singleMessageLoader(
 /// Provides mail clients
 @riverpod
 Future<ConnectedAccount?> firstTimeMailClientSource(
-  FirstTimeMailClientSourceRef ref, {
+  Ref ref, {
   required RealAccount account,
   Mailbox? mailbox,
 }) => EmailService.instance.connectFirstTime(
@@ -362,7 +362,7 @@ Future<ConnectedAccount?> firstTimeMailClientSource(
 /// Creates a new [MessageBuilder] based on the given [mailtoUri] uri
 @riverpod
 MessageBuilder mailto(
-  MailtoRef ref, {
+  Ref ref, {
   required Uri mailtoUri,
   required MimeMessage originatingMessage,
 }) {

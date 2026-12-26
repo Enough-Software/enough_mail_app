@@ -11,10 +11,8 @@ import 'package:enough_mail_app/src/notification/model.dart';
 import 'package:enough_mail_app/src/notification/service.dart';
 import 'package:enough_mail_app/src/scaffold_messenger/service.dart';
 import 'package:enough_mail_app/src/widgets/cupertino_status_bar.dart';
-import 'package:flutter/src/material/scaffold.dart';
-import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'fake_mime_source.dart';
@@ -24,10 +22,6 @@ class MockUnifiedAccount extends Mock implements UnifiedAccount {}
 void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   final notificationService = TestNotificationService();
-  GetIt.instance.registerSingleton<NotificationService>(notificationService);
-  GetIt.instance.registerLazySingleton<ScaffoldMessengerService>(
-    TestScaffoldMessengerService.new,
-  );
 
   final firstMimeSourceStartDate = DateTime.utc(2022, 04, 16, 09);
   const firstMimeSourceDifferencePerMessage = Duration(minutes: 5);
@@ -55,6 +49,7 @@ void main() async {
       'multiple',
       MailboxFlag.inbox,
       account: MockUnifiedAccount(),
+      notificationService: notificationService,
     );
   });
 
@@ -132,12 +127,12 @@ void main() async {
     });
 
     test('ensure dates are strictly ordered', () async {
-      DateTime? lastDateTime =
-          (await source.getMessageAt(0)).mimeMessage.decodeDate();
+      DateTime? lastDateTime = (await source.getMessageAt(0)).mimeMessage
+          .decodeDate();
       expect(lastDateTime, isNotNull);
       for (int i = 1; i < source.size; i++) {
-        final nextDateTime =
-            (await source.getMessageAt(i)).mimeMessage.decodeDate();
+        final nextDateTime = (await source.getMessageAt(i)).mimeMessage
+            .decodeDate();
         expect(
           nextDateTime,
           isNotNull,
@@ -397,8 +392,9 @@ void main() async {
         secondMimeSourceStartDate.toLocal(),
       );
       // remove message:
-      await secondMimeSource
-          .onMessagesVanished(MessageSequence.fromIds([20], isUid: true));
+      await secondMimeSource.onMessagesVanished(
+        MessageSequence.fromIds([20], isUid: true),
+      );
       expect(notifyCounter, 1);
       message = await source.getMessageAt(0);
       expect(message.mimeMessage.sequenceId, 100);
@@ -427,8 +423,9 @@ void main() async {
       message = await source.getMessageAt(5);
       expect(message.mimeMessage.sequenceId, 97);
       // remove message:
-      await firstMimeSource
-          .onMessagesVanished(MessageSequence.fromIds([100], isUid: true));
+      await firstMimeSource.onMessagesVanished(
+        MessageSequence.fromIds([100], isUid: true),
+      );
       expect(notifyCounter, 1);
       message = await source.getMessageAt(0);
       expect(message.mimeMessage.sequenceId, 20);
@@ -461,8 +458,9 @@ void main() async {
       message = await source.getMessageAt(5);
       expect(message.mimeMessage.sequenceId, 97);
       // remove message:
-      await firstMimeSource
-          .onMessagesVanished(MessageSequence.fromIds([100, 99], isUid: true));
+      await firstMimeSource.onMessagesVanished(
+        MessageSequence.fromIds([100, 99], isUid: true),
+      );
       expect(notifyCounter, 2);
       message = await source.getMessageAt(0);
       expect(message.mimeMessage.sequenceId, 20);
@@ -499,9 +497,9 @@ void main() async {
         notifyCounter++;
       });
 
-      final updatedMime = (secondMimeSource as FakeMimeSource)
-          .createMessage(firstMime.sequenceId ?? 0)
-        ..setFlag(MessageFlags.seen, true);
+      final updatedMime = (secondMimeSource as FakeMimeSource).createMessage(
+        firstMime.sequenceId ?? 0,
+      )..setFlag(MessageFlags.seen, true);
       await secondMimeSource.onMessageFlagsUpdated(updatedMime);
       expect(notifyCounter, 1);
       expect(firstMessage.isSeen, isTrue);
@@ -520,9 +518,9 @@ void main() async {
         notifyCounter++;
       });
 
-      final updatedMime = (secondMimeSource as FakeMimeSource)
-          .createMessage(firstMime.sequenceId ?? 0)
-        ..setFlag(MessageFlags.seen, false);
+      final updatedMime = (secondMimeSource as FakeMimeSource).createMessage(
+        firstMime.sequenceId ?? 0,
+      )..setFlag(MessageFlags.seen, false);
       await secondMimeSource.onMessageFlagsUpdated(updatedMime);
       expect(notifyCounter, 1);
       expect(firstMessage.isSeen, isFalse);
@@ -553,8 +551,9 @@ void main() async {
       await source.getMessageAt(0);
       final messages = <MimeMessage>[];
       for (int i = 0; i < 20; i++) {
-        final message =
-            (firstMimeSource as FakeMimeSource).createMessage(100 - i);
+        final message = (firstMimeSource as FakeMimeSource).createMessage(
+          100 - i,
+        );
         messages.add(message);
       }
       await firstMimeSource.resyncMessagesManually(messages);
@@ -585,8 +584,9 @@ void main() async {
 
       final messages = <MimeMessage>[];
       for (int i = 0; i < 20; i++) {
-        final message =
-            (firstMimeSource as FakeMimeSource).createMessage(101 - i);
+        final message = (firstMimeSource as FakeMimeSource).createMessage(
+          101 - i,
+        );
         messages.add(message);
       }
       await firstMimeSource.getMessage(0);
@@ -637,8 +637,9 @@ void main() async {
 
       final messages = <MimeMessage>[];
       for (int i = 1; i < 21; i++) {
-        final message =
-            (firstMimeSource as FakeMimeSource).createMessage(100 - i);
+        final message = (firstMimeSource as FakeMimeSource).createMessage(
+          100 - i,
+        );
         messages.add(message);
       }
       await firstMimeSource.getMessage(0);
@@ -680,9 +681,9 @@ void main() async {
         final message = await firstMimeSource.getMessage(i);
         messages.add(message);
       }
-      final copy = (firstMimeSource as FakeMimeSource)
-          .createMessage(messages[1].sequenceId ?? 0)
-        ..isSeen = true;
+      final copy = (firstMimeSource as FakeMimeSource).createMessage(
+        messages[1].sequenceId ?? 0,
+      )..isSeen = true;
       messages[1] = copy;
 
       var message = await source.getMessageAt(2);
@@ -717,8 +718,9 @@ void main() async {
         messages.add(message);
       }
       messages[1].isSeen = true;
-      final copy = (firstMimeSource as FakeMimeSource)
-          .createMessage(messages[1].sequenceId ?? 0);
+      final copy = (firstMimeSource as FakeMimeSource).createMessage(
+        messages[1].sequenceId ?? 0,
+      );
       messages[1] = copy;
 
       var message = await source.getMessageAt(2);
@@ -767,8 +769,9 @@ void main() async {
 
       final messages = <MimeMessage>[];
       for (int i = 0; i < 21; i++) {
-        final message =
-            (firstMimeSource as FakeMimeSource).createMessage(101 - i);
+        final message = (firstMimeSource as FakeMimeSource).createMessage(
+          101 - i,
+        );
         messages.add(message);
       }
 
@@ -849,16 +852,18 @@ void main() async {
 
         var messages = <MimeMessage>[];
         for (int i = 0; i < 20; i++) {
-          final message =
-              (firstMimeSource as FakeMimeSource).createMessage(101 - i);
+          final message = (firstMimeSource as FakeMimeSource).createMessage(
+            101 - i,
+          );
           messages.add(message);
         }
         await firstMimeSource.resyncMessagesManually(messages);
 
         messages = <MimeMessage>[];
         for (int i = 0; i < 20; i++) {
-          final message =
-              (secondMimeSource as FakeMimeSource).createMessage(21 - i);
+          final message = (secondMimeSource as FakeMimeSource).createMessage(
+            21 - i,
+          );
           messages.add(message);
         }
         await secondMimeSource.resyncMessagesManually(messages);
@@ -922,16 +927,18 @@ void main() async {
 
         var messages = <MimeMessage>[];
         for (int i = 0; i < 20; i++) {
-          final message =
-              (secondMimeSource as FakeMimeSource).createMessage(21 - i);
+          final message = (secondMimeSource as FakeMimeSource).createMessage(
+            21 - i,
+          );
           messages.add(message);
         }
         await secondMimeSource.resyncMessagesManually(messages);
 
         messages = <MimeMessage>[];
         for (int i = 0; i < 20; i++) {
-          final message =
-              (firstMimeSource as FakeMimeSource).createMessage(101 - i);
+          final message = (firstMimeSource as FakeMimeSource).createMessage(
+            101 - i,
+          );
           messages.add(message);
         }
         await firstMimeSource.resyncMessagesManually(messages);
@@ -991,6 +998,7 @@ void main() async {
           'multiple',
           MailboxFlag.inbox,
           account: MockUnifiedAccount(),
+          notificationService: notificationService,
         );
 
         var notifyCounter = 0;
@@ -1020,8 +1028,9 @@ void main() async {
         final messages = <MimeMessage>[];
         for (int i = 0; i < 20; i++) {
           await firstMimeSource.getMessage(i);
-          final message =
-              (firstMimeSource as FakeMimeSource).createMessage(100 - i);
+          final message = (firstMimeSource as FakeMimeSource).createMessage(
+            100 - i,
+          );
           messages.add(message);
         }
         // as this is out of cache, simulate changes by also these changes
@@ -1030,10 +1039,7 @@ void main() async {
         messages
           ..removeAt(3)
           ..removeAt(7)
-          ..insert(
-            0,
-            (firstMimeSource as FakeMimeSource).createMessage(101),
-          );
+          ..insert(0, (firstMimeSource as FakeMimeSource).createMessage(101));
         final serverMessages = FakeMimeSource.generateMessages(size: 99);
         for (int i = 0; i < messages.length; i++) {
           final message = messages[i]..sequenceId = 99 - i;
@@ -1276,6 +1282,10 @@ class TestScaffoldMessengerService implements ScaffoldMessengerService {
   set statusBarState(CupertinoStatusBarState state) {
     // TODO(RV): implement statusBarState
   }
+
+  @override
+  // TODO: implement statusBarState
+  CupertinoStatusBarState? get statusBarState => throw UnimplementedError();
 }
 
 class TestNotificationService implements NotificationService {
@@ -1328,13 +1338,6 @@ class TestNotificationService implements NotificationService {
 
     return Future.value();
   }
-
-  @override
-  Future sendLocalNotificationForMailLoadEvent(MailLoadEvent event) =>
-      sendLocalNotificationForMail(
-        event.message,
-        event.mailClient.account.email,
-      );
 
   @override
   Future sendLocalNotificationForMailMessage(Message message) {

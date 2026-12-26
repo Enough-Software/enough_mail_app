@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Displays text with links that can be tapped.
@@ -23,7 +23,8 @@ class TextWithLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textStyle = style ??
+    final textStyle =
+        style ??
         theme.textTheme.bodyMedium ??
         TextStyle(
           color: theme.brightness == Brightness.light
@@ -50,10 +51,12 @@ class TextWithLinks extends StatelessWidget {
       final start = match.start + originalGroup.length - group.length;
       spans.add(TextSpan(text: text.substring(end, start)));
       final endsWithDot = group.endsWith('.');
-      final urlText =
-          endsWithDot ? group.substring(0, group.length - 1) : group;
-      final url =
-          !group.startsWith(_schemeRegEx) ? 'https://$urlText' : urlText;
+      final urlText = endsWithDot
+          ? group.substring(0, group.length - 1)
+          : group;
+      final url = !group.startsWith(_schemeRegEx)
+          ? 'https://$urlText'
+          : urlText;
       spans.add(
         TextSpan(
           text: urlText,
@@ -68,12 +71,7 @@ class TextWithLinks extends StatelessWidget {
       spans.add(TextSpan(text: text.substring(end)));
     }
 
-    return SelectableText.rich(
-      TextSpan(
-        children: spans,
-        style: textStyle,
-      ),
-    );
+    return SelectableText.rich(TextSpan(children: spans, style: textStyle));
   }
 }
 
@@ -91,7 +89,8 @@ class TextWithNamedLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textStyle = style ??
+    final textStyle =
+        style ??
         theme.textTheme.bodyMedium ??
         TextStyle(
           color: theme.brightness == Brightness.light
@@ -126,9 +125,7 @@ class TextWithNamedLinks extends StatelessWidget {
       }
     }
 
-    return SelectableText.rich(
-      TextSpan(children: spans, style: textStyle),
-    );
+    return SelectableText.rich(TextSpan(children: spans, style: textStyle));
   }
 }
 

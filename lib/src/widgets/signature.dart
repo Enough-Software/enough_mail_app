@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:enough_html_editor/enough_html_editor.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart' as launcher;
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../settings/provider.dart';
 import '../settings/theme/icon_service.dart';
@@ -38,14 +38,15 @@ class SignatureWidget extends HookConsumerWidget {
         context,
         account?.name ?? localizations.signatureSettingsTitle,
         PackagedHtmlEditor(
-          initialContent: signature ??
+          initialContent:
+              signature ??
               ref.read(settingsProvider.notifier).getSignatureHtmlGlobal(),
           excludeDocumentLevelControls: true,
           onCreated: (api) => editorApi = api,
         ),
         appBarActions: [
           if (signature != null)
-            DensePlatformIconButton(
+            AdaptiveDenseIconButton(
               icon: Icon(iconService.messageActionDelete),
               onPressed: () async {
                 signatureState.value = null;
@@ -58,14 +59,12 @@ class SignatureWidget extends HookConsumerWidget {
                   final settings = ref.read(settingsProvider);
                   final notifier = ref.read(settingsProvider.notifier);
                   signatureState.value = notifier.getSignatureHtmlGlobal();
-                  await notifier.update(
-                    settings.withoutSignatures(),
-                  );
+                  await notifier.update(settings.withoutSignatures());
                 }
               },
             ),
-          DensePlatformIconButton(
-            icon: Icon(CommonPlatformIcons.ok),
+          AdaptiveDenseIconButton(
+            icon: Icon(AdaptiveIcons.ok),
             onPressed: () => context.pop(true),
           ),
         ],
@@ -76,9 +75,9 @@ class SignatureWidget extends HookConsumerWidget {
         signatureState.value = newSignature;
         if (account == null) {
           final settings = ref.read(settingsProvider);
-          await ref.read(settingsProvider.notifier).update(
-                settings.copyWith(signatureHtml: newSignature),
-              );
+          await ref
+              .read(settingsProvider.notifier)
+              .update(settings.copyWith(signatureHtml: newSignature));
         } else {
           account.signatureHtml = newSignature;
           unawaited(ref.read(realAccountsProvider.notifier).save());
@@ -87,7 +86,7 @@ class SignatureWidget extends HookConsumerWidget {
     }
 
     if (signature == null) {
-      return PlatformListTile(
+      return AdaptiveListTile(
         leading: const Icon(Icons.add),
         title: Text(
           ref.text.signatureSettingsAddForAccount(account?.name ?? ''),
@@ -104,7 +103,7 @@ class SignatureWidget extends HookConsumerWidget {
         ),
         Align(
           alignment: Alignment.topRight,
-          child: PlatformIconButton(
+          child: AdaptiveIconButton(
             icon: const Icon(Icons.edit),
             onPressed: showEditor,
           ),

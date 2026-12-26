@@ -1,7 +1,7 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../screens/base.dart';
 import '../model.dart';
@@ -39,20 +39,20 @@ class SettingsReplyScreen extends ConsumerWidget {
               children: [
                 Text(localizations.replySettingsIntro),
                 for (final preference in ReplyFormatPreference.values)
-                  PlatformRadioListTile<ReplyFormatPreference>(
+                  AdaptiveRadioListTile<ReplyFormatPreference>(
                     value: preference,
                     groupValue: currentPreference,
                     onChanged: (value) async {
                       if (value != null) {
                         final settings = ref.read(settingsProvider);
-                        await ref.read(settingsProvider.notifier).update(
+                        await ref
+                            .read(settingsProvider.notifier)
+                            .update(
                               settings.copyWith(replyFormatPreference: value),
                             );
                       }
                     },
-                    title: Text(
-                      getFormatPreferenceName(preference),
-                    ),
+                    title: Text(getFormatPreferenceName(preference)),
                   ),
               ],
             ),

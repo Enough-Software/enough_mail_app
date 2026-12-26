@@ -1,9 +1,9 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../models/swipe.dart';
 import '../../screens/base.dart';
@@ -58,10 +58,7 @@ class SettingsSwipeScreen extends ConsumerWidget {
 }
 
 class _SwipeSetting extends HookConsumerWidget {
-  const _SwipeSetting({
-    required this.swipeAction,
-    required this.isLeftToRight,
-  });
+  const _SwipeSetting({required this.swipeAction, required this.isLeftToRight});
 
   final bool isLeftToRight;
   final SwipeAction swipeAction;
@@ -82,13 +79,10 @@ class _SwipeSetting extends HookConsumerWidget {
             // shrinkWrap: true,
             children: SwipeAction.values
                 .map(
-                  (action) => PlatformTextButton(
+                  (action) => AdaptiveTextButton(
                     child: Stack(
                       children: [
-                        _SwipeWidget(
-                          swipeAction: action,
-                          isSmall: true,
-                        ),
+                        _SwipeWidget(swipeAction: action, isSmall: true),
                         if (action == current)
                           Align(
                             alignment: Alignment.topLeft,
@@ -116,7 +110,7 @@ class _SwipeSetting extends HookConsumerWidget {
         title: isLeftToRight
             ? localizations.swipeSettingLeftToRightLabel
             : localizations.swipeSettingRightToLeftLabel,
-        defaultActions: DialogActions.cancel,
+        defaultActions: AdaptiveDialogActions.cancel,
       );
       if (action == false) {
         return null;
@@ -133,21 +127,17 @@ class _SwipeSetting extends HookConsumerWidget {
         final newSettings = isLeftToRight
             ? settings.copyWith(swipeLeftToRightAction: action)
             : settings.copyWith(swipeRightToLeftAction: action);
-        await ref.read(settingsProvider.notifier).update(
-              newSettings,
-            );
+        await ref.read(settingsProvider.notifier).update(newSettings);
       }
     }
 
     return Row(
       children: [
-        PlatformTextButton(
+        AdaptiveTextButton(
           onPressed: onPressed,
-          child: _SwipeWidget(
-            swipeAction: swipeActionState.value,
-          ),
+          child: _SwipeWidget(swipeAction: swipeActionState.value),
         ),
-        PlatformTextButtonIcon(
+        AdaptiveTextButtonIcon(
           onPressed: onPressed,
           icon: const Icon(Icons.edit),
           label: Text(localizations.swipeSettingChangeAction),
@@ -181,10 +171,7 @@ class _SwipeWidget extends ConsumerWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Icon(
-                    swipeAction.icon,
-                    color: swipeAction.colorIcon,
-                  ),
+                  child: Icon(swipeAction.icon, color: swipeAction.colorIcon),
                 ),
                 Text(
                   swipeAction.name(localizations),

@@ -12,14 +12,9 @@ class SettingsUiElements extends _$SettingsUiElements {
   void build() {}
 
   /// Generates the shown setting entries
-  List<UiSettingsElement> generate(
-    WidgetRef ref,
-  ) =>
-      buildStandardElements(ref);
+  List<UiSettingsElement> generate(WidgetRef ref) => buildStandardElements(ref);
 
-  static List<UiSettingsElement> buildStandardElements(
-    WidgetRef ref,
-  ) {
+  static List<UiSettingsElement> buildStandardElements(WidgetRef ref) {
     final text = ref.text;
     final context = ref.context;
 

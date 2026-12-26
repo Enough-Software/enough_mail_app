@@ -1,5 +1,5 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:enough_mail_app/src/adaptive_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' hide WebViewConfiguration;
@@ -53,14 +53,8 @@ class ExtensionActionTile extends ConsumerWidget {
     final languageCode = ref.text.localeName;
     final icon = actionDescription.icon;
 
-    return PlatformListTile(
-      leading: icon == null
-          ? null
-          : Image.network(
-              icon,
-              height: 24,
-              width: 24,
-            ),
+    return AdaptiveListTile(
+      leading: icon == null ? null : Image.network(icon, height: 24, width: 24),
       title: Text(actionDescription.getLabel(languageCode) ?? ''),
       onTap: () {
         final action = actionDescription.action;

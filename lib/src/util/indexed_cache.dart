@@ -63,8 +63,9 @@ class IndexedCache<T> {
 
   /// Deletes the entry that matches the given [matcher] function.
   T? removeFirstWhere(bool Function(T element) matcher) {
-    final index =
-        _entries.indexWhere((value) => value != null && matcher(value));
+    final index = _entries.indexWhere(
+      (value) => value != null && matcher(value),
+    );
     if (index == -1) {
       return null;
     }

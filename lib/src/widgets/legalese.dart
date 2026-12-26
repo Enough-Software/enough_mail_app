@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../localization/extension.dart';
@@ -27,8 +27,6 @@ class Legalese extends ConsumerWidget {
       TextLink(legaleseUsage.substring(tcIndex + '[TC]'.length)),
     ];
 
-    return TextWithNamedLinks(
-      parts: legaleseParts,
-    );
+    return TextWithNamedLinks(parts: legaleseParts);
   }
 }

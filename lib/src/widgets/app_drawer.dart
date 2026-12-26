@@ -1,13 +1,13 @@
 import 'package:badges/badges.dart' as badges;
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../extensions/extension_action_tile.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
@@ -30,7 +30,7 @@ class AppDrawer extends ConsumerWidget {
     final currentAccount = ref.watch(currentAccountProvider);
     final hasAccountsWithErrors = ref.watch(hasAccountWithErrorProvider);
 
-    return PlatformDrawer(
+    return AdaptiveDrawer(
       child: SafeArea(
         child: Column(
           children: [
@@ -66,13 +66,11 @@ class AppDrawer extends ConsumerWidget {
                           currentAccount,
                         ),
                       const Divider(),
-                      PlatformListTile(
+                      AdaptiveListTile(
                         leading: Icon(iconService.about),
                         title: Text(localizations.drawerEntryAbout),
                         onTap: () {
-                          LocalizedDialogHelper.showAbout(
-                            ref,
-                          );
+                          LocalizedDialogHelper.showAbout(ref);
                         },
                       ),
                     ],
@@ -82,7 +80,7 @@ class AppDrawer extends ConsumerWidget {
             ),
             Material(
               elevation: 18,
-              child: PlatformListTile(
+              child: AdaptiveListTile(
                 leading: Icon(iconService.settings),
                 title: Text(localizations.drawerEntrySettings),
                 onTap: () {
@@ -108,31 +106,31 @@ class AppDrawer extends ConsumerWidget {
     final avatarAccount = currentAccount is RealAccount
         ? currentAccount
         : (currentAccount is UnifiedAccount
-            ? currentAccount.accounts.first
-            : accounts.firstWhereOrNull((a) => a is RealAccount)
-                as RealAccount?);
+              ? currentAccount.accounts.first
+              : accounts.firstWhereOrNull((a) => a is RealAccount)
+                    as RealAccount?);
     final avatarImageUrl = avatarAccount?.imageUrlGravatar;
     final hasError = currentAccount is RealAccount && currentAccount.hasError;
 
-    final userName =
-        currentAccount is RealAccount ? currentAccount.userName : null;
+    final userName = currentAccount is RealAccount
+        ? currentAccount.userName
+        : null;
     final accountName = Text(
       currentAccount.name,
       style: const TextStyle(fontWeight: FontWeight.bold),
     );
-    final accountNameWithBadge =
-        hasError ? badges.Badge(child: accountName) : accountName;
+    final accountNameWithBadge = hasError
+        ? badges.Badge(child: accountName)
+        : accountName;
 
-    return PlatformListTile(
+    return AdaptiveListTile(
       onTap: () {
         if (currentAccount is UnifiedAccount) {
           context.pushNamed(Routes.settingsAccounts);
         } else {
           context.pushNamed(
             Routes.accountEdit,
-            pathParameters: {
-              Routes.pathParameterEmail: currentAccount.email,
-            },
+            pathParameters: {Routes.pathParameterEmail: currentAccount.email},
           );
         }
       },
@@ -147,9 +145,7 @@ class AppDrawer extends ConsumerWidget {
                       : NetworkImage(avatarImageUrl),
                   radius: 30,
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                ),
+                const Padding(padding: EdgeInsets.only(left: 8)),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -167,8 +163,8 @@ class AppDrawer extends ConsumerWidget {
                       Text(
                         currentAccount is UnifiedAccount
                             ? currentAccount.accounts
-                                .map((a) => a.name)
-                                .join(', ')
+                                  .map((a) => a.name)
+                                  .join(', ')
                             : currentAccount.email,
                         style: const TextStyle(
                           fontStyle: FontStyle.italic,
@@ -189,43 +185,38 @@ class AppDrawer extends ConsumerWidget {
     Account? currentAccount,
     AppLocalizations localizations, {
     required bool hasAccountsWithErrors,
-  }) =>
-      accounts.length > 1
-          ? ExpansionTile(
-              leading: hasAccountsWithErrors ? const Badge() : null,
-              title: Text(
-                localizations.drawerAccountsSectionTitle(accounts.length),
+  }) => accounts.length > 1
+      ? ExpansionTile(
+          leading: hasAccountsWithErrors ? const Badge() : null,
+          title: Text(
+            localizations.drawerAccountsSectionTitle(accounts.length),
+          ),
+          children: [
+            for (final account in accounts)
+              _SelectableAccountTile(
+                account: account,
+                currentAccount: currentAccount,
               ),
-              children: [
-                for (final account in accounts)
-                  _SelectableAccountTile(
-                    account: account,
-                    currentAccount: currentAccount,
-                  ),
-                _buildAddAccountTile(context, localizations),
-              ],
-            )
-          : _buildAddAccountTile(context, localizations);
+            _buildAddAccountTile(context, localizations),
+          ],
+        )
+      : _buildAddAccountTile(context, localizations);
 
   Widget _buildAddAccountTile(
     BuildContext context,
     AppLocalizations localizations,
-  ) =>
-      PlatformListTile(
-        leading: const Icon(Icons.add),
-        title: Text(localizations.drawerEntryAddAccount),
-        onTap: () {
-          if (!useAppDrawerAsRoot) {
-            context.pop();
-          }
-          context.pushNamed(Routes.accountAdd);
-        },
-      );
+  ) => AdaptiveListTile(
+    leading: const Icon(Icons.add),
+    title: Text(localizations.drawerEntryAddAccount),
+    onTap: () {
+      if (!useAppDrawerAsRoot) {
+        context.pop();
+      }
+      context.pushNamed(Routes.accountAdd);
+    },
+  );
 
-  Widget _buildFolderTree(
-    BuildContext context,
-    Account? account,
-  ) {
+  Widget _buildFolderTree(BuildContext context, Account? account) {
     if (account == null) {
       return const SizedBox.shrink();
     }
@@ -250,9 +241,7 @@ class AppDrawer extends ConsumerWidget {
     if (mailbox.isInbox) {
       context.goNamed(
         Routes.mailForAccount,
-        pathParameters: {
-          Routes.pathParameterEmail: account.email,
-        },
+        pathParameters: {Routes.pathParameterEmail: account.email},
       );
     } else {
       context.pushNamed(
@@ -281,7 +270,7 @@ class _SelectableAccountTile extends ConsumerWidget {
     final hasError = account is RealAccount && account.hasError;
     final localizations = ref.text;
 
-    return SelectablePlatformListTile(
+    return AdaptiveSelectableListTile(
       leading: hasError ? const Icon(Icons.error_outline) : null,
       tileColor: hasError ? Colors.red : null,
       title: Text(
@@ -297,16 +286,12 @@ class _SelectableAccountTile extends ConsumerWidget {
         if (hasError) {
           context.pushNamed(
             Routes.accountEdit,
-            pathParameters: {
-              Routes.pathParameterEmail: account.email,
-            },
+            pathParameters: {Routes.pathParameterEmail: account.email},
           );
         } else {
           context.goNamed(
             Routes.mailForAccount,
-            pathParameters: {
-              Routes.pathParameterEmail: account.email,
-            },
+            pathParameters: {Routes.pathParameterEmail: account.email},
           );
         }
       },
@@ -314,16 +299,12 @@ class _SelectableAccountTile extends ConsumerWidget {
         if (account is UnifiedAccount) {
           context.pushNamed(
             Routes.settingsAccounts,
-            pathParameters: {
-              Routes.pathParameterEmail: account.email,
-            },
+            pathParameters: {Routes.pathParameterEmail: account.email},
           );
         } else {
           context.pushNamed(
             Routes.accountEdit,
-            pathParameters: {
-              Routes.pathParameterEmail: account.email,
-            },
+            pathParameters: {Routes.pathParameterEmail: account.email},
           );
         }
       },

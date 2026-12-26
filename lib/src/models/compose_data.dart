@@ -36,13 +36,13 @@ class ComposeData {
   List<MessageFinalizer>? finalizers;
 
   ComposeData resume(String text, {ComposeMode? composeMode}) => ComposeData(
-        originalMessages,
-        messageBuilder,
-        action,
-        resumeText: text,
-        finalizers: finalizers,
-        composeMode: composeMode ?? this.composeMode,
-      );
+    originalMessages,
+    messageBuilder,
+    action,
+    resumeText: text,
+    finalizers: finalizers,
+    composeMode: composeMode ?? this.composeMode,
+  );
 
   /// Adds a finalizer
   ///

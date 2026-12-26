@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'account/provider.dart';
+import 'adaptive_widgets.dart';
 import 'app_lifecycle/provider.dart';
 import 'background/provider.dart';
 import 'keys/service.dart';
@@ -15,7 +15,7 @@ import 'lock/provider.dart';
 import 'logger.dart';
 import 'mail/service.dart';
 import 'models/async_mime_source_factory.dart';
-import 'notification/service.dart';
+import 'notification/provider.dart';
 import 'routes/provider.dart';
 import 'routes/routes.dart';
 import 'scaffold_messenger/service.dart';
@@ -23,6 +23,7 @@ import 'screens/screens.dart';
 import 'settings/provider.dart';
 import 'settings/theme/provider.dart';
 import 'share/provider.dart';
+
 // AppStyles appStyles = AppStyles.instance;
 
 /// Runs the app
@@ -65,18 +66,18 @@ class EnoughMailApp extends HookConsumerWidget {
       data: themeSettingsData.brightness == Brightness.dark
           ? themeSettingsData.darkTheme
           : themeSettingsData.lightTheme,
-      child: PlatformSnackApp.router(
+      child: AdaptiveApp.router(
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        debugShowCheckedModeBanner: false,
         title: appName,
         routerConfig: routerConfig,
         scaffoldMessengerKey:
             ScaffoldMessengerService.instance.scaffoldMessengerKey,
-        materialTheme: themeSettingsData.lightTheme,
+        materialLightTheme: themeSettingsData.lightTheme,
         materialDarkTheme: themeSettingsData.darkTheme,
-        materialThemeMode: themeSettingsData.themeMode,
-        cupertinoTheme: themeSettingsData.cupertinoTheme,
+        themeMode: themeSettingsData.themeMode,
+        cupertinoLightTheme: themeSettingsData.cupertinoTheme,
+        cupertinoDarkTheme: themeSettingsData.cupertinoTheme,
       ),
     );
     if (languageTag == null) {
@@ -115,7 +116,7 @@ class _InitializationScreenState extends ConsumerState<InitializationScreen> {
 
     if (!mounted) return;
     // TODO(RV): check if the context is really needed for NotificationService
-    await NotificationService.instance.init(context: context);
+    await ref.read(notificationServiceProvider).init(context: context);
     await KeyService.instance.init();
     logger.d('App initialized');
     if (!mounted) return;

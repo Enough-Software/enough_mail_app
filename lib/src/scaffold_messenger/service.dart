@@ -1,6 +1,6 @@
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../widgets/cupertino_status_bar.dart';
 
@@ -47,6 +47,7 @@ class ScaffoldMessengerService {
     action: undo == null
         ? null
         : SnackBarAction(label: localizations.actionUndo, onPressed: undo),
+    persist: false,
   );
 
   void _showSnackBar(SnackBar snackBar) {
@@ -58,7 +59,7 @@ class ScaffoldMessengerService {
     String text, {
     Function()? undo,
   }) {
-    if (PlatformInfo.isCupertino) {
+    if (PlatformInfo.isIOS) {
       final state = _statusBarState;
       if (state != null) {
         state.showTextStatus(text, undo: undo);

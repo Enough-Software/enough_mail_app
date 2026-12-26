@@ -17,9 +17,6 @@ class MailScreenForDefaultAccount extends ConsumerWidget {
     }
     final account = accounts.first;
 
-    return MailScreen(
-      account: account,
-      showSplashWhileLoading: true,
-    );
+    return MailScreen(account: account, showSplashWhileLoading: true);
   }
 }

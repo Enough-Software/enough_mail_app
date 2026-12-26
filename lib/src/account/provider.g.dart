@@ -6,409 +6,480 @@ part of 'provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$sendersHash() => r'7d45f5bd244bb17ed18983d9eac9a6170dfde855';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Provides all real email accounts
 
-/// Generates a list of senders for composing a new message
-///
-/// Copied from [senders].
-@ProviderFor(senders)
-final sendersProvider = AutoDisposeProvider<List<Sender>>.internal(
-  senders,
-  name: r'sendersProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$sendersHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(RealAccounts)
+final realAccountsProvider = RealAccountsProvider._();
 
-typedef SendersRef = AutoDisposeProviderRef<List<Sender>>;
-String _$unifiedAccountHash() => r'5380f681599f9354b8ecd0cbda4c40dedd9de535';
-
-/// Provides the unified account, if any
-///
-/// Copied from [unifiedAccount].
-@ProviderFor(unifiedAccount)
-final unifiedAccountProvider = Provider<UnifiedAccount?>.internal(
-  unifiedAccount,
-  name: r'unifiedAccountProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$unifiedAccountHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef UnifiedAccountRef = ProviderRef<UnifiedAccount?>;
-String _$findAccountByEmailHash() =>
-    r'692760656b2f9223f3ef929e040c413f2dd4c571';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-//// Finds an account by its email
-///
-/// Copied from [findAccountByEmail].
-@ProviderFor(findAccountByEmail)
-const findAccountByEmailProvider = FindAccountByEmailFamily();
-
-//// Finds an account by its email
-///
-/// Copied from [findAccountByEmail].
-class FindAccountByEmailFamily extends Family<Account?> {
-  //// Finds an account by its email
-  ///
-  /// Copied from [findAccountByEmail].
-  const FindAccountByEmailFamily();
-
-  //// Finds an account by its email
-  ///
-  /// Copied from [findAccountByEmail].
-  FindAccountByEmailProvider call({
-    required String email,
-  }) {
-    return FindAccountByEmailProvider(
-      email: email,
-    );
-  }
-
-  @override
-  FindAccountByEmailProvider getProviderOverride(
-    covariant FindAccountByEmailProvider provider,
-  ) {
-    return call(
-      email: provider.email,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'findAccountByEmailProvider';
-}
-
-//// Finds an account by its email
-///
-/// Copied from [findAccountByEmail].
-class FindAccountByEmailProvider extends Provider<Account?> {
-  //// Finds an account by its email
-  ///
-  /// Copied from [findAccountByEmail].
-  FindAccountByEmailProvider({
-    required String email,
-  }) : this._internal(
-          (ref) => findAccountByEmail(
-            ref as FindAccountByEmailRef,
-            email: email,
-          ),
-          from: findAccountByEmailProvider,
-          name: r'findAccountByEmailProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$findAccountByEmailHash,
-          dependencies: FindAccountByEmailFamily._dependencies,
-          allTransitiveDependencies:
-              FindAccountByEmailFamily._allTransitiveDependencies,
-          email: email,
-        );
-
-  FindAccountByEmailProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.email,
-  }) : super.internal();
-
-  final String email;
-
-  @override
-  Override overrideWith(
-    Account? Function(FindAccountByEmailRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: FindAccountByEmailProvider._internal(
-        (ref) => create(ref as FindAccountByEmailRef),
-        from: from,
-        name: null,
+/// Provides all real email accounts
+final class RealAccountsProvider
+    extends $NotifierProvider<RealAccounts, List<RealAccount>> {
+  /// Provides all real email accounts
+  RealAccountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'realAccountsProvider',
+        isAutoDispose: false,
         dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        email: email,
-      ),
-    );
-  }
+        $allTransitiveDependencies: null,
+      );
 
   @override
-  ProviderElement<Account?> createElement() {
-    return _FindAccountByEmailProviderElement(this);
-  }
+  String debugGetCreateSourceHash() => _$realAccountsHash();
 
+  @$internal
   @override
-  bool operator ==(Object other) {
-    return other is FindAccountByEmailProvider && other.email == email;
-  }
+  RealAccounts create() => RealAccounts();
 
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, email.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-mixin FindAccountByEmailRef on ProviderRef<Account?> {
-  /// The parameter `email` of this provider.
-  String get email;
-}
-
-class _FindAccountByEmailProviderElement extends ProviderElement<Account?>
-    with FindAccountByEmailRef {
-  _FindAccountByEmailProviderElement(super.provider);
-
-  @override
-  String get email => (origin as FindAccountByEmailProvider).email;
-}
-
-String _$findRealAccountByEmailHash() =>
-    r'4fbe9680f101417c67bc9eebda553005f78d77c1';
-
-//// Finds a real account by its email
-///
-/// Copied from [findRealAccountByEmail].
-@ProviderFor(findRealAccountByEmail)
-const findRealAccountByEmailProvider = FindRealAccountByEmailFamily();
-
-//// Finds a real account by its email
-///
-/// Copied from [findRealAccountByEmail].
-class FindRealAccountByEmailFamily extends Family<RealAccount?> {
-  //// Finds a real account by its email
-  ///
-  /// Copied from [findRealAccountByEmail].
-  const FindRealAccountByEmailFamily();
-
-  //// Finds a real account by its email
-  ///
-  /// Copied from [findRealAccountByEmail].
-  FindRealAccountByEmailProvider call({
-    required String email,
-  }) {
-    return FindRealAccountByEmailProvider(
-      email: email,
-    );
-  }
-
-  @override
-  FindRealAccountByEmailProvider getProviderOverride(
-    covariant FindRealAccountByEmailProvider provider,
-  ) {
-    return call(
-      email: provider.email,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'findRealAccountByEmailProvider';
-}
-
-//// Finds a real account by its email
-///
-/// Copied from [findRealAccountByEmail].
-class FindRealAccountByEmailProvider extends Provider<RealAccount?> {
-  //// Finds a real account by its email
-  ///
-  /// Copied from [findRealAccountByEmail].
-  FindRealAccountByEmailProvider({
-    required String email,
-  }) : this._internal(
-          (ref) => findRealAccountByEmail(
-            ref as FindRealAccountByEmailRef,
-            email: email,
-          ),
-          from: findRealAccountByEmailProvider,
-          name: r'findRealAccountByEmailProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$findRealAccountByEmailHash,
-          dependencies: FindRealAccountByEmailFamily._dependencies,
-          allTransitiveDependencies:
-              FindRealAccountByEmailFamily._allTransitiveDependencies,
-          email: email,
-        );
-
-  FindRealAccountByEmailProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.email,
-  }) : super.internal();
-
-  final String email;
-
-  @override
-  Override overrideWith(
-    RealAccount? Function(FindRealAccountByEmailRef provider) create,
-  ) {
-    return ProviderOverride(
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<RealAccount> value) {
+    return $ProviderOverride(
       origin: this,
-      override: FindRealAccountByEmailProvider._internal(
-        (ref) => create(ref as FindRealAccountByEmailRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        email: email,
-      ),
+      providerOverride: $SyncValueProvider<List<RealAccount>>(value),
     );
   }
-
-  @override
-  ProviderElement<RealAccount?> createElement() {
-    return _FindRealAccountByEmailProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is FindRealAccountByEmailProvider && other.email == email;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, email.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
 }
 
-mixin FindRealAccountByEmailRef on ProviderRef<RealAccount?> {
-  /// The parameter `email` of this provider.
-  String get email;
-}
-
-class _FindRealAccountByEmailProviderElement
-    extends ProviderElement<RealAccount?> with FindRealAccountByEmailRef {
-  _FindRealAccountByEmailProviderElement(super.provider);
-
-  @override
-  String get email => (origin as FindRealAccountByEmailProvider).email;
-}
-
-String _$hasAccountWithErrorHash() =>
-    r'df9f05a11751823686a4b6dc985e5cae0224a07f'; //// Checks if there is at least one real account with a login error
-///
-/// Copied from [hasAccountWithError].
-@ProviderFor(hasAccountWithError)
-final hasAccountWithErrorProvider = Provider<bool>.internal(
-  hasAccountWithError,
-  name: r'hasAccountWithErrorProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$hasAccountWithErrorHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef HasAccountWithErrorRef = ProviderRef<bool>;
-String _$currentRealAccountHash() =>
-    r'dd79b65ff2ea824e117c4f13416c6b6993fa4a86';
-
-/// Provides the current real account
-///
-/// Copied from [currentRealAccount].
-@ProviderFor(currentRealAccount)
-final currentRealAccountProvider = AutoDisposeProvider<RealAccount?>.internal(
-  currentRealAccount,
-  name: r'currentRealAccountProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currentRealAccountHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef CurrentRealAccountRef = AutoDisposeProviderRef<RealAccount?>;
 String _$realAccountsHash() => r'cf98cca42c7239746aea0af704cbf02a96108a7f';
 
 /// Provides all real email accounts
-///
-/// Copied from [RealAccounts].
-@ProviderFor(RealAccounts)
-final realAccountsProvider =
-    NotifierProvider<RealAccounts, List<RealAccount>>.internal(
-  RealAccounts.new,
-  name: r'realAccountsProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$realAccountsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$RealAccounts = Notifier<List<RealAccount>>;
-String _$allAccountsHash() => r'72f9626b7f40dfa85b19cbc7a694494a13b9638f';
+abstract class _$RealAccounts extends $Notifier<List<RealAccount>> {
+  List<RealAccount> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<RealAccount>, List<RealAccount>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<RealAccount>, List<RealAccount>>,
+              List<RealAccount>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Generates a list of senders for composing a new message
+
+@ProviderFor(senders)
+final sendersProvider = SendersProvider._();
+
+/// Generates a list of senders for composing a new message
+
+final class SendersProvider
+    extends $FunctionalProvider<List<Sender>, List<Sender>, List<Sender>>
+    with $Provider<List<Sender>> {
+  /// Generates a list of senders for composing a new message
+  SendersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sendersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sendersHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<Sender>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<Sender> create(Ref ref) {
+    return senders(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<Sender> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<Sender>>(value),
+    );
+  }
+}
+
+String _$sendersHash() => r'18264a8d49d73eb1be448a51ff7deb6c9a653fcd';
+
+/// Provides the unified account, if any
+
+@ProviderFor(unifiedAccount)
+final unifiedAccountProvider = UnifiedAccountProvider._();
+
+/// Provides the unified account, if any
+
+final class UnifiedAccountProvider
+    extends
+        $FunctionalProvider<UnifiedAccount?, UnifiedAccount?, UnifiedAccount?>
+    with $Provider<UnifiedAccount?> {
+  /// Provides the unified account, if any
+  UnifiedAccountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unifiedAccountProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unifiedAccountHash();
+
+  @$internal
+  @override
+  $ProviderElement<UnifiedAccount?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  UnifiedAccount? create(Ref ref) {
+    return unifiedAccount(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UnifiedAccount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UnifiedAccount?>(value),
+    );
+  }
+}
+
+String _$unifiedAccountHash() => r'2ea92ddc85852810865ef85c1f3e444b704ec212';
 
 /// Provides all accounts
-///
-/// Copied from [AllAccounts].
-@ProviderFor(AllAccounts)
-final allAccountsProvider =
-    NotifierProvider<AllAccounts, List<Account>>.internal(
-  AllAccounts.new,
-  name: r'allAccountsProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$allAccountsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$AllAccounts = Notifier<List<Account>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+@ProviderFor(AllAccounts)
+final allAccountsProvider = AllAccountsProvider._();
+
+/// Provides all accounts
+final class AllAccountsProvider
+    extends $NotifierProvider<AllAccounts, List<Account>> {
+  /// Provides all accounts
+  AllAccountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'allAccountsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$allAccountsHash();
+
+  @$internal
+  @override
+  AllAccounts create() => AllAccounts();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<Account> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<Account>>(value),
+    );
+  }
+}
+
+String _$allAccountsHash() => r'f529ffe95f725728fd72f943f32d8076b531092e';
+
+/// Provides all accounts
+
+abstract class _$AllAccounts extends $Notifier<List<Account>> {
+  List<Account> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<Account>, List<Account>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<Account>, List<Account>>,
+              List<Account>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+//// Finds an account by its email
+
+@ProviderFor(findAccountByEmail)
+final findAccountByEmailProvider = FindAccountByEmailFamily._();
+
+//// Finds an account by its email
+
+final class FindAccountByEmailProvider
+    extends $FunctionalProvider<Account?, Account?, Account?>
+    with $Provider<Account?> {
+  //// Finds an account by its email
+  FindAccountByEmailProvider._({
+    required FindAccountByEmailFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'findAccountByEmailProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$findAccountByEmailHash();
+
+  @override
+  String toString() {
+    return r'findAccountByEmailProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Account?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Account? create(Ref ref) {
+    final argument = this.argument as String;
+    return findAccountByEmail(ref, email: argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Account? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Account?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FindAccountByEmailProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$findAccountByEmailHash() =>
+    r'bc7f5e38e5da90558020233b74439af8091fd463';
+
+//// Finds an account by its email
+
+final class FindAccountByEmailFamily extends $Family
+    with $FunctionalFamilyOverride<Account?, String> {
+  FindAccountByEmailFamily._()
+    : super(
+        retry: null,
+        name: r'findAccountByEmailProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  //// Finds an account by its email
+
+  FindAccountByEmailProvider call({required String email}) =>
+      FindAccountByEmailProvider._(argument: email, from: this);
+
+  @override
+  String toString() => r'findAccountByEmailProvider';
+}
+//// Finds a real account by its email
+
+@ProviderFor(findRealAccountByEmail)
+final findRealAccountByEmailProvider = FindRealAccountByEmailFamily._();
+
+//// Finds a real account by its email
+
+final class FindRealAccountByEmailProvider
+    extends $FunctionalProvider<RealAccount?, RealAccount?, RealAccount?>
+    with $Provider<RealAccount?> {
+  //// Finds a real account by its email
+  FindRealAccountByEmailProvider._({
+    required FindRealAccountByEmailFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'findRealAccountByEmailProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$findRealAccountByEmailHash();
+
+  @override
+  String toString() {
+    return r'findRealAccountByEmailProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<RealAccount?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RealAccount? create(Ref ref) {
+    final argument = this.argument as String;
+    return findRealAccountByEmail(ref, email: argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RealAccount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RealAccount?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FindRealAccountByEmailProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$findRealAccountByEmailHash() =>
+    r'8716fca964f802d6724d3e17f79946cf9a8c9b96';
+
+//// Finds a real account by its email
+
+final class FindRealAccountByEmailFamily extends $Family
+    with $FunctionalFamilyOverride<RealAccount?, String> {
+  FindRealAccountByEmailFamily._()
+    : super(
+        retry: null,
+        name: r'findRealAccountByEmailProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  //// Finds a real account by its email
+
+  FindRealAccountByEmailProvider call({required String email}) =>
+      FindRealAccountByEmailProvider._(argument: email, from: this);
+
+  @override
+  String toString() => r'findRealAccountByEmailProvider';
+}
+//// Checks if there is at least one real account with a login error
+
+@ProviderFor(hasAccountWithError)
+final hasAccountWithErrorProvider = HasAccountWithErrorProvider._();
+
+//// Checks if there is at least one real account with a login error
+
+final class HasAccountWithErrorProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  //// Checks if there is at least one real account with a login error
+  HasAccountWithErrorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hasAccountWithErrorProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hasAccountWithErrorHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return hasAccountWithError(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$hasAccountWithErrorHash() =>
+    r'b319cfa202e70e6b0b5c50af8eef697149c4428b';
+
+/// Provides the current real account
+
+@ProviderFor(currentRealAccount)
+final currentRealAccountProvider = CurrentRealAccountProvider._();
+
+/// Provides the current real account
+
+final class CurrentRealAccountProvider
+    extends $FunctionalProvider<RealAccount?, RealAccount?, RealAccount?>
+    with $Provider<RealAccount?> {
+  /// Provides the current real account
+  CurrentRealAccountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentRealAccountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentRealAccountHash();
+
+  @$internal
+  @override
+  $ProviderElement<RealAccount?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RealAccount? create(Ref ref) {
+    return currentRealAccount(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RealAccount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RealAccount?>(value),
+    );
+  }
+}
+
+String _$currentRealAccountHash() =>
+    r'a127af4fb26fedf15cab37480731190cdae61f4e';

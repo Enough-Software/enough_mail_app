@@ -3,7 +3,7 @@
   "signature": "Sent with Maily",
   "@signature": {
     "description": "Default signature text"
-  },  
+  },
   "actionCancel": "Cancel",
   "@actionCancel": {
     "description": "Generic cancel action"
@@ -43,6 +43,10 @@
   "actionEdit": "Edit",
   "@actionEdit": {
     "description": "Generic edit action"
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Generic save action"
   },
   "actionAddressCopy": "Copy",
   "@actionAddressCopy": {
@@ -168,7 +172,7 @@
         "type": "String",
         "example": "Inbox"
       }
-    }  
+    }
   },
   "swipeActionToggleRead": "Mark as read/unread",
   "@swipeActionToggleRead": {
@@ -199,7 +203,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "multipleMovedToInbox": "{number,plural, =1{Moved one message to inbox} other{Moved {number} messages to inbox}}",
   "@multipleMovedToInbox": {
@@ -210,7 +214,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "multipleMovedToArchive": "{number,plural, =1{Archived one message} other{Archived {number} messages}}",
   "@multipleMovedToArchive": {
@@ -221,7 +225,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "multipleMovedToTrash": "{number,plural, =1{Deleted one message} other{Deleted {number} messages}}",
   "@multipleMovedToTrash": {
@@ -232,7 +236,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "multipleSelectionNeededInfo": "Please select messages first.",
   "@multipleSelectionNeededInfo": {
@@ -246,9 +250,9 @@
         "type": "String",
         "example": "Mailbox not found"
       }
-    }  
+    }
   },
-  "multipleMoveTitle":  "{number,plural, =1{Move message} other{Move {number} messages}}",
+  "multipleMoveTitle": "{number,plural, =1{Move message} other{Move {number} messages}}",
   "@multipleMoveTitle": {
     "description": "Title of move dialog for multiple messages. Message formatted using the plural JSON scheme.",
     "placeholders": {
@@ -257,7 +261,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "messageActionMultipleMarkSeen": "Mark as read",
   "@messageActionMultipleMarkSeen": {
@@ -266,7 +270,8 @@
   "messageActionMultipleMarkUnseen": "Mark as unread",
   "@messageActionMultipleMarkUnseen": {
     "description": "Action for several messages."
-  },  "messageActionMultipleMarkFlagged": "Flag messages",
+  },
+  "messageActionMultipleMarkFlagged": "Flag messages",
   "@messageActionMultipleMarkFlagged": {
     "description": "Action for several messages."
   },
@@ -275,9 +280,9 @@
     "description": "Action for several messages."
   },
   "messageActionViewInSafeMode": "View without external content",
-  "@messageActionMultipleViewInSafeMode": {
+  "@messageActionViewInSafeMode": {
     "description": "Action for message."
-  },  
+  },
   "emailSenderUnknown": "<no sender>",
   "@emailSenderUnknown": {
     "description": "Shown as replacement when there is no known sender of a message."
@@ -361,7 +366,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "drawerEntryAddAccount": "Add account",
   "@drawerEntryAddAccount": {
@@ -632,7 +637,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "messagesActionForwardAttachments": "Forward attachments",
   "@messagesActionForwardAttachments": {
@@ -718,7 +723,7 @@
         "type": "String",
         "example": "Invalid recipient"
       }
-    }  
+    }
   },
   "redirectTitle": "Redirect",
   "@redirectTitle": {
@@ -740,7 +745,7 @@
         "type": "String",
         "example": "Inbox"
       }
-    }  
+    }
   },
   "searchQueryTitle": "Search \"{query}\"",
   "@searchQueryTitle": {
@@ -750,7 +755,7 @@
         "type": "String",
         "example": "a sender name"
       }
-    }  
+    }
   },
   "legaleseUsage": "By using Maily you agree to our [PP] and to our [TC].",
   "@legaleseUsage": {
@@ -801,7 +806,7 @@
     "description": "Title of accounts settings screen."
   },
   "accountsActionReorder": "Reorder accounts",
-  "@accountActionReorder": {
+  "@accountsActionReorder": {
     "description": "Action to start reordering accounts."
   },
   "settingsTitle": "Settings",
@@ -917,11 +922,11 @@
     "description": "Hint for input field for the folder name."
   },
   "folderAccountLabel": "Account",
-  "@folderAddAccountLabel": {
+  "@folderAccountLabel": {
     "description": "Label to select the current account."
   },
   "folderMailboxLabel": "Folder",
-  "@folderAddParentFolderLabel": {
+  "@folderMailboxLabel": {
     "description": "Label to select the current folder."
   },
   "folderAddResultSuccess": "Folder created 😊",
@@ -936,7 +941,7 @@
         "type": "String",
         "example": "Invalid name"
       }
-    }  
+    }
   },
   "folderDeleteAction": "Delete",
   "@folderDeleteAction": {
@@ -954,7 +959,7 @@
         "type": "String",
         "example": "My Custom Folder"
       }
-    }  
+    }
   },
   "folderDeleteResultSuccess": "Folder deleted.",
   "@folderDeleteResultSuccess": {
@@ -968,7 +973,7 @@
         "type": "String",
         "example": "Invalid name"
       }
-    }  
+    }
   },
   "settingsDevelopment": "Development settings",
   "@settingsDevelopment": {
@@ -1030,7 +1035,7 @@
         "type": "String",
         "example": "10 PM"
       }
-    }  
+    }
   },
   "designThemeCustomEnd": "until {time}",
   "@designThemeCustomEnd": {
@@ -1040,7 +1045,7 @@
         "type": "String",
         "example": "7 AM"
       }
-    }  
+    }
   },
   "designSectionColorTitle": "Color Scheme",
   "@designSectionColorTitle": {
@@ -1130,7 +1135,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "addAccountResolvedSettingsWrongAction": "Not on {provider}?",
   "@addAccountResolvedSettingsWrongAction": {
@@ -1140,7 +1145,7 @@
         "type": "String",
         "example": "gmail"
       }
-    }  
+    }
   },
   "addAccountResolvingSettingsFailedInfo": "Unable to resolve {email}. Please go back to change it or set up the account manually.",
   "@addAccountResolvingSettingsFailedInfo": {
@@ -1150,7 +1155,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "addAccountEditManuallyAction": "Edit manually",
   "@addAccountEditManuallyAction": {
@@ -1184,7 +1189,6 @@
   "@addAccountSetupAccountStep": {
     "description": "Section header of account setup step."
   },
-
   "addAccountVerifyingSettingsLabel": "Verifying {email}...",
   "@addAccountVerifyingSettingsLabel": {
     "description": "Info shown while the account settings for the given email are verified.",
@@ -1193,7 +1197,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "addAccountVerifyingSuccessInfo": "Successfully signed into {email}.",
   "@addAccountVerifyingSuccessInfo": {
@@ -1203,7 +1207,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "addAccountVerifyingFailedInfo": "Sorry, but there was a problem. Please check your email {email} and password.",
   "@addAccountVerifyingFailedInfo": {
@@ -1213,7 +1217,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "addAccountOauthOptionsText": "Sign in with {provider} or create an app-specific password.",
   "@addAccountOauthOptionsText": {
@@ -1275,7 +1279,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountFailureToConnectInfo": "Maily could not connect {name}.",
   "@editAccountFailureToConnectInfo": {
@@ -1285,7 +1289,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountFailureToConnectRetryAction": "Retry",
   "@editAccountFailureToConnectRetryAction": {
@@ -1315,7 +1319,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "editAccountNoAliasesInfo": "You have no known aliases for this account yet.",
   "@editAccountNoAliasesInfo": {
@@ -1329,7 +1333,7 @@
         "type": "String",
         "example": "someone@domain.com"
       }
-    }  
+    }
   },
   "editAccountAddAliasAction": "Add alias",
   "@editAccountAddAliasAction": {
@@ -1375,7 +1379,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountTestPlusAliasTitle": "+ Aliases for {name}",
   "@editAccountTestPlusAliasTitle": {
@@ -1385,7 +1389,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountTestPlusAliasStepIntroductionTitle": "Introduction",
   "@editAccountTestPlusAliasStepIntroductionTitle": {
@@ -1403,7 +1407,7 @@
         "type": "String",
         "example": "someone+example@domain.com"
       }
-    }  
+    }
   },
   "editAccountTestPlusAliasStepTestingTitle": "Testing",
   "@editAccountTestPlusAliasStepTestingTitle": {
@@ -1421,7 +1425,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountTestPlusAliasStepResultNoSuccess": "Your account {name} does not support + aliases.",
   "@editAccountTestPlusAliasStepResultNoSuccess": {
@@ -1431,7 +1435,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "editAccountAddAliasTitle": "Add alias",
   "@editAccountAddAliasTitle": {
@@ -1469,7 +1473,7 @@
         "type": "String",
         "example": "you@domain.com"
       }
-    }  
+    }
   },
   "editAccountEnableLogging": "Enable logging",
   "@editAccountEnableLogging": {
@@ -1511,7 +1515,7 @@
         "type": "String",
         "example": "smtp@domain.com"
       }
-    }  
+    }
   },
   "accountDetailsErrorLoginProblem": "Unable to log your in. Please check your user name \"{userName}\" and your password \"{password}\".",
   "@accountDetailsErrorLoginProblem": {
@@ -1525,7 +1529,7 @@
         "type": "String",
         "example": "secret"
       }
-    }  
+    }
   },
   "accountDetailsUserNameLabel": "Login name",
   "@accountDetailsUserNameLabel": {
@@ -1667,7 +1671,7 @@
         "type": "String",
         "example": "554-Reject due to policy restrictions."
       }
-    }  
+    }
   },
   "composeRequestReadReceiptAction": "Request read receipt",
   "@composeRequestReadReceiptAction": {
@@ -1689,7 +1693,7 @@
         "type": "String",
         "example": "Invalid header: XX"
       }
-    }  
+    }
   },
   "composeConvertToPlainTextEditorAction": "Convert to plain text",
   "@composeConvertToPlainTextEditorAction": {
@@ -1715,6 +1719,14 @@
   "@composeRecipientHint": {
     "description": "Hint for To input field"
   },
+  "composePickContactTitle": "Select Contact",
+  "@composePickContactTitle": {
+    "description": "Title of the picker shown when tapping the contacts icon in a recipient field"
+  },
+  "composePickContactNone": "No contacts with email addresses",
+  "@composePickContactNone": {
+    "description": "Shown when the device contacts contain no email addresses to pick from"
+  },
   "composeSubjectLabel": "Subject",
   "@composeSubjectLabel": {
     "description": "Label for Subject input field"
@@ -1735,7 +1747,7 @@
         "type": "String",
         "example": "funny.png"
       }
-    }  
+    }
   },
   "composeLeftByMistake": "Left by mistake?",
   "@composeLeftByMistake": {
@@ -1781,7 +1793,7 @@
   "@attachTypeAppointment": {
     "description": "Attachment type to add"
   },
- "languageSettingTitle": "Language",
+  "languageSettingTitle": "Language",
   "@languageSettingTitle": {
     "description": "Title of language setting screen"
   },
@@ -1845,7 +1857,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "defaultSenderSettingsTitle": "Default sender",
   "@defaultSenderSettingsTitle": {
@@ -1863,7 +1875,7 @@
         "type": "String",
         "example": "email@domain.com"
       }
-    }  
+    }
   },
   "defaultSenderSettingsAliasInfo": "You can set up email alias addresses in the [AS].",
   "@defaultSenderSettingsAliasInfo": {
@@ -1905,7 +1917,7 @@
         "type": "String",
         "example": "Inbox"
       }
-    }  
+    }
   },
   "editorArtInputLabel": "Your input",
   "@editorArtInputLabel": {
@@ -2011,7 +2023,7 @@
         "type": "String",
         "example": "domain.com"
       }
-    }  
+    }
   },
   "accountLoadErrorEditAction": "Edit account",
   "@accountLoadErrorEditAction": {
@@ -2029,7 +2041,6 @@
   "@extensionsLearnMoreAction": {
     "description": "Label for launching a website with more information"
   },
-  
   "extensionsReloadAction": "Reload extensions",
   "@extensionsReloadAction": {
     "description": "Action to refresh extensions"
@@ -2054,7 +2065,7 @@
         "type": "String",
         "example": "https://domain.com/.maily.json"
       }
-    }  
+    }
   },
   "icalendarAcceptTentatively": "Tentatively",
   "@icalendarAcceptTentatively": {
@@ -2106,51 +2117,51 @@
   },
   "icalendarParticipantStatusNeedsAction": "You are asked to answer this invitation.",
   "@icalendarParticipantStatusNeedsAction": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusAccepted": "You have accepted this invitation.",
   "@icalendarParticipantStatusAccepted": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusDeclined": "You have declined this invitation.",
   "@icalendarParticipantStatusDeclined": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusAcceptedTentatively": "You have tentatively accepted this invitation.",
   "@icalendarParticipantStatusAcceptedTentatively": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusDelegated": "You have delegated this invitation.",
   "@icalendarParticipantStatusDelegated": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusInProcess": "The task is in progress.",
   "@icalendarParticipantStatusInProcess": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusPartial": "The task is partially done.",
   "@icalendarParticipantStatusPartial": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusCompleted": "The task is done.",
   "@icalendarParticipantStatusCompleted": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusOther": "Your status is unknown.",
   "@icalendarParticipantStatusOther": {
-    "description":  "Participant status of the current user for a icalendar object"
+    "description": "Participant status of the current user for a icalendar object"
   },
   "icalendarParticipantStatusChangeTitle": "Your Status",
   "@icalendarParticipantStatusChangeTitle": {
-    "description":  "Title for dialog to change participant status"
+    "description": "Title for dialog to change participant status"
   },
   "icalendarParticipantStatusChangeText": "Do you want to accept this invitation?",
   "@icalendarParticipantStatusChangeText": {
-    "description":  "Text of dialog to change participant status"
+    "description": "Text of dialog to change participant status"
   },
   "icalendarParticipantStatusSentFailure": "Unable to send reply.\nThe server responded with the following details:\n{details}",
   "@icalendarParticipantStatusSentFailure": {
-    "description":  "Failure message for a status change reply",
+    "description": "Failure message for a status change reply",
     "placeholders": {
       "details": {
         "type": "String",
@@ -2160,11 +2171,11 @@
   },
   "icalendarExportAction": "Export",
   "@icalendarExportAction": {
-    "description":  "Action to export the invite to the native calendar"
+    "description": "Action to export the invite to the native calendar"
   },
   "icalendarReplyStatusNeedsAction": "{attendee} has not answered this invitation.",
   "@icalendarReplyStatusNeedsAction": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2174,7 +2185,7 @@
   },
   "icalendarReplyStatusAccepted": "{attendee} has accepted the appointment.",
   "@icalendarReplyStatusAccepted": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2184,7 +2195,7 @@
   },
   "icalendarReplyStatusDeclined": "{attendee} has declined this invitation.",
   "@icalendarReplyStatusDeclined": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2194,7 +2205,7 @@
   },
   "icalendarReplyStatusAcceptedTentatively": "{attendee} has tentatively accepted this invitation.",
   "@icalendarReplyStatusAcceptedTentatively": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2204,7 +2215,7 @@
   },
   "icalendarReplyStatusDelegated": "{attendee} has delegated this invitation.",
   "@icalendarReplyStatusDelegated": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2214,7 +2225,7 @@
   },
   "icalendarReplyStatusInProcess": "{attendee} has started this task.",
   "@icalendarReplyStatusInProcess": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2224,7 +2235,7 @@
   },
   "icalendarReplyStatusPartial": "{attendee} has partially done this task.",
   "@icalendarReplyStatusPartial": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2234,7 +2245,7 @@
   },
   "icalendarReplyStatusCompleted": "{attendee} has finished this task.",
   "@icalendarReplyStatusCompleted": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2244,7 +2255,7 @@
   },
   "icalendarReplyStatusOther": "{attendee} has answered with an unknown status.",
   "@icalendarReplyStatusOther": {
-    "description":  "Valid Calendar reply",
+    "description": "Valid Calendar reply",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2254,11 +2265,11 @@
   },
   "icalendarReplyWithoutParticipants": "This calendar reply contains no participants.",
   "@icalendarReplyWithoutParticipants": {
-    "description":  "Calendar reply without any participant"
+    "description": "Calendar reply without any participant"
   },
   "icalendarReplyWithoutStatus": "{attendee} replied without an participation status.",
   "@icalendarReplyWithoutStatus": {
-    "description":  "Calendar reply without any participant status",
+    "description": "Calendar reply without any participant status",
     "placeholders": {
       "attendee": {
         "type": "String",
@@ -2268,67 +2279,67 @@
   },
   "composeAppointmentTitle": "Create Appointment",
   "@composeAppointmentTitle": {
-    "description":  "Title for adding a new appointment screen"
+    "description": "Title for adding a new appointment screen"
   },
   "composeAppointmentLabelDay": "day",
   "@composeAppointmentLabelDay": {
-    "description":  "Label for select day button"
+    "description": "Label for select day button"
   },
   "composeAppointmentLabelTime": "time",
   "@composeAppointmentLabelTime": {
-    "description":  "Label for select time button"
+    "description": "Label for select time button"
   },
   "composeAppointmentLabelAllDayEvent": "All day",
   "@composeAppointmentLabelAllDayEvent": {
-    "description":  "Label for is all day toggle"
+    "description": "Label for is all day toggle"
   },
   "composeAppointmentLabelRepeat": "Repeat",
   "@composeAppointmentLabelRepeat": {
-    "description":  "Label for repeat drop-down"
+    "description": "Label for repeat drop-down"
   },
   "composeAppointmentLabelRepeatOptionNever": "Never",
   "@composeAppointmentLabelRepeatOptionNever": {
-    "description":  "Option for repeat drop-down"
+    "description": "Option for repeat drop-down"
   },
   "composeAppointmentLabelRepeatOptionDaily": "Daily",
   "@composeAppointmentLabelRepeatOptionDaily": {
-    "description":  "Option for repeat drop-down"
+    "description": "Option for repeat drop-down"
   },
   "composeAppointmentLabelRepeatOptionWeekly": "Weekly",
   "@composeAppointmentLabelRepeatOptionWeekly": {
-    "description":  "Option for repeat drop-down"
+    "description": "Option for repeat drop-down"
   },
   "composeAppointmentLabelRepeatOptionMonthly": "Monthly",
   "@composeAppointmentLabelRepeatOptionMonthly": {
-    "description":  "Option for repeat drop-down"
+    "description": "Option for repeat drop-down"
   },
   "composeAppointmentLabelRepeatOptionYearly": "Annually",
   "@composeAppointmentLabelRepeatOptionYearly": {
-    "description":  "Option for repeat drop-down"
+    "description": "Option for repeat drop-down"
   },
   "composeAppointmentRecurrenceFrequencyLabel": "Frequency",
   "@composeAppointmentRecurrenceFrequencyLabel": {
-    "description":  "Label for frequency drop-down"
+    "description": "Label for frequency drop-down"
   },
   "composeAppointmentRecurrenceIntervalLabel": "Interval",
   "@composeAppointmentRecurrenceIntervalLabel": {
-    "description":  "Label for interval drop-down"
+    "description": "Label for interval drop-down"
   },
   "composeAppointmentRecurrenceDaysLabel": "On days",
   "@composeAppointmentRecurrenceDaysLabel": {
-    "description":  "Label for days selection area in a weekly or monthly recurrence"
+    "description": "Label for days selection area in a weekly or monthly recurrence"
   },
   "composeAppointmentRecurrenceUntilLabel": "Until",
   "@composeAppointmentRecurrenceUntilLabel": {
-    "description":  "Label for choosing end date of recurrence"
+    "description": "Label for choosing end date of recurrence"
   },
   "composeAppointmentRecurrenceUntilOptionUnlimited": "Unlimited",
   "@composeAppointmentRecurrenceUntilOptionUnlimited": {
-    "description":  "Option for no end date of recurrence"
+    "description": "Option for no end date of recurrence"
   },
   "composeAppointmentRecurrenceUntilOptionRecommended": "Recommended ({duration})",
   "@composeAppointmentRecurrenceUntilOptionRecommended": {
-    "description":  "Option for standard end date of recurrence with the given duration",
+    "description": "Option for standard end date of recurrence with the given duration",
     "placeholders": {
       "duration": {
         "type": "String",
@@ -2338,11 +2349,11 @@
   },
   "composeAppointmentRecurrenceUntilOptionSpecificDate": "Until chosen date",
   "@composeAppointmentRecurrenceUntilOptionSpecificDate": {
-    "description":  "Option for specific end date of recurrence"
+    "description": "Option for specific end date of recurrence"
   },
   "composeAppointmentRecurrenceMonthlyOnDayOfMonth": "On the {day}. day of the month",
   "@composeAppointmentRecurrenceMonthlyOnDayOfMonth": {
-    "description":  "Option for repeating an event always on that day of the month",
+    "description": "Option for repeating an event always on that day of the month",
     "placeholders": {
       "day": {
         "type": "int",
@@ -2353,27 +2364,27 @@
   },
   "composeAppointmentRecurrenceMonthlyOnWeekDay": "Weekday in month",
   "@composeAppointmentRecurrenceMonthlyOnWeekDay": {
-    "description":  "Monthly repeat on weekday of a chosen week"
+    "description": "Monthly repeat on weekday of a chosen week"
   },
   "composeAppointmentRecurrenceFirst": "First",
   "@composeAppointmentRecurrenceFirst": {
-    "description":  "Monthly day option"
+    "description": "Monthly day option"
   },
   "composeAppointmentRecurrenceSecond": "Second",
   "@composeAppointmentRecurrenceSecond": {
-    "description":  "Monthly day option"
+    "description": "Monthly day option"
   },
   "composeAppointmentRecurrenceThird": "Third",
   "@composeAppointmentRecurrenceThird": {
-    "description":  "Monthly day option"
+    "description": "Monthly day option"
   },
   "composeAppointmentRecurrenceLast": "Last",
   "@composeAppointmentRecurrenceLast": {
-    "description":  "Monthly day option"
+    "description": "Monthly day option"
   },
   "composeAppointmentRecurrenceSecondLast": "Second-last",
   "@composeAppointmentRecurrenceSecondLast": {
-    "description":  "Monthly day option"
+    "description": "Monthly day option"
   },
   "durationYears": "{number,plural, =1{1 year} other{{number} years}}",
   "@durationYears": {
@@ -2384,7 +2395,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationMonths": "{number,plural, =1{1 month} other{{number} months}}",
   "@durationMonths": {
@@ -2395,7 +2406,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationWeeks": "{number,plural, =1{1 week} other{{number} weeks}}",
   "@durationWeeks": {
@@ -2406,7 +2417,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationDays": "{number,plural, =1{1 day} other{{number} days}}",
   "@durationDays": {
@@ -2417,7 +2428,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationHours": "{number,plural, =1{1 hour} other{{number} hours}}",
   "@durationHours": {
@@ -2428,7 +2439,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationMinutes": "{number,plural, =1{1 minute} other{{number} minutes}}",
   "@durationMinutes": {
@@ -2439,7 +2450,7 @@
         "example": "2",
         "format": "compactLong"
       }
-    }  
+    }
   },
   "durationEmpty": "No duration",
   "@durationEmpty": {

@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import '../../adaptive_widgets.dart';
 import '../../localization/extension.dart';
 import '../../scaffold_messenger/service.dart';
 import '../../screens/base.dart';
@@ -40,20 +40,24 @@ class _SettingsFeedbackScreenState
     final deviceInfoPlugin = DeviceInfoPlugin();
     if (Platform.isAndroid) {
       final androidInfo = await deviceInfoPlugin.androidInfo;
-      textualInfo += '${androidInfo.manufacturer}/${androidInfo.model} '
+      textualInfo +=
+          '${androidInfo.manufacturer}/${androidInfo.model} '
           '(${androidInfo.device})\nAndroid ${androidInfo.version.release} '
           'with API level ${androidInfo.version.sdkInt}';
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfoPlugin.iosInfo;
-      textualInfo += '${iosInfo.localizedModel}\n'
+      textualInfo +=
+          '${iosInfo.localizedModel}\n'
           '${iosInfo.systemName}/${iosInfo.systemVersion}\n';
     } else if (Platform.isWindows) {
       final windowsInfo = await deviceInfoPlugin.windowsInfo;
-      textualInfo += '${windowsInfo.productName}\n${windowsInfo.majorVersion}.'
+      textualInfo +=
+          '${windowsInfo.productName}\n${windowsInfo.majorVersion}.'
           '${windowsInfo.minorVersion} ${windowsInfo.displayVersion}\n';
     } else if (Platform.isMacOS) {
       final macOsInfo = await deviceInfoPlugin.macOsInfo;
-      textualInfo += '${macOsInfo.model}\n'
+      textualInfo +=
+          '${macOsInfo.model}\n'
           'MacOS ${macOsInfo.majorVersion}.${macOsInfo.minorVersion} '
           '${macOsInfo.osRelease}\n';
     }
@@ -86,7 +90,7 @@ class _SettingsFeedbackScreenState
                 if (info == null)
                   const Padding(
                     padding: EdgeInsets.all(8),
-                    child: PlatformProgressIndicator(),
+                    child: AdaptiveProgressIndicator(),
                   )
                 else ...[
                   Padding(
@@ -102,8 +106,8 @@ class _SettingsFeedbackScreenState
                   ),
                   Padding(
                     padding: const EdgeInsets.all(8),
-                    child: PlatformIconButton(
-                      icon: Icon(CommonPlatformIcons.copy),
+                    child: AdaptiveIconButton(
+                      icon: Icon(AdaptiveIcons.copy),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: info ?? ''));
                         ScaffoldMessengerService.instance.showTextSnackBar(
@@ -116,27 +120,29 @@ class _SettingsFeedbackScreenState
                 ],
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: PlatformTextButton(
+                  child: AdaptiveTextButton(
                     child: Text(localizations.feedbackActionSuggestFeature),
                     onPressed: () async {
-                      await launcher
-                          .launchUrl(Uri.parse('https://maily.userecho.com/'));
+                      await launcher.launchUrl(
+                        Uri.parse('https://maily.userecho.com/'),
+                      );
                     },
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: PlatformTextButton(
+                  child: AdaptiveTextButton(
                     child: Text(localizations.feedbackActionReportProblem),
                     onPressed: () async {
-                      await launcher
-                          .launchUrl(Uri.parse('https://maily.userecho.com/'));
+                      await launcher.launchUrl(
+                        Uri.parse('https://maily.userecho.com/'),
+                      );
                     },
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: PlatformTextButton(
+                  child: AdaptiveTextButton(
                     child: Text(localizations.feedbackActionHelpDeveloping),
                     onPressed: () async {
                       await launcher.launchUrl(

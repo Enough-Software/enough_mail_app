@@ -1,11 +1,11 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/platform.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../mail/provider.dart';
 import '../routes/routes.dart';
@@ -36,10 +36,7 @@ class MailScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
     final sourceFuture = ref.watch(
-      sourceProvider(
-        account: account,
-        mailbox: mailbox,
-      ),
+      sourceProvider(account: account, mailbox: mailbox),
     );
     if (useAppDrawerAsRoot) {
       // when the app drawer is below in the widget tree,
@@ -51,8 +48,9 @@ class MailScreen extends HookConsumerWidget {
       });
     }
 
-    final title =
-        account is UnifiedAccount ? text.unifiedAccountName : account.name;
+    final title = account is UnifiedAccount
+        ? text.unifiedAccountName
+        : account.name;
     final subtitle = account.fromAddress.email;
 
     return ProviderScope(
@@ -66,14 +64,9 @@ class MailScreen extends HookConsumerWidget {
             : BasePage(
                 title: title,
                 subtitle: subtitle,
-                content: const Center(
-                  child: PlatformProgressIndicator(),
-                ),
+                content: const Center(child: AdaptiveProgressIndicator()),
               ),
-        error: (error, stack) => ErrorScreen(
-          error: error,
-          stackTrace: stack,
-        ),
+        error: (error, stack) => ErrorScreen(error: error, stackTrace: stack),
         data: (source) => MessageSourceScreen(messageSource: source),
       ),
     );

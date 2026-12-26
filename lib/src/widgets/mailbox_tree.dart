@@ -1,9 +1,9 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_platform_widgets/enough_platform_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../mail/model.dart';
@@ -39,9 +39,7 @@ class MailboxTree extends ConsumerWidget {
     final localizations = ref.text;
 
     return mailboxTreeValue.when(
-      loading: () => Center(
-        child: PlatformCircularProgressIndicator(),
-      ),
+      loading: () => Center(child: AdaptiveCircularProgressIndicator()),
       error: (error, stacktrace) => Center(child: Text('$error')),
       data: (tree) {
         final mailboxTreeElements = tree.root.children;
@@ -70,7 +68,7 @@ class MailboxTree extends ConsumerWidget {
     AppLocalizations localizations,
     Settings settings,
     TreeElement<Mailbox?> element,
-    final int level,
+    int level,
     Mailbox? current,
   ) {
     final mailbox = element.value;
@@ -88,11 +86,12 @@ class MailboxTree extends ConsumerWidget {
           mailbox == current || (current == null && mailbox.isInbox);
       final iconData = IconService.instance.getForMailbox(mailbox);
 
-      return SelectablePlatformListTile(
+      return AdaptiveSelectableListTile(
         leading: Icon(iconData),
         title: title,
-        onTap:
-            isCurrent && !isReselectPossible ? null : () => onSelected(mailbox),
+        onTap: isCurrent && !isReselectPossible
+            ? null
+            : () => onSelected(mailbox),
         selected: isCurrent,
       );
     }

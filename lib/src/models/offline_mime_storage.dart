@@ -23,14 +23,10 @@ abstract class OfflineMimeStorage {
   });
 
   /// Saves the given list of mime message envelope data
-  Future<void> saveMessageEnvelopes(
-    List<MimeMessage> messages,
-  );
+  Future<void> saveMessageEnvelopes(List<MimeMessage> messages);
 
   /// Load the mime message envelopes for the given [account] and [mailbox]
-  Future<List<MimeMessage>?> loadMessageEnvelopes(
-    MessageSequence sequence,
-  );
+  Future<List<MimeMessage>?> loadMessageEnvelopes(MessageSequence sequence);
 
   /// Deletes the given [message].
   Future<void> deleteMessage(MimeMessage message);

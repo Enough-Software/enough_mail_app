@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../settings/provider.dart';
@@ -13,8 +14,9 @@ class CurrentAppLocalization extends _$CurrentAppLocalization {
   static _LocaleObserver? _observer;
   @override
   AppLocalizations build() {
-    final languageTag =
-        ref.watch(settingsProvider.select((settings) => settings.languageTag));
+    final languageTag = ref.watch(
+      settingsProvider.select((settings) => settings.languageTag),
+    );
     final locale = languageTag != null
         ? Locale(languageTag)
         : PlatformDispatcher.instance.locale;

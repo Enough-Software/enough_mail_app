@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../logger.dart';
@@ -91,7 +91,7 @@ class RealAccounts extends _$RealAccounts {
 
 /// Generates a list of senders for composing a new message
 @riverpod
-List<Sender> senders(SendersRef ref) {
+List<Sender> senders(Ref ref) {
   final accounts = ref.watch(realAccountsProvider);
   final senders = <Sender>[];
   for (final account in accounts) {
@@ -106,7 +106,7 @@ List<Sender> senders(SendersRef ref) {
 
 /// Provides the unified account, if any
 @Riverpod(keepAlive: true)
-UnifiedAccount? unifiedAccount(UnifiedAccountRef ref) {
+UnifiedAccount? unifiedAccount(Ref ref) {
   final allRealAccounts = ref.watch(realAccountsProvider);
   final accounts = allRealAccounts.where((a) => !a.excludeFromUnified).toList();
   if (accounts.length <= 1) {
@@ -138,10 +138,7 @@ class AllAccounts extends _$AllAccounts {
 
 //// Finds an account by its email
 @Riverpod(keepAlive: true)
-Account? findAccountByEmail(
-  FindAccountByEmailRef ref, {
-  required String email,
-}) {
+Account? findAccountByEmail(Ref ref, {required String email}) {
   final key = email.toLowerCase();
   final realAccounts = ref.watch(realAccountsProvider);
   final unifiedAccount = ref.watch(unifiedAccountProvider);
@@ -152,10 +149,7 @@ Account? findAccountByEmail(
 
 //// Finds a real account by its email
 @Riverpod(keepAlive: true)
-RealAccount? findRealAccountByEmail(
-  FindRealAccountByEmailRef ref, {
-  required String email,
-}) {
+RealAccount? findRealAccountByEmail(Ref ref, {required String email}) {
   final key = email.toLowerCase();
   final realAccounts = ref.watch(realAccountsProvider);
 
@@ -164,7 +158,7 @@ RealAccount? findRealAccountByEmail(
 
 //// Checks if there is at least one real account with a login error
 @Riverpod(keepAlive: true)
-bool hasAccountWithError(HasAccountWithErrorRef ref) {
+bool hasAccountWithError(Ref ref) {
   final realAccounts = ref.watch(realAccountsProvider);
 
   return realAccounts.any((a) => a.hasError);
@@ -175,7 +169,7 @@ final currentAccountProvider = StateProvider<Account?>((ref) => null);
 
 /// Provides the current real account
 @riverpod
-RealAccount? currentRealAccount(CurrentRealAccountRef ref) {
+RealAccount? currentRealAccount(Ref ref) {
   final realAccounts = ref.watch(realAccountsProvider);
   final providedCurrentAccount = ref.watch(currentAccountProvider);
 

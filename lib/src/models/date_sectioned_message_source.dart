@@ -77,8 +77,8 @@ class DateSectionedMessageSource extends ChangeNotifier {
     final max = messageSource.size;
     final usedNumberOfMessagesToBeConsidered =
         (numberOfMessagesToBeConsidered > max)
-            ? max
-            : numberOfMessagesToBeConsidered;
+        ? max
+        : numberOfMessagesToBeConsidered;
 
     final messages = <Message>[];
     for (var i = 0; i < usedNumberOfMessagesToBeConsidered; i++) {
@@ -89,9 +89,7 @@ class DateSectionedMessageSource extends ChangeNotifier {
     return getDateSections(messages);
   }
 
-  List<MessageDateSection> getDateSections(
-    List<Message> messages,
-  ) {
+  List<MessageDateSection> getDateSections(List<Message> messages) {
     final sections = <MessageDateSection>[];
     DateSectionRange? lastRange;
     int foundSections = 0;
@@ -194,11 +192,9 @@ class DateSectionedMessageSource extends ChangeNotifier {
   }
 
   Future<void> deleteMessage(AppLocalizations localizations, Message message) =>
-      messageSource.deleteMessages(
-        localizations,
-        [message],
-        localizations.resultDeleted,
-      );
+      messageSource.deleteMessages(localizations, [
+        message,
+      ], localizations.resultDeleted);
 }
 
 class SectionElement {

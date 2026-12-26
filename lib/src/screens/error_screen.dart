@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../localization/extension.dart';
@@ -8,12 +8,7 @@ import 'base.dart';
 /// Displays details about an error
 class ErrorScreen extends ConsumerWidget {
   /// Creates an [ErrorScreen]
-  ErrorScreen({
-    super.key,
-    required this.error,
-    this.stackTrace,
-    this.message,
-  }) {
+  ErrorScreen({super.key, required this.error, this.stackTrace, this.message}) {
     logger.e(
       '${message ?? 'ErrorScreen'}: $error',
       error: error,
@@ -32,12 +27,12 @@ class ErrorScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => BasePage(
-        title: ref.text.errorTitle,
-        content: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: SelectableText(message ?? '$error'),
-          ),
-        ),
-      );
+    title: ref.text.errorTitle,
+    content: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: SelectableText(message ?? '$error'),
+      ),
+    ),
+  );
 }
