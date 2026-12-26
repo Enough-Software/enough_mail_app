@@ -156,7 +156,13 @@ abstract class AsyncMimeSource {
 
   /// Informs this source about the [sequence] having been removed
   /// on the server.
-  Future<void> onMessagesVanished(MessageSequence sequence);
+  ///
+  /// Set [shiftSequenceIds] to `false` when the remaining messages already
+  /// have their final sequence IDs, e.g. during a manual resync.
+  Future<void> onMessagesVanished(
+    MessageSequence sequence, {
+    bool shiftSequenceIds = true,
+  });
 
   /// Is called when message flags have been updated on the server.
   Future<void> onMessageFlagsUpdated(MimeMessage message);
@@ -188,7 +194,7 @@ abstract class AsyncMimeSource {
 
   /// Notifies subscribers about a new mime message
   void notifySubscriberOnMessageArrived(MimeMessage mime) {
-    for (final subscriber in _subscribers) {
+    for (final subscriber in List<MimeSourceSubscriber>.of(_subscribers)) {
       logger.d('$this: notify subscriber $subscriber');
       subscriber.onMailArrived(mime, this);
     }
@@ -196,7 +202,7 @@ abstract class AsyncMimeSource {
 
   /// Notifies subscribers about a message that has been removed on the server
   void notifySubscribersOnMessageVanished(MimeMessage mime) {
-    for (final subscriber in _subscribers) {
+    for (final subscriber in List<MimeSourceSubscriber>.of(_subscribers)) {
       subscriber.onMailVanished(mime, this);
     }
   }
@@ -204,14 +210,14 @@ abstract class AsyncMimeSource {
   /// Notifies subscribers about a message for which the flags have changed
   /// on the server
   void notifySubscribersOnMessageFlagsUpdated(MimeMessage mime) {
-    for (final subscriber in _subscribers) {
+    for (final subscriber in List<MimeSourceSubscriber>.of(_subscribers)) {
       subscriber.onMailFlagsUpdated(mime, this);
     }
   }
 
   /// Notifies subscribers about an invalidated cache for this source
   void notifySubscribersOnCacheInvalidated() {
-    for (final subscriber in _subscribers) {
+    for (final subscriber in List<MimeSourceSubscriber>.of(_subscribers)) {
       subscriber.onMailCacheInvalidated(this);
     }
   }
@@ -305,7 +311,10 @@ abstract class CachedMimeSource extends AsyncMimeSource {
   Future<void> handleOnMessageArrived(int index, MimeMessage message);
 
   @override
-  Future<void> onMessagesVanished(MessageSequence sequence) {
+  Future<void> onMessagesVanished(
+    MessageSequence sequence, {
+    bool shiftSequenceIds = true,
+  }) {
     bool uidMatcher(MimeMessage message, int uid) => message.uid == uid;
     bool sequenceIdMatcher(MimeMessage message, int sequenceId) =>
         message.sequenceId == sequenceId;
@@ -325,10 +334,12 @@ abstract class CachedMimeSource extends AsyncMimeSource {
     for (final id in ids) {
       final mime = cache.removeFirstWhere((m) => equalsMatcher(m, id));
 
-      cache.forEachWhere(
-        (m) => largerMatcher(m, id),
-        (m) => m.sequenceId = (m.sequenceId ?? id) - 1,
-      );
+      if (shiftSequenceIds) {
+        cache.forEachWhere(
+          (m) => largerMatcher(m, id),
+          (m) => m.sequenceId = (m.sequenceId ?? id) - 1,
+        );
+      }
       if (mime != null) {
         notifySubscribersOnMessageVanished(mime);
         messages.add(mime);
@@ -346,7 +357,11 @@ abstract class CachedMimeSource extends AsyncMimeSource {
   /// Deletes the [messages] from the cache
   void removeFromCache(List<MimeMessage> messages) {
     for (final message in messages) {
-      cache.removeFirstWhere((element) => element.guid == message.guid);
+      cache.removeFirstWhere(
+        (element) => element.guid != null
+            ? element.guid == message.guid
+            : element == message,
+      );
     }
   }
 
@@ -442,7 +457,7 @@ abstract class CachedMimeSource extends AsyncMimeSource {
         cachedMessages.remove(removed);
       }
       if (sequence.isNotEmpty) {
-        await onMessagesVanished(sequence);
+        await onMessagesVanished(sequence, shiftSequenceIds: false);
       }
     }
 
@@ -465,7 +480,14 @@ abstract class CachedMimeSource extends AsyncMimeSource {
 /// Keeps messages in a temporary cache and accesses them page-wise
 abstract class PagedCachedMimeSource extends CachedMimeSource {
   /// Creates a new paged cached mime source
-  PagedCachedMimeSource({this.pageSize = 30, super.maxCacheSize});
+  PagedCachedMimeSource({int pageSize = 30, super.maxCacheSize})
+    : pageSize = pageSize > 0
+          ? pageSize
+          : throw ArgumentError.value(
+              pageSize,
+              'pageSize',
+              'Must be greater than 0',
+            );
 
   /// The size of a single page
   final int pageSize;
@@ -486,6 +508,13 @@ abstract class PagedCachedMimeSource extends CachedMimeSource {
     final completer = _pageLoadersByPageIndex[pageIndex] ?? queue(pageIndex);
     try {
       final messages = await completer;
+      if (messages.isEmpty) {
+        await _pageLoadersByPageIndex.remove(pageIndex);
+        throw StateError(
+          'Unable to load message at index $index: page $pageIndex '
+          'returned no messages',
+        );
+      }
       final int pageEndIndex = pageIndex * pageSize + messages.length - 1;
       if (cache[pageEndIndex] == null) {
         // messages have not been added by another thread yet:
@@ -503,7 +532,16 @@ abstract class PagedCachedMimeSource extends CachedMimeSource {
         }
       }
 
-      return messages[pageEndIndex - index];
+      final messageIndex = pageEndIndex - index;
+      if (messageIndex < 0 || messageIndex >= messages.length) {
+        await _pageLoadersByPageIndex.remove(pageIndex);
+        throw StateError(
+          'Unable to load message at index $index: page $pageIndex '
+          'returned ${messages.length} message(s)',
+        );
+      }
+
+      return messages[messageIndex];
     } on MailException {
       await _pageLoadersByPageIndex.remove(pageIndex);
       rethrow;
@@ -552,13 +590,11 @@ class AsyncMailboxMimeSource extends PagedCachedMimeSource {
     _mailLoadEventSubscription = mailClient.eventStream
         .where((e) => e is MailLoadEvent)
         .cast<MailLoadEvent>()
-        .listen(
-      (event) {
-        if (event.mailClient == mailClient) {
-          onMessageArrived(event.message);
-        }
-      },
-    );
+        .listen((event) {
+          if (event.mailClient == mailClient) {
+            onMessageArrived(event.message);
+          }
+        });
     _mailVanishedEventSubscription = mailClient.eventStream
         .where((e) => e is MailVanishedEvent)
         .cast<MailVanishedEvent>()
@@ -598,20 +634,27 @@ class AsyncMailboxMimeSource extends PagedCachedMimeSource {
   ) async {
     if (event.mailClient == mailClient &&
         event.isManualSynchronizationRequired) {
-      final messages = await event.mailClient.fetchMessages(
-        fetchPreference: FetchPreference.envelope,
-      );
-      if (messages.isEmpty) {
-        logger.w(
-          'MESSAGES ARE EMPTY FOR '
-          '${event.mailClient.lowLevelOutgoingMailClient.logName}',
+      try {
+        final messages = await event.mailClient.fetchMessages(
+          fetchPreference: FetchPreference.envelope,
         );
-        // since this is an unlikely outcome, the assumption is that this
-        // an error and resync will be aborted, therefore.
+        if (messages.isEmpty) {
+          logger.w(
+            'MESSAGES ARE EMPTY FOR '
+            '${event.mailClient.lowLevelOutgoingMailClient.logName}',
+          );
+          // since this is an unlikely outcome, the assumption is that this
+          // an error and resync will be aborted, therefore.
 
-        return;
+          return;
+        }
+        await resyncMessagesManually(messages);
+      } on MailException catch (e) {
+        logger.w(
+          'RESYNC AFTER RECONNECT FAILED FOR '
+          '${event.mailClient.lowLevelOutgoingMailClient.logName}: $e',
+        );
       }
-      await resyncMessagesManually(messages);
     }
   }
 
@@ -938,7 +981,10 @@ class AsyncSearchMimeSource extends AsyncMimeSource {
   }
 
   @override
-  Future<void> onMessagesVanished(MessageSequence sequence) {
+  Future<void> onMessagesVanished(
+    MessageSequence sequence, {
+    bool shiftSequenceIds = true,
+  }) {
     if (sequence.isUidSequence == searchResult.pagedSequence.isUidSequence) {
       searchResult
           .removeMessageSequence(sequence)

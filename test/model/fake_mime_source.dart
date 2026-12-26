@@ -7,21 +7,22 @@ class FakeMimeSource extends PagedCachedMimeSource {
   FakeMimeSource({
     required int size,
     super.maxCacheSize,
+    super.pageSize,
     this.name = '',
     DateTime? startDate,
     Duration? differencePerMessage,
-  })  : _startDate = startDate ?? DateTime(2022, 04, 16, 08),
-        _differencePerMessage =
-            differencePerMessage ?? const Duration(minutes: 5),
-        mailClient = MailClient(
-          MailAccount.fromManualSettings(
-            name: name,
-            email: 'test@domain.com',
-            incomingHost: 'imap.domain.com',
-            outgoingHost: 'smtp.domain.com',
-            password: 'password',
-          ),
-        ) {
+  }) : _startDate = startDate ?? DateTime(2022, 04, 16, 08),
+       _differencePerMessage =
+           differencePerMessage ?? const Duration(minutes: 5),
+       mailClient = MailClient(
+         MailAccount.fromManualSettings(
+           name: name,
+           email: 'test@domain.com',
+           incomingHost: 'imap.domain.com',
+           outgoingHost: 'smtp.domain.com',
+           password: 'password',
+         ),
+       ) {
     messages = generateMessages(
       size: size,
       name: name,
@@ -62,35 +63,31 @@ class FakeMimeSource extends PagedCachedMimeSource {
     String name,
     DateTime startDate,
     Duration differencePerMessage,
-  ) =>
-      MimeMessage()
-        ..sequenceId = sequenceId
-        ..guid = sequenceId
-        ..uid = sequenceId
-        ..addHeader(MailConventions.headerSubject, '${name}Subject $sequenceId')
-        ..addHeader(
-          MailConventions.headerDate,
-          DateCodec.encodeDate(_generateDate(
-            size - sequenceId,
-            startDate,
-            differencePerMessage,
-          )),
-        );
+  ) => MimeMessage()
+    ..sequenceId = sequenceId
+    ..guid = sequenceId
+    ..uid = sequenceId
+    ..addHeader(MailConventions.headerSubject, '${name}Subject $sequenceId')
+    ..addHeader(
+      MailConventions.headerDate,
+      DateCodec.encodeDate(
+        _generateDate(size - sequenceId, startDate, differencePerMessage),
+      ),
+    );
 
   static DateTime _generateDate(
     int index,
     DateTime startDate,
     Duration differencePerMessage,
-  ) =>
-      startDate.subtract(differencePerMessage * index);
+  ) => startDate.subtract(differencePerMessage * index);
 
   MimeMessage createMessage(int sequenceId) => _generateMessage(
-        sequenceId,
-        size,
-        name,
-        _startDate,
-        _differencePerMessage,
-      );
+    sequenceId,
+    size,
+    name,
+    _startDate,
+    _differencePerMessage,
+  );
 
   @override
   final String name;
