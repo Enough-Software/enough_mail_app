@@ -22,7 +22,7 @@ environment:
   sdk: '>=3.13.5 <4.0.0'
 
 dependencies:
-  adaptive_platform_ui: ^1.0.1
+  adaptive_platform_ui: ^1.1.0
   background_fetch: ^2.0.2
   badges: ^4.0.1
   cached_network_image: ^4.0.4
@@ -84,8 +84,8 @@ dependencies:
 
   cupertino_ui: any
 dependency_overrides:
-  adaptive_platform_ui: 
-    path: ../adaptive_platform_ui
+  # adaptive_platform_ui: 
+  #   path: ../adaptive_platform_ui
   # collection: ^1.18.0
   # http: ^1.1.1 # for dart_code_metrics
   # xml: ^6.4.2
