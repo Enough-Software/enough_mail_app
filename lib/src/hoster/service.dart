@@ -1,12 +1,18 @@
 import 'package:enough_mail/discover.dart';
-import 'package:enough_mail_app/src/adaptive_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../oauth/oauth.dart';
+
+/// Looks up automatic account settings for an email address.
+final mailHosterDiscoveryProvider =
+    Provider<Future<MailHoster?> Function(String)>(
+      (ref) => MailHosterService.instance.discover,
+    );
 
 /// Allows to resolve mail-hoster specific settings like Oauth.
 class MailHosterService {

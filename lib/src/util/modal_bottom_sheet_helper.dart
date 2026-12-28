@@ -1,6 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
+import 'package:material_ui/material_ui.dart' hide showModalBottomSheet;
+import 'package:material_ui/material_ui.dart'
+    as material
+    show showModalBottomSheet;
+import 'package:modal_bottom_sheet/modal_bottom_sheet.dart'
+    show showCupertinoModalBottomSheet;
 
 import '../adaptive_widgets.dart';
 import '../screens/base.dart';
@@ -46,11 +50,12 @@ class ModelBottomSheetHelper {
             expand: true,
             isDismissible: true,
           )
-        : await showMaterialModalBottomSheet<T>(
+        : await material.showModalBottomSheet<T>(
             context: context,
-            builder: (context) => bottomSheetContent,
+            builder: (context) => SizedBox.expand(child: bottomSheetContent),
             elevation: 8,
-            expand: true,
+            isScrollControlled: true,
+            useSafeArea: true,
             backgroundColor: Colors.transparent,
           );
   }

@@ -86,6 +86,17 @@ GoRoute get _accountAddRoute => GoRoute(
   name: Routes.accountAdd,
   path: _path(Routes.accountAdd),
   builder: (context, state) => const AccountAddScreen(),
+  routes: [
+    GoRoute(
+      name: Routes.accountAddServerDetails,
+      path: Routes.accountServerDetails,
+      redirect: (context, state) => state.extra is RealAccount
+          ? null
+          : context.namedLocation(Routes.accountAdd),
+      builder: (context, state) =>
+          AccountServerDetailsScreen(account: state.extra! as RealAccount),
+    ),
+  ],
 );
 GoRoute get _welcomeRoute => GoRoute(
   name: Routes.welcome,
@@ -158,18 +169,9 @@ GoRoute get _mailForAccountRoute => GoRoute(
     GoRoute(
       name: Routes.accountServerDetails,
       path: Routes.accountServerDetails,
-      builder: (context, state) {
-        final email = state.pathParameters[Routes.pathParameterEmail];
-        if (email != null) {
-          return AccountServerDetailsScreen(accountEmail: email);
-        }
-        final account = state.extra;
-        if (account is RealAccount) {
-          return AccountServerDetailsScreen(account: account);
-        }
-
-        return const MailScreenForDefaultAccount();
-      },
+      builder: (context, state) => AccountServerDetailsScreen(
+        accountEmail: state.pathParameters[Routes.pathParameterEmail],
+      ),
     ),
   ],
 );

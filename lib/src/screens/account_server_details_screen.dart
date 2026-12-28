@@ -1,9 +1,9 @@
-import 'package:enough_mail/enough_mail.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
@@ -256,8 +256,21 @@ class _AccountServerDetailsEditorState
       ),
     );
 
-    //print('account: $mailAccount');
-    final completedAccount = await Discover.complete(newAccount);
+    bool needsDiscovery(ServerConfig config) =>
+        config.port == 0 ||
+        config.socketType == SocketType.unknown ||
+        config.type == ServerType.unknown;
+
+    final MailAccount? completedAccount;
+    if (incomingServerConfig.hostname.isEmpty ||
+        outgoingServerConfig.hostname.isEmpty) {
+      completedAccount = null;
+    } else if (needsDiscovery(incomingServerConfig) ||
+        needsDiscovery(outgoingServerConfig)) {
+      completedAccount = await Discover.complete(newAccount);
+    } else {
+      completedAccount = newAccount;
+    }
     if (completedAccount == null) {
       if (mounted) {
         await LocalizedDialogHelper.showTextDialog(
@@ -272,8 +285,8 @@ class _AccountServerDetailsEditorState
 
       return;
     } else {
-      final incoming = mailAccount.incoming;
-      final outgoing = mailAccount.outgoing;
+      final incoming = completedAccount.incoming;
+      final outgoing = completedAccount.outgoing;
       if (mounted) {
         setState(() {
           _incomingHostPortController.text = incoming.serverConfig.port
@@ -289,7 +302,7 @@ class _AccountServerDetailsEditorState
     }
     // now try to sign in:
     final connectedAccount = await ref.read(
-      firstTimeMailClientSourceProvider(account: RealAccount(mailAccount))
+      firstTimeMailClientSourceProvider(account: RealAccount(completedAccount))
           .future,
     );
 

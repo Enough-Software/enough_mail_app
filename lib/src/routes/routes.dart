@@ -1,6 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_media/enough_media.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,12 +32,12 @@ class Routes {
   /// pathParameters: [pathParameterEmail]
   static const String accountEdit = 'edit';
 
-  /// Allows to edit a the account server settings
+  /// Allows entering server settings for a new account passed as [RealAccount].
+  static const String accountAddServerDetails = 'accountAddServerDetails';
+
+  /// Allows editing server settings for an existing account.
   ///
-  /// pathParameters: [pathParameterEmail] or
-  ///
-  /// extra: [RealAccount]
-  ///
+  /// pathParameters: [pathParameterEmail]
   static const String accountServerDetails = 'serverDetails';
 
   /// Displays inbox messages of the default account

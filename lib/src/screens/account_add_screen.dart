@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 import '../account/model.dart';
@@ -63,18 +63,26 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
     BuildContext context,
     AppLocalizations localizations,
   ) async {
-    final selectedHoster =
-        await ModelBottomSheetHelper.showModalBottomSheet<MailHoster>(
+    final selection =
+        await ModelBottomSheetHelper.showModalBottomSheet<
+          ({MailHoster? hoster})
+        >(
           context,
           localizations.accountProviderStepTitle,
-          MailHosterSelector(
-            onSelected: (hoster) {
-              context.pop(hoster);
-            },
+          Builder(
+            builder: (sheetContext) => MailHosterSelector(
+              onSelected: (hoster) =>
+                  Navigator.of(sheetContext).pop((hoster: hoster)),
+            ),
           ),
           useScrollView: false,
           appBarActions: [],
         );
+    // Dismissing the sheet is not the same as selecting a custom provider.
+    if (selection == null || !context.mounted) {
+      return;
+    }
+    final selectedHoster = selection.hoster;
     if (selectedHoster != null) {
       // a standard hoster has been chosen,
       // now query the password or start the oauth process:
@@ -88,26 +96,40 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
         name: _userNameController.text.trim(),
         incoming: const MailServerConfig(
           authentication: PlainAuthentication('', ''),
-          serverConfig: ServerConfig.empty(),
+          serverConfig: ServerConfig(
+            type: ServerType.imap,
+            hostname: '',
+            port: 0,
+            socketType: SocketType.ssl,
+            authentication: Authentication.plain,
+            usernameType: UsernameType.emailAddress,
+          ),
         ),
         outgoing: const MailServerConfig(
           authentication: PlainAuthentication('', ''),
-          serverConfig: ServerConfig.empty(),
+          serverConfig: ServerConfig(
+            type: ServerType.smtp,
+            hostname: '',
+            port: 0,
+            socketType: SocketType.ssl,
+            authentication: Authentication.plain,
+            usernameType: UsernameType.emailAddress,
+          ),
         ),
       );
-      if (context.mounted) {
-        final editResult = await context.pushNamed<ConnectedAccount>(
-          Routes.accountServerDetails,
-          extra: RealAccount(account),
-        );
-        if (editResult is ConnectedAccount) {
-          setState(() {
-            _realAccount = RealAccount(editResult.mailAccount);
-            _mailClient = editResult.mailClient;
-            _currentStep = 2;
-            _isAccountVerified = true;
-          });
-        }
+      final editResult = await context.pushNamed<ConnectedAccount>(
+        Routes.accountAddServerDetails,
+        extra: RealAccount(account),
+      );
+      if (mounted && editResult != null) {
+        setState(() {
+          _realAccount = RealAccount(editResult.mailAccount);
+          _mailClient = editResult.mailClient;
+          _currentStep = _stepAccountSetup;
+          _progressedSteps = _stepAccountSetup;
+          _isAccountVerified = true;
+          _isContinueAvailable = _userNameController.text.trim().isNotEmpty;
+        });
       }
     }
   }
@@ -205,7 +227,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
     if (kDebugMode) {
       print('discover settings for $email');
     }
-    final provider = await MailHosterService.instance.discover(email);
+    final provider = await ref.read(mailHosterDiscoveryProvider)(email);
     if (!mounted) {
       // ignore if user has cancelled operation
       return;
