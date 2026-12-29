@@ -1,9 +1,9 @@
 import 'package:badges/badges.dart' as badges;
 import 'package:collection/collection.dart';
 import 'package:enough_mail/enough_mail.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
@@ -234,9 +234,7 @@ class AppDrawer extends ConsumerWidget {
     Mailbox mailbox,
   ) {
     if (!useAppDrawerAsRoot) {
-      while (context.canPop()) {
-        context.pop();
-      }
+      Scaffold.of(context).closeDrawer();
     }
     if (mailbox.isInbox) {
       context.goNamed(
