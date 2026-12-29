@@ -144,6 +144,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
   HtmlEditorApi? _htmlEditorApi;
   Future? _downloadAttachmentsFuture;
   ComposeData? _resumeComposeData;
+  bool _isClosingForSend = false;
   bool _isReadReceiptRequested = false;
   late ComposeMode _composeMode;
   late RealAccount _realAccount;
@@ -411,11 +412,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
         return;
       }
     }
-    if (mounted) {
-      context.pop();
+    if (!mounted || _isClosingForSend) {
+      return;
     }
+    final data = widget.data;
     final mailClient = _getMailClient();
     final mimeMessage = await _buildMimeMessage(mailClient);
+    if (!mounted || _isClosingForSend) {
+      return;
+    }
+    _isClosingForSend = true;
+    context.pop();
     try {
       final append = !_from.account.addsSentMailAutomatically;
       await mailClient.sendMessage(
@@ -438,10 +445,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
         final message = (e is MailException)
             ? e.message ?? e.toString()
             : e.toString();
-        await LocalizedDialogHelper.showTextDialog(
-          ref,
+        await AdaptiveDialogHelper.showTextDialog<void>(
+          currentContext,
           localizations.errorTitle,
           localizations.composeSendErrorInfo(message),
+          okActionText: localizations.actionOk,
+          cancelActionText: localizations.actionCancel,
           actions: [
             AdaptiveTextButton(
               onPressed: currentContext.pop,
@@ -460,11 +469,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
 
       return;
     }
-    final action = widget.data.action;
+    final action = data.action;
     final storeFlags = action != ComposeAction.newMessage;
     if (storeFlags) {
       for (final originalMessage
-          in widget.data.originalMessages ?? const <Message?>[]) {
+          in data.originalMessages ?? const <Message?>[]) {
         if (originalMessage == null) {
           continue;
         }
@@ -485,13 +494,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
           }
         }
       }
-    } else if (widget.data.originalMessage?.mimeMessage.hasFlag(
-          MessageFlags.draft,
-        ) ??
+    } else if (data.originalMessage?.mimeMessage.hasFlag(MessageFlags.draft) ??
         false) {
       // delete draft message:
       try {
-        final originalMessage = widget.data.originalMessage;
+        final originalMessage = data.originalMessage;
         if (originalMessage != null) {
           originalMessage.source.removeFromCache(originalMessage);
           await mailClient.flagMessage(
@@ -519,7 +526,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) {
+        if (didPop && !_isClosingForSend) {
           await _populateMessageBuilder(storeComposeDataForResume: true);
           ScaffoldMessengerService.instance.showTextSnackBar(
             localizations,
@@ -725,7 +732,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
               )
             else if (_composeMode == ComposeMode.plainText &&
                 _plainTextEditorApi != null)
-              SliverHeaderTextEditorControls(editorApi: _plainTextEditorApi),
+              PinnedHeaderSliver(
+                child: TextEditorControls(editorApi: _plainTextEditorApi),
+              ),
             SliverToBoxAdapter(
               child: FutureBuilder<String>(
                 future: _loadMailTextFuture,
