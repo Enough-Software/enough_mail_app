@@ -2,12 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:enough_mail_app/src/adaptive_widgets.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 
+import '../adaptive_widgets.dart';
 import '../logger.dart';
 import '../models/message.dart' as maily;
 import '../routes/routes.dart';
@@ -29,8 +28,9 @@ class NotificationService {
   static const String _messagePayloadStart = 'msg:';
   final _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
-  Future<NotificationServiceInitResult> init({
-    BuildContext? context,
+  /// Initializes notifications and returns the payload if a mail notification
+  /// launched the app.
+  Future<MailNotificationPayload?> init({
     bool checkForLaunchDetails = true,
   }) async {
     // print('init notification service...');
@@ -39,7 +39,7 @@ class NotificationService {
     // resource to the Android head project
     if (defaultTargetPlatform == TargetPlatform.windows) {
       // Windows is not yet supported:
-      return NotificationServiceInitResult.normal;
+      return null;
     }
     const android = AndroidInitializationSettings('ic_stat_notification');
     final ios = DarwinInitializationSettings();
@@ -65,52 +65,38 @@ class NotificationService {
       final launchDetails = await _flutterLocalNotificationsPlugin
           .getNotificationAppLaunchDetails();
       if (launchDetails != null && launchDetails.didNotificationLaunchApp) {
-        final response = launchDetails.notificationResponse;
-        if (response != null) {
-          // print(
-          //     'got notification launched details: $launchDetails
-          // with payload ${response.payload}');
-          if (context != null && context.mounted) {
-            _selectNotification(response, context: context);
-          }
-
-          return NotificationServiceInitResult.appLaunchedByNotification;
-        }
+        return _parseMailPayload(launchDetails.notificationResponse?.payload);
       }
     }
 
-    return NotificationServiceInitResult.normal;
+    return null;
   }
 
   Future<List<MailNotificationPayload>> getActiveMailNotifications() =>
       // TODO(RV): wait until active notification also return the payload
       Future.value([]);
 
-  MailNotificationPayload _deserialize(String payloadText) {
+  MailNotificationPayload? _parseMailPayload(String? payloadText) {
+    if (payloadText == null || !payloadText.startsWith(_messagePayloadStart)) {
+      return null;
+    }
     final json = jsonDecode(payloadText.substring(_messagePayloadStart.length));
 
     return MailNotificationPayload.fromJson(json);
   }
 
-  void _selectNotification(
-    NotificationResponse response, {
-    BuildContext? context,
-  }) {
-    final payloadText = response.payload;
-    if (kDebugMode) {
-      print('select notification: $payloadText');
-    }
-    final usedContext = context ?? Routes.navigatorKey.currentContext;
-    if (usedContext == null) {
+  void _selectNotification(NotificationResponse response) {
+    final payload = _parseMailPayload(response.payload);
+    if (payload == null) return;
+
+    final context = Routes.navigatorKey.currentContext;
+    if (context == null) {
       logger.e('Unable to show notification: no context found');
 
       return;
     }
 
-    if (payloadText != null && payloadText.startsWith(_messagePayloadStart)) {
-      final payload = _deserialize(payloadText);
-      usedContext.pushNamed(Routes.mailDetailsForNotification, extra: payload);
-    }
+    context.pushNamed(Routes.mailDetailsForNotification, extra: payload);
   }
 
   Future sendLocalNotificationForMailMessage(maily.Message message) =>

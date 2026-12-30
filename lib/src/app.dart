@@ -117,13 +117,15 @@ class _InitializationScreenState extends ConsumerState<InitializationScreen> {
     await ref.read(addressBookProvider.notifier).init();
 
     if (!mounted) return;
-    // TODO(RV): check if the context is really needed for NotificationService
-    await ref.read(notificationServiceProvider).init(context: context);
+    final launchPayload = await ref.read(notificationServiceProvider).init();
     await KeyService.instance.init();
     logger.d('App initialized');
     if (!mounted) return;
     if (ref.read(allAccountsProvider).isEmpty) {
       context.goNamed(Routes.welcome);
+    } else if (launchPayload != null) {
+      // The detail route is nested under the Inbox for cold launches.
+      context.goNamed(Routes.mailDetailsForNotification, extra: launchPayload);
     } else {
       context.goNamed(Routes.mail);
     }

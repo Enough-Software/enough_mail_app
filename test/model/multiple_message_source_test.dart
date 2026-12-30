@@ -1321,9 +1321,8 @@ class TestNotificationService implements NotificationService {
   }
 
   @override
-  Future<NotificationServiceInitResult> init({
+  Future<MailNotificationPayload?> init({
     bool checkForLaunchDetails = true,
-    BuildContext? context,
   }) {
     // TODO(RV): implement init
     throw UnimplementedError();

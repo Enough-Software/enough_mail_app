@@ -3,15 +3,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'model.g.dart';
 
-/// The result of the notification service initialization
-enum NotificationServiceInitResult {
-  /// App was launched by a notification
-  appLaunchedByNotification,
-
-  /// App was launched normally
-  normal,
-}
-
 /// Details to identify a mail message in a notification
 @JsonSerializable()
 class MailNotificationPayload {

@@ -43,7 +43,6 @@ GoRouter get standardRouterConfig => GoRouter(
       _welcomeRoute,
       _mailRoute,
       _mailDetailsRoute,
-      _mailDetailsForNotificationRoute,
       _mailContentsRoute,
       _sourceCodeRoute,
       _mailComposeRoute,
@@ -72,7 +71,6 @@ GoRoute get _appDrawerRoute => GoRoute(
     _mailRoute,
     _mailForAccountRoute,
     _mailDetailsRoute,
-    _mailDetailsForNotificationRoute,
     _mailContentsRoute,
     _sourceCodeRoute,
     _mailComposeRoute,
@@ -108,7 +106,10 @@ GoRoute get _mailRoute => GoRoute(
   name: Routes.mail,
   path: _path(Routes.mail),
   builder: (context, state) => const MailScreenForDefaultAccount(),
-  routes: [if (!useAppDrawerAsRoot) _mailForAccountRoute],
+  routes: [
+    if (!useAppDrawerAsRoot) _mailForAccountRoute,
+    _mailDetailsForNotificationRoute,
+  ],
 );
 
 GoRoute get _mailForAccountRoute => GoRoute(
@@ -214,7 +215,7 @@ GoRoute get _mailDetailsRoute => GoRoute(
 );
 GoRoute get _mailDetailsForNotificationRoute => GoRoute(
   name: Routes.mailDetailsForNotification,
-  path: _path(Routes.mailDetailsForNotification),
+  path: Routes.mailDetailsForNotification,
   builder: (context, state) {
     final extra = state.extra;
     final blockExternalContent =
