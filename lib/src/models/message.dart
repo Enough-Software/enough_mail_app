@@ -31,25 +31,34 @@ class Message extends ChangeNotifier {
   bool get isSelected => _isSelected;
 
   List<ContentInfo>? _attachments;
-  List<ContentInfo> get attachments {
-    var infos = _attachments;
-    if (infos == null) {
-      infos = mimeMessage.findContentInfo();
-      final inlineAttachments = mimeMessage
-          .findContentInfo(disposition: ContentDisposition.inline)
-          .where(
-            (info) =>
-                info.fetchId.isNotEmpty &&
-                !(info.isText ||
-                    info.isImage ||
-                    info.mediaType?.sub ==
-                        MediaSubtype.messageDispositionNotification),
-          );
-      infos.addAll(inlineAttachments);
-      _attachments = infos;
+  List<ContentInfo> get attachments => _attachments ??= [
+    ...mimeMessage.findContentInfo().map(_withRootFetchId),
+    ...mimeMessage
+        .findContentInfo(
+          disposition: ContentDisposition.inline,
+          complete: false,
+        )
+        .where(_isInlineAttachment)
+        .map(_withRootFetchId),
+  ];
+
+  bool _isInlineAttachment(ContentInfo info) =>
+      !info.isMultipart &&
+      info.mediaType?.sub != MediaSubtype.messageDispositionNotification &&
+      // Some senders mark the message body itself as inline.
+      (!(info.mediaType ?? MediaType.textPlain).isText ||
+          (info.fileName?.isNotEmpty ?? false));
+
+  ContentInfo _withRootFetchId(ContentInfo info) {
+    if (info.fetchId.isNotEmpty) {
+      return info;
     }
 
-    return infos;
+    // A single-part message has no numbered child in the local MIME tree.
+    return ContentInfo(mimeMessage.mimeData == null ? '1' : 'TEXT')
+      ..contentDisposition = info.contentDisposition
+      ..contentType = info.contentType
+      ..cid = info.cid;
   }
 
   Account get account => source.account;
@@ -133,7 +142,7 @@ class Message extends ChangeNotifier {
     // when only the envelope is downloaded, the content-type header ergo
     // mediaType is not yet available
 
-    return mime.hasAttachments() ||
+    return attachments.isNotEmpty ||
         (mime.mimeData == null &&
             mime.body == null &&
             size != null &&

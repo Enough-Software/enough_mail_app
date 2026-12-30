@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_flutter/enough_mail_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 import '../adaptive_widgets.dart';
@@ -312,7 +312,11 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
   Widget _buildAttachments(List<ContentInfo> attachments) => Wrap(
     children: [
       for (final attachment in attachments)
-        AttachmentChip(info: attachment, message: widget.message),
+        AttachmentChip(
+          key: ObjectKey(attachment),
+          info: attachment,
+          message: widget.message,
+        ),
     ],
   );
 
@@ -456,7 +460,7 @@ class _MessageContentState extends ConsumerState<_MessageContent> {
         (_messageRequiresRefresh ||
             mimeMessage.isSeen ||
             mimeMessage.isNewsletter ||
-            mimeMessage.hasAttachments() ||
+            widget.message.attachments.isNotEmpty ||
             blockExternalImages)) {
       setState(() {
         _blockExternalImages = blockExternalImages;
