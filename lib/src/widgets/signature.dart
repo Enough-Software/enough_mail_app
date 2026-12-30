@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:enough_html_editor/enough_html_editor.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 import '../account/model.dart';
@@ -23,9 +23,13 @@ class SignatureWidget extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = this.account;
+    final text = ref.text;
+    String globalSignature() =>
+        ref.read(settingsProvider).signatureHtml ??
+        '<p>---<br/>${text.signature}</p>';
+
     final signatureState = useState<String?>(
-      account?.getSignatureHtml(ref.text.localeName) ??
-          ref.read(settingsProvider.notifier).getSignatureHtmlGlobal(),
+      account?.getSignatureHtml(text.localeName) ?? globalSignature(),
     );
     final signature = signatureState.value;
 
@@ -38,9 +42,7 @@ class SignatureWidget extends HookConsumerWidget {
         context,
         account?.name ?? localizations.signatureSettingsTitle,
         PackagedHtmlEditor(
-          initialContent:
-              signature ??
-              ref.read(settingsProvider.notifier).getSignatureHtmlGlobal(),
+          initialContent: signature ?? globalSignature(),
           excludeDocumentLevelControls: true,
           onCreated: (api) => editorApi = api,
         ),
@@ -58,7 +60,7 @@ class SignatureWidget extends HookConsumerWidget {
                 } else {
                   final settings = ref.read(settingsProvider);
                   final notifier = ref.read(settingsProvider.notifier);
-                  signatureState.value = notifier.getSignatureHtmlGlobal();
+                  signatureState.value = globalSignature();
                   await notifier.update(settings.withoutSignatures());
                 }
               },

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:enough_mail/enough_mail.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
 import '../account/provider.dart';
@@ -469,27 +469,37 @@ class AccountEditScreen extends HookConsumerWidget {
           !connectedAccount.mailClient.isConnected) {
         throw Exception('Unable to connect');
       }
+      await connectedAccount.mailClient.disconnect();
+      if (!context.mounted) return false;
+
+      final recoveredAccount = account.copyWith(
+        mailAccount: connectedAccount.mailAccount,
+      );
       ref
           .read(realAccountsProvider.notifier)
-          .replaceAccount(oldAccount: account, newAccount: connectedAccount);
+          .replaceAccount(oldAccount: account, newAccount: recoveredAccount);
+      // Account providers are keyed by email, so replacing the account alone
+      // does not clear the failed inbox source or its cached mail client.
+      await ref
+          .read(mailClientSourceProvider(account: recoveredAccount).notifier)
+          .replaceInboxClient(recoveredAccount);
+      if (!context.mounted) return true;
       isRetryingToConnectState.value = false;
-      if (context.mounted) {
-        final localizations = ref.text;
-        await LocalizedDialogHelper.showTextDialog(
-          ref,
-          localizations.editAccountFailureToConnectFixedTitle,
-          localizations.editAccountFailureToConnectFixedInfo,
-        );
-      }
-      if (!account.excludeFromUnified) {
+      final localizations = ref.text;
+      await LocalizedDialogHelper.showTextDialog(
+        ref,
+        localizations.editAccountFailureToConnectFixedTitle,
+        localizations.editAccountFailureToConnectFixedInfo,
+      );
+      if (context.mounted && !account.excludeFromUnified) {
         ref.invalidate(unifiedAccountProvider);
       }
 
       return true;
     } catch (e) {
       logger.e('Unable to reconnect account: $e');
-      isRetryingToConnectState.value = false;
       if (context.mounted) {
+        isRetryingToConnectState.value = false;
         final localizations = ref.text;
         await LocalizedDialogHelper.showTextDialog(
           ref,

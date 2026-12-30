@@ -1,20 +1,149 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_app/src/account/model.dart';
 import 'package:enough_mail_app/src/account/provider.dart';
+import 'package:enough_mail_app/src/account/storage.dart';
 import 'package:enough_mail_app/src/app.dart';
+import 'package:enough_mail_app/src/background/provider.dart';
+import 'package:enough_mail_app/src/localization/app_localizations_en.g.dart';
 import 'package:enough_mail_app/src/mail/provider.dart';
 import 'package:enough_mail_app/src/routes/provider.dart';
 import 'package:enough_mail_app/src/routes/routes.dart';
+import 'package:enough_mail_app/src/screens/account_edit_screen.dart';
+import 'package:enough_mail_app/src/screens/base.dart';
+import 'package:enough_mail_app/src/widgets/app_drawer.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _text = AppLocalizationsEn();
+const _notifications = MethodChannel(
+  'dexterous.com/flutter/local_notifications',
+);
+
 void main() {
+  testWidgets('a failed account can be retried from the Unified Inbox', (
+    tester,
+  ) async {
+    final healthy = _ImapInbox(0);
+    final unavailable = _ImapInbox(1)..acceptConnections = false;
+    final inboxes = [healthy, unavailable];
+    final accounts = inboxes.map((inbox) => inbox.account).toList();
+
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    await const AccountStorage().saveAccounts(accounts);
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        _notifications,
+        (call) async => switch (call.method) {
+          'initialize' => true,
+          'getNotificationAppLaunchDetails' => {
+            'notificationLaunchedApp': false,
+          },
+          _ => throw MissingPluginException(call.method),
+        },
+      );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(_notifications, null);
+      _notifications.setMethodCallHandler(null);
+    });
+
+    await IOOverrides.runWithIOOverrides(() async {
+      final router = standardRouterConfig;
+      addTearDown(router.dispose);
+      final container = ProviderContainer.test(
+        overrides: [
+          routerConfigProvider.overrideWithValue(router),
+          backgroundProvider.overrideWith(_NoBackgroundFetch.new),
+        ],
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const EnoughMailApp(appName: 'Maily'),
+        ),
+      );
+      try {
+        await tester.pumpAndSettle();
+        // Let Riverpod exhaust its automatic retries while the server is down.
+        for (
+          var i = 0;
+          i < 10 && find.text(healthy.oldSubject).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.pump(const Duration(seconds: 7));
+          await tester.pumpAndSettle();
+        }
+        _expectUnifiedInbox(tester);
+        expect(find.text(healthy.oldSubject), findsOneWidget);
+        expect(find.text(unavailable.oldSubject), findsNothing);
+        expect(unavailable.connectionAttempts, greaterThan(0));
+        expect(unavailable.connections, isEmpty);
+
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
+        await _tapDrawerEntry(tester, _text.drawerAccountsSectionTitle(3));
+        await _tapDrawerEntry(tester, accounts.last.name);
+
+        expect(find.byType(AccountEditScreen), findsOneWidget);
+        expect(
+          find.text(_text.editAccountFailureToConnectInfo(accounts.last.name)),
+          findsOneWidget,
+        );
+        final retry = find.text(_text.editAccountFailureToConnectRetryAction);
+        expect(retry, findsOneWidget);
+
+        unavailable.acceptConnections = true;
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(_text.editAccountFailureToConnectFixedTitle),
+          findsOneWidget,
+        );
+        await tester.tap(find.text(_text.actionOk));
+        await tester.pumpAndSettle();
+        expect(retry, findsNothing);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        _expectUnifiedInbox(tester);
+        for (final inbox in inboxes) {
+          expect(find.text(inbox.oldSubject), findsOneWidget);
+          expect(find.text(inbox.newSubject), findsNothing);
+        }
+        for (final inbox in inboxes) {
+          inbox.deliverMail();
+        }
+        await tester.pumpAndSettle();
+        for (final inbox in inboxes) {
+          expect(find.text(inbox.newSubject), findsOneWidget);
+        }
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        for (final account in container.read(realAccountsProvider)) {
+          await container
+              .read(mailClientSourceProvider(account: account))
+              .disconnect();
+        }
+        for (final inbox in inboxes) {
+          for (final socket in inbox.connections) {
+            await socket.close();
+          }
+        }
+        await tester.pump(const Duration(seconds: 25));
+      }
+    }, _ImapNetwork(inboxes));
+  });
+
   for (final accountCount in [1, 2]) {
     final inboxName = accountCount == 1 ? 'Inbox' : 'Unified Inbox';
     testWidgets('foreground reconnects and downloads mail in $inboxName', (
@@ -102,6 +231,31 @@ void main() {
   }
 }
 
+void _expectUnifiedInbox(WidgetTester tester) {
+  expect(
+    tester.widget<BaseTitle>(find.byType(BaseTitle)).title,
+    _text.unifiedFolderInbox,
+  );
+}
+
+Future<void> _tapDrawerEntry(WidgetTester tester, String label) async {
+  final entry = find.descendant(
+    of: find.byType(AppDrawer),
+    matching: find.text(label),
+  );
+  await tester.ensureVisible(entry);
+  await tester.tap(entry);
+  await tester.pumpAndSettle();
+}
+
+class _NoBackgroundFetch extends Background {
+  @override
+  Future<void> build() async {}
+
+  @override
+  Future<void> init() async {}
+}
+
 class _Accounts extends RealAccounts {
   _Accounts(this.accounts);
 
@@ -131,6 +285,8 @@ class _ImapInbox {
 
   final int index;
   final connections = <_ImapSocket>[];
+  bool acceptConnections = true;
+  int connectionAttempts = 0;
   bool _hasNewMail = false;
 
   String get host => 'imap$index.example.com';
@@ -149,6 +305,10 @@ class _ImapInbox {
   );
 
   _ImapSocket connect() {
+    connectionAttempts++;
+    if (!acceptConnections) {
+      throw SocketException('IMAP server unavailable', port: 993);
+    }
     final socket = _ImapSocket(this);
     connections.add(socket);
     return socket;
@@ -160,10 +320,18 @@ class _ImapInbox {
     _hasNewMail = true;
   }
 
+  void deliverMail() {
+    _hasNewMail = true;
+    connections
+        .singleWhere((socket) => socket._idleTag != null)
+        ._reply('* $_messageCount EXISTS\r\n');
+  }
+
   int get _messageCount => _hasNewMail ? 2 : 1;
 
   String _envelope(int sequenceId, String subject) =>
-      '* $sequenceId FETCH (UID $sequenceId FLAGS (\\Seen) ENVELOPE '
+      '* $sequenceId FETCH (UID $sequenceId FLAGS (\\Seen) '
+      'RFC822.SIZE 65536 ENVELOPE '
       '("Mon, 1 Jun 2026 10:0$sequenceId:00 +0000" "$subject" '
       '(("Sender" NIL "sender" "example.com")) NIL NIL NIL NIL NIL '
       'NIL "<$index-$sequenceId@example.com>"))\r\n';
@@ -177,6 +345,8 @@ class _ImapInbox {
         '* $_messageCount EXISTS\r\n'
             '* OK [UIDVALIDITY 1] valid\r\n'
             '* OK [UIDNEXT ${_messageCount + 1}] next\r\n$completion',
+      'FETCH' when command.startsWith('FETCH 2 ') =>
+        _envelope(2, newSubject) + completion,
       'FETCH' =>
         _envelope(1, oldSubject) +
             (_hasNewMail ? _envelope(2, newSubject) : '') +
@@ -248,6 +418,5 @@ class _ImapSocket implements Socket {
   );
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -266,26 +266,26 @@ class RealMimeSource extends _$RealMimeSource implements MimeSourceSubscriber {
 class MailClientSource extends _$MailClientSource {
   MailClient? _existingClient;
 
+  MailClient _createClient(RealAccount account, Mailbox? mailbox) {
+    final logName = mailbox != null
+        ? '${account.name}-${mailbox.name}'
+        : account.name;
+    logger.d('Creating MailClient $logName');
+
+    return EmailService.instance.createMailClient(
+      account.mailAccount,
+      logName,
+      (mailAccount) => ref
+          .read(realAccountsProvider.notifier)
+          .updateMailAccount(account, mailAccount),
+    );
+  }
+
   @override
   MailClient build({required RealAccount account, Mailbox? mailbox}) {
-    MailClient create() {
-      final logName = mailbox != null
-          ? '${account.name}-${mailbox.name}'
-          : account.name;
-      logger.d('Creating MailClient $logName');
-
-      return EmailService.instance.createMailClient(
-        account.mailAccount,
-        logName,
-        (mailAccount) => ref
-            .watch(realAccountsProvider.notifier)
-            .updateMailAccount(account, mailAccount),
-      );
-    }
-
     final isResumed = ref.watch(appIsResumedProvider);
 
-    final client = _existingClient ?? create();
+    final client = _existingClient ?? _createClient(account, mailbox);
     final existingClient = _existingClient;
     if (existingClient != null) {
       if (isResumed) {
@@ -296,6 +296,15 @@ class MailClientSource extends _$MailClientSource {
     }
 
     return client;
+  }
+
+  /// Replaces the cached inbox client after a successful connection retry.
+  Future<void> replaceInboxClient(RealAccount account) async {
+    final previous = state;
+    final client = _createClient(account, null);
+    _existingClient = client;
+    state = client;
+    await previous.disconnect();
   }
 
   /// Creates a new mailbox with the given [mailboxName]
