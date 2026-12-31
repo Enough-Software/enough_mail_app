@@ -1,8 +1,8 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../account/provider.dart';
 import '../localization/extension.dart';
@@ -18,6 +18,15 @@ enum AddressBookImportSource {
 
   /// Import from the Sent mailbox of each configured account
   sentMail,
+}
+
+class _ImportCandidate {
+  const _ImportCandidate({required this.emails, this.name});
+
+  final List<String> emails;
+  final String? name;
+
+  String get displayName => name ?? emails.first;
 }
 
 /// Screen that presents a selectable list of contacts to import
@@ -45,13 +54,13 @@ class AddressBookImportScreen extends HookConsumerWidget {
     );
     final snapshot = useFuture(candidatesFuture);
 
-    final selected = useState<Set<String>>({});
+    final selected = useState<Set<_ImportCandidate>>({});
 
     // Pre-select all when candidates finish loading
     useEffect(() {
       final data = snapshot.data;
       if (data != null && selected.value.isEmpty && data.isNotEmpty) {
-        selected.value = {for (final m in data) m.email};
+        selected.value = data.toSet();
       }
       return null;
     }, [snapshot.connectionState]);
@@ -62,8 +71,7 @@ class AddressBookImportScreen extends HookConsumerWidget {
 
     final candidates = snapshot.data ?? [];
     final allSelected =
-        candidates.isNotEmpty &&
-        candidates.every((m) => selected.value.contains(m.email));
+        candidates.isNotEmpty && candidates.every(selected.value.contains);
 
     return BasePage(
       title: title,
@@ -76,15 +84,17 @@ class AddressBookImportScreen extends HookConsumerWidget {
                 ? text.addressBookImportDeselectAll
                 : text.addressBookImportSelectAll,
             onPressed: () {
-              selected.value = allSelected
-                  ? {}
-                  : {for (final m in candidates) m.email};
+              selected.value = allSelected ? {} : candidates.toSet();
             },
           ),
           TextButton(
             onPressed: selected.value.isEmpty
                 ? null
-                : () => _import(context, ref, candidates, selected.value),
+                : () => _import(
+                    context,
+                    ref,
+                    candidates.where(selected.value.contains),
+                  ),
             child: Text(text.addressBookImportConfirm(selected.value.length)),
           ),
         ],
@@ -105,25 +115,23 @@ class AddressBookImportScreen extends HookConsumerWidget {
           : ListView.builder(
               itemCount: candidates.length,
               itemBuilder: (context, index) {
-                final address = candidates[index];
-                final isSelected = selected.value.contains(address.email);
+                final candidate = candidates[index];
+                final subtitleEmails = candidate.name == null
+                    ? candidate.emails.skip(1)
+                    : candidate.emails;
 
                 return CheckboxListTile(
-                  value: isSelected,
-                  title: Text(
-                    address.hasPersonalName
-                        ? address.personalName!
-                        : address.email,
-                  ),
-                  subtitle: address.hasPersonalName
-                      ? Text(address.email)
-                      : null,
+                  value: selected.value.contains(candidate),
+                  title: Text(candidate.displayName),
+                  subtitle: subtitleEmails.isEmpty
+                      ? null
+                      : Text(subtitleEmails.join('\n')),
                   onChanged: (value) {
                     final next = {...selected.value};
                     if (value ?? false) {
-                      next.add(address.email);
+                      next.add(candidate);
                     } else {
-                      next.remove(address.email);
+                      next.remove(candidate);
                     }
                     selected.value = next;
                   },
@@ -136,19 +144,13 @@ class AddressBookImportScreen extends HookConsumerWidget {
   Future<void> _import(
     BuildContext context,
     WidgetRef ref,
-    List<MailAddress> candidates,
-    Set<String> selectedEmails,
+    Iterable<_ImportCandidate> candidates,
   ) async {
     final text = ref.text;
     final notifier = ref.read(addressBookProvider.notifier);
-    final toImport = candidates
-        .where((m) => selectedEmails.contains(m.email))
-        .toList();
-    for (final m in toImport) {
-      await notifier.addEntry(
-        emails: [m.email],
-        name: m.hasPersonalName ? m.personalName : null,
-      );
+    final toImport = candidates.toList();
+    for (final candidate in toImport) {
+      await notifier.addEntry(emails: candidate.emails, name: candidate.name);
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -158,20 +160,25 @@ class AddressBookImportScreen extends HookConsumerWidget {
     }
   }
 
-  static Future<List<MailAddress>> _loadCandidates(
+  static Future<List<_ImportCandidate>> _loadCandidates(
     AddressBookImportSource source,
     WidgetRef ref,
     Set<String> existingEmails,
-  ) {
-    switch (source) {
-      case AddressBookImportSource.nativeContacts:
-        return _loadNativeContacts(existingEmails);
-      case AddressBookImportSource.sentMail:
-        return _loadSentMailContacts(ref, existingEmails);
-    }
+  ) async {
+    final candidates = await switch (source) {
+      AddressBookImportSource.nativeContacts => _loadNativeContacts(
+        existingEmails,
+      ),
+      AddressBookImportSource.sentMail => _loadSentMailContacts(
+        ref,
+        existingEmails,
+      ),
+    };
+
+    return candidates..sort((a, b) => a.displayName.compareTo(b.displayName));
   }
 
-  static Future<List<MailAddress>> _loadNativeContacts(
+  static Future<List<_ImportCandidate>> _loadNativeContacts(
     Set<String> existingEmails,
   ) async {
     final permissionStatus = await FlutterContacts.permissions.check(.read);
@@ -183,40 +190,32 @@ class AddressBookImportScreen extends HookConsumerWidget {
         return [];
       }
     }
-    final contacts = await FlutterContacts.getAll(
-      properties: {
-        .email,
-        .name,
-        .note,
-        .phone,
-        .organization,
-        .photoFullRes,
-        .website,
-        .address,
-        .event,
-        .relation,
-      },
-    );
-    final result = <MailAddress>[];
+    final contacts = await FlutterContacts.getAll(properties: {.email, .name});
+    final result = <_ImportCandidate>[];
     for (final contact in contacts) {
+      final emails = <String>[];
+      final seen = <String>{};
       for (final email in contact.emails) {
         final address = email.address.trim();
+        final key = address.toLowerCase();
         if (address.isNotEmpty &&
-            !existingEmails.contains(address.toLowerCase())) {
-          result.add(MailAddress(contact.displayName, address));
-          break; // show one candidate per contact in the import list
+            !existingEmails.contains(key) &&
+            seen.add(key)) {
+          emails.add(address);
         }
       }
+      if (emails.isNotEmpty) {
+        final name = contact.displayName?.trim();
+        result.add(
+          _ImportCandidate(emails: emails, name: name == '' ? null : name),
+        );
+      }
     }
-    result.sort(
-      (a, b) =>
-          (a.personalName ?? a.email).compareTo(b.personalName ?? b.email),
-    );
 
     return result;
   }
 
-  static Future<List<MailAddress>> _loadSentMailContacts(
+  static Future<List<_ImportCandidate>> _loadSentMailContacts(
     WidgetRef ref,
     Set<String> existingEmails,
   ) async {
@@ -252,13 +251,13 @@ class AddressBookImportScreen extends HookConsumerWidget {
       }
     }
 
-    final result = byEmail.values.toList()
-      ..sort(
-        (a, b) =>
-            (a.personalName ?? a.email).compareTo(b.personalName ?? b.email),
-      );
-
-    return result;
+    return [
+      for (final address in byEmail.values)
+        _ImportCandidate(
+          emails: [address.email],
+          name: address.hasPersonalName ? address.personalName : null,
+        ),
+    ];
   }
 
   static void _collectAddresses(
