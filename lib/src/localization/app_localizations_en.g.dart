@@ -1912,7 +1912,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressBookFieldPhoto => 'Photo';
 
   @override
-  String get addressBookImportFromNative => 'Import from Address Book';
+  String get addressBookImportFromNative => 'Import from phone contacts';
 
   @override
   String get addressBookImportFromSentMail => 'Import from Sent Mail';

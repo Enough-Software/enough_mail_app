@@ -9,6 +9,32 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'tabs and import menu have contrast in ${brightness.name} mode',
+      (tester) async {
+        await _start(
+          tester,
+          theme: ThemeData(
+            useMaterial3: false,
+            brightness: brightness,
+            primarySwatch: Colors.green,
+          ),
+        );
+        final text = AppLocalizationsEn();
+        _expectContrast(tester, find.text(text.addressBookContactsTab));
+        _expectContrast(tester, find.text(text.addressBookGroupTitle));
+
+        final more = find.byIcon(Icons.more_vert);
+        _expectContrast(tester, more, minimum: 3);
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+        _expectContrast(tester, find.text(text.addressBookImportFromNative));
+        _expectContrast(tester, find.text(text.addressBookImportFromSentMail));
+      },
+    );
+  }
+
   testWidgets('debounces from the last edit and shares the query across tabs', (
     tester,
   ) async {
@@ -56,16 +82,47 @@ void main() {
   });
 }
 
-Future<void> _start(WidgetTester tester) async {
+void _expectContrast(
+  WidgetTester tester,
+  Finder finder, {
+  double minimum = 4.5,
+}) {
+  final richText = find.descendant(of: finder, matching: find.byType(RichText));
+  final foreground = tester.widget<RichText>(richText).text.style!.color!;
+  Color? background;
+  tester.element(richText).visitAncestorElements((element) {
+    final material = element.widget;
+    if (material is Material && material.color?.a == 1) {
+      background = material.color;
+      return false;
+    }
+    return true;
+  });
+  expect(background, isNotNull);
+  final foregroundLuminance = Color.alphaBlend(
+    foreground,
+    background!,
+  ).computeLuminance();
+  final backgroundLuminance = background!.computeLuminance();
+  final luminances = [foregroundLuminance, backgroundLuminance]..sort();
+  expect(
+    (luminances.last + 0.05) / (luminances.first + 0.05),
+    greaterThanOrEqualTo(minimum),
+    reason: '$finder',
+  );
+}
+
+Future<void> _start(WidgetTester tester, {ThemeData? theme}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         hasAccountWithErrorProvider.overrideWithValue(false),
         addressBookProvider.overrideWith(_TestAddressBookNotifier.new),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: AddressBookScreen(),
+        home: const AddressBookScreen(),
       ),
     ),
   );

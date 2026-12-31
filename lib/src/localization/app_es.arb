@@ -515,7 +515,7 @@
   "addressBookFieldBirthday": "Cumpleaños",
   "addressBookFieldAnniversary": "Aniversario",
   "addressBookFieldPhoto": "Foto",
-  "addressBookImportFromNative": "Importar de la libreta",
+  "addressBookImportFromNative": "Importar desde los contactos del teléfono",
   "addressBookImportFromSentMail": "Importar de enviados",
   "addressBookImportLoading": "Cargando contactos...",
   "addressBookImportNoneFound": "No se encontraron contactos nuevos",

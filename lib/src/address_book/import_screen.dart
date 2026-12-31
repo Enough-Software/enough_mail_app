@@ -40,6 +40,8 @@ class AddressBookImportScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     // Snapshot of already-existing emails, captured once on entry
     final existingEmails = useMemoized(
@@ -73,13 +75,14 @@ class AddressBookImportScreen extends HookConsumerWidget {
     final allSelected =
         candidates.isNotEmpty && candidates.every(selected.value.contains);
 
-    return BasePage(
+    final page = BasePage(
       title: title,
       includeDrawer: false,
       appBarActions: [
         if (snapshot.hasData && candidates.isNotEmpty) ...[
           IconButton(
             icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
+            color: colors.onSurface,
             tooltip: allSelected
                 ? text.addressBookImportDeselectAll
                 : text.addressBookImportSelectAll,
@@ -88,6 +91,7 @@ class AddressBookImportScreen extends HookConsumerWidget {
             },
           ),
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: colors.onSurface),
             onPressed: selected.value.isEmpty
                 ? null
                 : () => _import(
@@ -138,6 +142,16 @@ class AddressBookImportScreen extends HookConsumerWidget {
                 );
               },
             ),
+    );
+
+    return Theme(
+      data: theme.copyWith(
+        appBarTheme: theme.appBarTheme.copyWith(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.onSurface,
+        ),
+      ),
+      child: page,
     );
   }
 

@@ -23,6 +23,9 @@ class AddressBookScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final menuLabelStyle = TextStyle(color: colors.onSurface);
     final tabController = migrate.useTabController(initialLength: 2);
     useListenable(tabController);
     final searchController = useTextEditingController();
@@ -41,21 +44,29 @@ class AddressBookScreen extends HookConsumerWidget {
       query.value = value;
     }
 
-    return BasePage(
+    final page = BasePage(
       title: text.addressBookTitle,
       appBarActions: [
         PopupMenuButton<AddressBookImportSource>(
           icon: const Icon(Icons.more_vert),
+          iconColor: colors.onSurface,
+          color: colors.surfaceContainer,
           onSelected: (source) =>
               context.pushNamed(Routes.addressBookImport, extra: source),
           itemBuilder: (context) => [
             PopupMenuItem(
               value: AddressBookImportSource.nativeContacts,
-              child: Text(text.addressBookImportFromNative),
+              child: Text(
+                text.addressBookImportFromNative,
+                style: menuLabelStyle,
+              ),
             ),
             PopupMenuItem(
               value: AddressBookImportSource.sentMail,
-              child: Text(text.addressBookImportFromSentMail),
+              child: Text(
+                text.addressBookImportFromSentMail,
+                style: menuLabelStyle,
+              ),
             ),
           ],
         ),
@@ -104,6 +115,9 @@ class AddressBookScreen extends HookConsumerWidget {
           ),
           TabBar(
             controller: tabController,
+            labelColor: colors.onSurface,
+            unselectedLabelColor: colors.onSurfaceVariant,
+            indicatorColor: colors.primary,
             tabs: [
               Tab(text: text.addressBookContactsTab),
               Tab(text: text.addressBookGroupTitle),
@@ -120,6 +134,16 @@ class AddressBookScreen extends HookConsumerWidget {
           ),
         ],
       ),
+    );
+
+    return Theme(
+      data: theme.copyWith(
+        appBarTheme: theme.appBarTheme.copyWith(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.onSurface,
+        ),
+      ),
+      child: page,
     );
   }
 }

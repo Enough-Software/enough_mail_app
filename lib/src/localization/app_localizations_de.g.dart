@@ -1928,7 +1928,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addressBookFieldPhoto => 'Foto';
 
   @override
-  String get addressBookImportFromNative => 'Aus Adressbuch importieren';
+  String get addressBookImportFromNative => 'Aus Telefonkontakten importieren';
 
   @override
   String get addressBookImportFromSentMail =>

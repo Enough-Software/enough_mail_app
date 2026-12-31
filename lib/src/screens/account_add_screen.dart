@@ -540,7 +540,7 @@ class _AccountAddScreenState extends ConsumerState<AccountAddScreen> {
         onPressed: () => _navigateToManualSettings(context, localizations),
         child: Text(
           localizations.addAccountResolvedSettingsWrongAction(
-            _mailHoster?.displayName ?? '<unknown>',
+            mailHoster.displayName ?? '<unknown>',
           ),
         ),
       ),

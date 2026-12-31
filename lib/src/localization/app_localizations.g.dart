@@ -3196,7 +3196,7 @@ abstract class AppLocalizations {
   /// Menu item to import contacts from the device's native address book.
   ///
   /// In en, this message translates to:
-  /// **'Import from Address Book'**
+  /// **'Import from phone contacts'**
   String get addressBookImportFromNative;
 
   /// Menu item to import contacts from the Sent mailbox.

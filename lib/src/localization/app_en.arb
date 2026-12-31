@@ -2530,7 +2530,7 @@
   "@addressBookFieldPhoto": {
     "description": "Label for the photo field in the address book entry editor."
   },
-  "addressBookImportFromNative": "Import from Address Book",
+  "addressBookImportFromNative": "Import from phone contacts",
   "@addressBookImportFromNative": {
     "description": "Menu item to import contacts from the device's native address book."
   },

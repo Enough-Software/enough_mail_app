@@ -56,11 +56,13 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     final navigator = GlobalKey<NavigatorState>();
+    final theme = ThemeData(useMaterial3: false, primarySwatch: Colors.green);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
           navigatorKey: navigator,
+          theme: theme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const Scaffold(),
         ),
@@ -77,7 +79,19 @@ void main() {
 
     expect(find.byType(CheckboxListTile), findsNWidgets(2));
     expect(find.text('home@example.com\nwork@example.com'), findsOneWidget);
-    expect(find.text('Import 2'), findsOneWidget);
+    final confirm = find.text('Import 2');
+    expect(confirm, findsOneWidget);
+
+    // Both actions use the on-surface color of the app bar.
+    final colors = theme.colorScheme;
+    final appBarContext = tester.element(find.byType(AppBar));
+    expect(Theme.of(appBarContext).appBarTheme.backgroundColor, colors.surface);
+    expect(
+      DefaultTextStyle.of(tester.element(confirm)).style.color,
+      colors.onSurface,
+    );
+    final deselect = tester.element(find.byIcon(Icons.deselect));
+    expect(IconTheme.of(deselect).color, colors.onSurface);
 
     // Contacts that share a primary email can still be selected independently.
     await tester.tap(find.text('Bob'));
