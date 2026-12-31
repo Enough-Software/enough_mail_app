@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,6 +25,21 @@ class AddressBookScreen extends HookConsumerWidget {
     final text = ref.text;
     final tabController = migrate.useTabController(initialLength: 2);
     useListenable(tabController);
+    final searchController = useTextEditingController();
+    final hasSearchText = useListenable(searchController).text.isNotEmpty;
+    final query = useState('');
+    final pendingSearch = useRef<Timer?>(null);
+
+    useEffect(
+      () =>
+          () => pendingSearch.value?.cancel(),
+      [pendingSearch],
+    );
+
+    void applySearch(String value) {
+      pendingSearch.value?.cancel();
+      query.value = value;
+    }
 
     return BasePage(
       title: text.addressBookTitle,
@@ -55,6 +71,37 @@ class AddressBookScreen extends HookConsumerWidget {
       ),
       content: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              controller: searchController,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) {
+                pendingSearch.value?.cancel();
+                pendingSearch.value = Timer(
+                  const Duration(milliseconds: 300),
+                  () => applySearch(value),
+                );
+              },
+              onSubmitted: applySearch,
+              decoration: InputDecoration(
+                hintText: text.addressBookSearchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: hasSearchText
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        tooltip: MaterialLocalizations.of(context)
+                            .clearButtonTooltip,
+                        onPressed: () {
+                          searchController.clear();
+                          applySearch('');
+                        },
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
           TabBar(
             controller: tabController,
             tabs: [
@@ -65,7 +112,10 @@ class AddressBookScreen extends HookConsumerWidget {
           Expanded(
             child: TabBarView(
               controller: tabController,
-              children: [_ContactsTab(), _GroupsTab()],
+              children: [
+                _ContactsTab(query: query.value),
+                _GroupsTab(query: query.value),
+              ],
             ),
           ),
         ],
@@ -78,56 +128,22 @@ class AddressBookScreen extends HookConsumerWidget {
 // Contacts tab
 // ---------------------------------------------------------------------------
 
-class _ContactsTab extends HookConsumerWidget {
+class _ContactsTab extends ConsumerWidget {
+  const _ContactsTab({required this.query});
+
+  final String query;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
-    final addressBook = ref.watch(addressBookProvider);
-    final searchController = useTextEditingController();
-    final query = useState('');
+    final entries = ref.watch(addressBookProvider).search(query);
 
-    useEffect(() {
-      void onChanged() => query.value = searchController.text;
-      searchController.addListener(onChanged);
-
-      return () => searchController.removeListener(onChanged);
-    }, [searchController]);
-
-    final entries = addressBook.search(query.value);
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: TextField(
-            controller: searchController,
-            decoration: InputDecoration(
-              hintText: text.addressBookSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: query.value.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        searchController.clear();
-                        query.value = '';
-                      },
-                    )
-                  : null,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ),
-        Expanded(
-          child: entries.isEmpty
-              ? Center(child: Text(text.addressBookEmptyMessage))
-              : ListView.builder(
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) =>
-                      _EntryTile(entry: entries[index]),
-                ),
-        ),
-      ],
-    );
+    return entries.isEmpty
+        ? Center(child: Text(text.addressBookEmptyMessage))
+        : ListView.builder(
+            itemCount: entries.length,
+            itemBuilder: (context, index) => _EntryTile(entry: entries[index]),
+          );
   }
 }
 
@@ -135,58 +151,25 @@ class _ContactsTab extends HookConsumerWidget {
 // Groups tab
 // ---------------------------------------------------------------------------
 
-class _GroupsTab extends HookConsumerWidget {
+class _GroupsTab extends ConsumerWidget {
+  const _GroupsTab({required this.query});
+
+  final String query;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
-    final addressBook = ref.watch(addressBookProvider);
-    final searchController = useTextEditingController();
-    final query = useState('');
+    final groups = ref.watch(addressBookProvider).searchGroups(query);
 
-    useEffect(() {
-      void onChanged() => query.value = searchController.text;
-      searchController.addListener(onChanged);
-
-      return () => searchController.removeListener(onChanged);
-    }, [searchController]);
-
-    final groups = addressBook.searchGroups(query.value);
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: TextField(
-            controller: searchController,
-            decoration: InputDecoration(
-              hintText: text.addressBookSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: query.value.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        searchController.clear();
-                        query.value = '';
-                      },
-                    )
-                  : null,
-              border: const OutlineInputBorder(),
+    return groups.isEmpty
+        ? Center(child: Text(text.addressBookGroupEmptyMessage))
+        : ListView.builder(
+            itemCount: groups.length,
+            itemBuilder: (context, index) => _GroupTile(
+              group: groups[index],
+              memberCount: groups[index].entryIds.length,
             ),
-          ),
-        ),
-        Expanded(
-          child: groups.isEmpty
-              ? Center(child: Text(text.addressBookGroupEmptyMessage))
-              : ListView.builder(
-                  itemCount: groups.length,
-                  itemBuilder: (context, index) => _GroupTile(
-                    group: groups[index],
-                    memberCount: groups[index].entryIds.length,
-                  ),
-                ),
-        ),
-      ],
-    );
+          );
   }
 }
 
