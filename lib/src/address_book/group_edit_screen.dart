@@ -1,5 +1,4 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +13,14 @@ import 'provider.dart';
 /// Pass an existing [ContactGroup] as `extra` via GoRouter for editing.
 class ContactGroupEditScreen extends HookConsumerWidget {
   /// Creates a [ContactGroupEditScreen]
-  const ContactGroupEditScreen({super.key, this.group});
+  const ContactGroupEditScreen({
+    super.key,
+    this.group,
+    this.includeDrawer = true,
+  });
+
+  /// Whether to show the app drawer instead of a back button.
+  final bool includeDrawer;
 
   /// The group to edit, or `null` to create a new one
   final ContactGroup? group;
@@ -65,7 +71,7 @@ class ContactGroupEditScreen extends HookConsumerWidget {
           ),
         );
       }
-      if (context.mounted) context.pop();
+      if (context.mounted) Navigator.of(context).pop();
     }
 
     Future<void> pickMember() async {
@@ -89,6 +95,7 @@ class ContactGroupEditScreen extends HookConsumerWidget {
 
     return BasePage(
       title: isNew ? text.addressBookAddGroup : text.addressBookEditGroup,
+      includeDrawer: includeDrawer,
       floatingActionButton: FloatingActionButton(
         onPressed: save,
         tooltip: text.actionSave,

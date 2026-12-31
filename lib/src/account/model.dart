@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-import '../contact/model.dart';
 import '../extensions/extensions.dart';
 
 part 'model.g.dart';
@@ -45,11 +44,8 @@ abstract class Account extends ChangeNotifier {
 @JsonSerializable()
 class RealAccount extends Account {
   /// Creates a new [Account]
-  RealAccount(
-    MailAccount mailAccount, {
-    this.appExtensions,
-    this.contactManager,
-  }) : _account = mailAccount;
+  RealAccount(MailAccount mailAccount, {this.appExtensions})
+    : _account = mailAccount;
 
   /// Creates a new [RealAccount] from JSON
   factory RealAccount.fromJson(Map<String, dynamic> json) =>
@@ -197,10 +193,6 @@ class RealAccount extends Account {
     notifyListeners();
   }
 
-  /// Allows to access the [ContactManager]
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  ContactManager? contactManager;
-
   /// Adds the [alias]
   void addAlias(MailAddress alias) {
     _account = _account.copyWithAlias(alias);
@@ -240,11 +232,9 @@ class RealAccount extends Account {
   RealAccount copyWith({
     MailAccount? mailAccount,
     List<AppExtension>? appExtensions,
-    ContactManager? contactManager,
   }) => RealAccount(
     mailAccount ?? _account,
     appExtensions: appExtensions ?? this.appExtensions,
-    contactManager: contactManager ?? this.contactManager,
   );
 }
 

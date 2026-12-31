@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,10 +17,17 @@ import 'provider.dart';
 /// Pass an existing [Contact] as `extra` via GoRouter for editing.
 class AddressBookEditScreen extends HookConsumerWidget {
   /// Creates an [AddressBookEditScreen]
-  const AddressBookEditScreen({super.key, this.entry});
+  const AddressBookEditScreen({
+    super.key,
+    this.entry,
+    this.includeDrawer = true,
+  });
 
   /// The entry to edit, or `null` to create a new one
   final Contact? entry;
+
+  /// Whether to show the app drawer instead of a back button.
+  final bool includeDrawer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,11 +113,12 @@ class AddressBookEditScreen extends HookConsumerWidget {
           ),
         );
       }
-      if (context.mounted) context.pop();
+      if (context.mounted) Navigator.of(context).pop();
     }
 
     return BasePage(
       title: isNew ? text.addressBookAddEntry : text.addressBookEditEntry,
+      includeDrawer: includeDrawer,
       appBarActions: [
         IconButton(
           icon: const Icon(Icons.check),

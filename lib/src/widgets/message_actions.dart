@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../account/model.dart';
 import '../adaptive_widgets.dart';
-import '../contact/provider.dart';
 import '../localization/extension.dart';
 import '../models/compose_data.dart';
 import '../models/message.dart';
@@ -351,16 +350,6 @@ class MessageActions extends HookConsumerWidget {
   }
 
   Future<void> _redirectMessage(BuildContext context, WidgetRef ref) async {
-    final account = message.account;
-    if (account is RealAccount) {
-      account.contactManager ??= await ref.read(
-        contactsLoaderProvider(account: account).future,
-      );
-    }
-
-    if (!context.mounted) {
-      return;
-    }
     final List<MailAddress> recipients = [];
     final localizations = ref.text;
     final size = MediaQuery.sizeOf(context);
@@ -379,9 +368,6 @@ class MessageActions extends HookConsumerWidget {
               ),
               RecipientInputField(
                 addresses: recipients,
-                contactManager: account is RealAccount
-                    ? account.contactManager
-                    : null,
                 labelText: localizations.detailsHeaderTo,
                 hintText: localizations.composeRecipientHint,
                 controller: textEditingController,

@@ -3342,6 +3342,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} contacts'**
   String addressBookGroupMemberCount(int count);
+
+  /// Empty state when no selectable contacts or groups match in the address book recipient picker.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching recipients.'**
+  String get addressBookNoMatchingRecipients;
 }
 
 class _AppLocalizationsDelegate

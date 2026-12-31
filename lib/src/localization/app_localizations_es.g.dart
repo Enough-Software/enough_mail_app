@@ -2018,4 +2018,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String addressBookGroupMemberCount(int count) {
     return '$count contactos';
   }
+
+  @override
+  String get addressBookNoMatchingRecipients =>
+      'No se encontraron destinatarios que coincidan.';
 }

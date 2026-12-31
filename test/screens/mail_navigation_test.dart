@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_app/src/account/model.dart';
 import 'package:enough_mail_app/src/account/provider.dart';
-import 'package:enough_mail_app/src/contact/model.dart';
 import 'package:enough_mail_app/src/localization/app_localizations.g.dart';
 import 'package:enough_mail_app/src/localization/app_localizations_en.g.dart';
 import 'package:enough_mail_app/src/mail/provider.dart';
@@ -283,7 +282,6 @@ RealAccount _account(String name, String email) => RealAccount(
     outgoingHost: 'smtp.example.com',
     password: 'test-password',
   ),
-  contactManager: ContactManager([]),
 );
 
 class _ConfiguredAccounts extends RealAccounts {

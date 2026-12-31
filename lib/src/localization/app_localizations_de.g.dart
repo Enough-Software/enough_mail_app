@@ -2012,4 +2012,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String addressBookGroupMemberCount(int count) {
     return '$count Kontakte';
   }
+
+  @override
+  String get addressBookNoMatchingRecipients =>
+      'Keine passenden Empfänger gefunden.';
 }

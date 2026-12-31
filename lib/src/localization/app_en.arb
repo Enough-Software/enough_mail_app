@@ -2650,5 +2650,9 @@
         "type": "int"
       }
     }
+  },
+  "addressBookNoMatchingRecipients": "No matching recipients.",
+  "@addressBookNoMatchingRecipients": {
+    "description": "Empty state when no selectable contacts or groups match in the address book recipient picker."
   }
 }

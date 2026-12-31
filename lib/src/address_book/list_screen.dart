@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,6 +12,8 @@ import '../hooks/tab_controller.dart' as migrate;
 import '../localization/extension.dart';
 import '../routes/routes.dart';
 import '../screens/base.dart';
+import 'edit_screen.dart';
+import 'group_edit_screen.dart';
 import 'import_screen.dart';
 import 'model.dart';
 import 'provider.dart';
@@ -18,7 +21,16 @@ import 'provider.dart';
 /// Shows all address book entries and groups with search and CRUD actions
 class AddressBookScreen extends HookConsumerWidget {
   /// Creates an [AddressBookScreen]
-  const AddressBookScreen({super.key});
+  const AddressBookScreen({super.key}) : excludedEmails = null;
+
+  /// Opens the address book to select recipients while allowing management.
+  const AddressBookScreen.pickRecipients({
+    super.key,
+    this.excludedEmails = const <String>{},
+  });
+
+  /// Lowercase email addresses already selected, or null in management mode.
+  final Set<String>? excludedEmails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,15 +56,22 @@ class AddressBookScreen extends HookConsumerWidget {
       query.value = value;
     }
 
+    final isPicking = excludedEmails != null;
     final page = BasePage(
       title: text.addressBookTitle,
+      includeDrawer: !isPicking,
       appBarActions: [
         PopupMenuButton<AddressBookImportSource>(
           icon: const Icon(Icons.more_vert),
           iconColor: colors.onSurface,
           color: colors.surfaceContainer,
-          onSelected: (source) =>
-              context.pushNamed(Routes.addressBookImport, extra: source),
+          onSelected: (source) => _openManagementPage(
+            context,
+            isPicking: isPicking,
+            route: Routes.addressBookImport,
+            extra: source,
+            page: AddressBookImportScreen(source: source),
+          ),
           itemBuilder: (context) => [
             PopupMenuItem(
               value: AddressBookImportSource.nativeContacts,
@@ -73,8 +92,8 @@ class AddressBookScreen extends HookConsumerWidget {
       ],
       floatingActionButton: FloatingActionButton(
         onPressed: tabController.index == 0
-            ? () => context.pushNamed(Routes.addressBookEdit)
-            : () => context.pushNamed(Routes.addressBookGroupEdit),
+            ? () => _editContact(context, isPicking: isPicking)
+            : () => _editGroup(context, isPicking: isPicking),
         tooltip: tabController.index == 0
             ? text.addressBookAddEntry
             : text.addressBookAddGroup,
@@ -127,8 +146,11 @@ class AddressBookScreen extends HookConsumerWidget {
             child: TabBarView(
               controller: tabController,
               children: [
-                _ContactsTab(query: query.value),
-                _GroupsTab(query: query.value),
+                _ContactsTab(
+                  query: query.value,
+                  excludedEmails: excludedEmails,
+                ),
+                _GroupsTab(query: query.value, excludedEmails: excludedEmails),
               ],
             ),
           ),
@@ -153,20 +175,39 @@ class AddressBookScreen extends HookConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _ContactsTab extends ConsumerWidget {
-  const _ContactsTab({required this.query});
+  const _ContactsTab({required this.query, required this.excludedEmails});
 
   final String query;
+  final Set<String>? excludedEmails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
     final entries = ref.watch(addressBookProvider).search(query);
-
+    final excludedEmails = this.excludedEmails;
     return entries.isEmpty
-        ? Center(child: Text(text.addressBookEmptyMessage))
+        ? Center(
+            child: Text(
+              excludedEmails != null && query.isNotEmpty
+                  ? text.addressBookNoMatchingRecipients
+                  : text.addressBookEmptyMessage,
+            ),
+          )
         : ListView.builder(
             itemCount: entries.length,
-            itemBuilder: (context, index) => _EntryTile(entry: entries[index]),
+            itemBuilder: (context, index) {
+              final entry = entries[index];
+              return _EntryTile(
+                entry: entry,
+                recipientEmails: excludedEmails == null
+                    ? null
+                    : entry.emails
+                          .where(
+                            (email) => _canSelectEmail(email, excludedEmails),
+                          )
+                          .toList(),
+              );
+            },
           );
   }
 }
@@ -176,23 +217,48 @@ class _ContactsTab extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _GroupsTab extends ConsumerWidget {
-  const _GroupsTab({required this.query});
+  const _GroupsTab({required this.query, required this.excludedEmails});
 
   final String query;
+  final Set<String>? excludedEmails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
-    final groups = ref.watch(addressBookProvider).searchGroups(query);
-
+    final book = ref.watch(addressBookProvider);
+    final groups = book.searchGroups(query);
+    final excludedEmails = this.excludedEmails;
+    final entriesById = {
+      if (excludedEmails != null)
+        for (final entry in book.entries) entry.id: entry,
+    };
     return groups.isEmpty
-        ? Center(child: Text(text.addressBookGroupEmptyMessage))
+        ? Center(
+            child: Text(
+              excludedEmails != null && query.isNotEmpty
+                  ? text.addressBookNoMatchingRecipients
+                  : text.addressBookGroupEmptyMessage,
+            ),
+          )
         : ListView.builder(
             itemCount: groups.length,
-            itemBuilder: (context, index) => _GroupTile(
-              group: groups[index],
-              memberCount: groups[index].entryIds.length,
-            ),
+            itemBuilder: (context, index) {
+              final group = groups[index];
+              return _GroupTile(
+                group: group,
+                recipients: excludedEmails == null
+                    ? null
+                    : [
+                        for (final id in group.entryIds)
+                          if (entriesById[id] case final entry?)
+                            if (_canSelectEmail(
+                              entry.primaryEmail,
+                              excludedEmails,
+                            ))
+                              MailAddress(entry.name, entry.primaryEmail),
+                      ],
+              );
+            },
           );
   }
 }
@@ -201,27 +267,79 @@ class _GroupsTab extends ConsumerWidget {
 // Tiles
 // ---------------------------------------------------------------------------
 
+bool _canSelectEmail(String email, Set<String> excludedEmails) =>
+    email.isNotEmpty && !excludedEmails.contains(email.toLowerCase());
+
+void _openManagementPage(
+  BuildContext context, {
+  required bool isPicking,
+  required String route,
+  required Widget page,
+  Object? extra,
+}) {
+  if (isPicking) {
+    // Keep management pages above the picker on the same Navigator stack.
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  } else {
+    context.pushNamed(route, extra: extra);
+  }
+}
+
+void _editContact(
+  BuildContext context, {
+  required bool isPicking,
+  Contact? entry,
+}) => _openManagementPage(
+  context,
+  isPicking: isPicking,
+  route: Routes.addressBookEdit,
+  extra: entry,
+  page: AddressBookEditScreen(entry: entry, includeDrawer: !isPicking),
+);
+
+void _editGroup(
+  BuildContext context, {
+  required bool isPicking,
+  ContactGroup? group,
+}) => _openManagementPage(
+  context,
+  isPicking: isPicking,
+  route: Routes.addressBookGroupEdit,
+  extra: group,
+  page: ContactGroupEditScreen(group: group, includeDrawer: !isPicking),
+);
+
 class _EntryTile extends HookConsumerWidget {
-  const _EntryTile({required this.entry});
+  const _EntryTile({required this.entry, this.recipientEmails});
 
   final Contact entry;
+  final List<String>? recipientEmails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
+    final emails = recipientEmails;
+    void edit() =>
+        _editContact(context, isPicking: emails != null, entry: entry);
+    final subtitle = emails != null && emails.isNotEmpty
+        ? emails.join('\n')
+        : entry.name != null
+        ? entry.primaryEmail
+        : '';
 
     return AdaptiveListTile(
       leading: _buildAvatar(entry),
       title: Text(entry.displayName),
-      subtitle: entry.name != null ? Text(entry.primaryEmail) : null,
+      subtitle: subtitle.isEmpty || subtitle == entry.displayName
+          ? null
+          : Text(subtitle),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: text.actionEdit,
-            onPressed: () =>
-                context.pushNamed(Routes.addressBookEdit, extra: entry),
+            onPressed: edit,
           ),
           IconButton(
             icon: const Icon(Icons.delete),
@@ -230,8 +348,33 @@ class _EntryTile extends HookConsumerWidget {
           ),
         ],
       ),
-      onTap: () => context.pushNamed(Routes.addressBookEdit, extra: entry),
+      onTap: emails == null
+          ? edit
+          : emails.isEmpty
+          ? null
+          : () => _pickEmail(context, emails),
     );
+  }
+
+  Future<void> _pickEmail(BuildContext context, List<String> emails) async {
+    final email = emails.length == 1
+        ? emails.single
+        : await showDialog<String>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(entry.displayName),
+              children: [
+                for (final email in emails)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.of(context).pop(email),
+                    child: Text(email),
+                  ),
+              ],
+            ),
+          );
+    if (context.mounted && email != null) {
+      Navigator.of(context).pop([MailAddress(entry.name, email)]);
+    }
   }
 
   Widget _buildAvatar(Contact entry) {
@@ -277,29 +420,31 @@ class _EntryTile extends HookConsumerWidget {
 }
 
 class _GroupTile extends HookConsumerWidget {
-  const _GroupTile({required this.group, required this.memberCount});
+  const _GroupTile({required this.group, this.recipients});
 
   final ContactGroup group;
-  final int memberCount;
+  final List<MailAddress>? recipients;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.text;
+    final recipients = this.recipients;
+    void edit() =>
+        _editGroup(context, isPicking: recipients != null, group: group);
 
     return AdaptiveListTile(
       leading: const CircleAvatar(child: Icon(Icons.group)),
       title: Text(group.name),
       subtitle: group.description != null
           ? Text(group.description!)
-          : Text(text.addressBookGroupMemberCount(memberCount)),
+          : Text(text.addressBookGroupMemberCount(group.entryIds.length)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: text.actionEdit,
-            onPressed: () =>
-                context.pushNamed(Routes.addressBookGroupEdit, extra: group),
+            onPressed: edit,
           ),
           IconButton(
             icon: const Icon(Icons.delete),
@@ -308,7 +453,11 @@ class _GroupTile extends HookConsumerWidget {
           ),
         ],
       ),
-      onTap: () => context.pushNamed(Routes.addressBookGroupEdit, extra: group),
+      onTap: recipients == null
+          ? edit
+          : recipients.isEmpty
+          ? null
+          : () => Navigator.of(context).pop(recipients),
     );
   }
 

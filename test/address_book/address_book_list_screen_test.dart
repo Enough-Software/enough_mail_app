@@ -1,9 +1,12 @@
+import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_mail_app/src/account/provider.dart';
 import 'package:enough_mail_app/src/address_book/list_screen.dart';
 import 'package:enough_mail_app/src/address_book/model.dart';
 import 'package:enough_mail_app/src/address_book/provider.dart';
 import 'package:enough_mail_app/src/localization/app_localizations.g.dart';
 import 'package:enough_mail_app/src/localization/app_localizations_en.g.dart';
+import 'package:enough_mail_app/src/widgets/recipient_input_field.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +59,91 @@ void main() {
     expect(find.text('Team group'), findsOneWidget);
     expect(find.text('Personal group'), findsNothing);
     expect(tester.widget<TextField>(field).controller!.text, 'team');
+  });
+
+  testWidgets('recipient field picks contact emails and groups', (
+    tester,
+  ) async {
+    final recipients = [MailAddress(null, 'TEAM@EXAMPLE.COM')];
+    final text = AppLocalizationsEn();
+    await _start(
+      tester,
+      home: Scaffold(body: RecipientInputField(addresses: recipients)),
+    );
+    final pickerButton = find.byIcon(Icons.contacts);
+
+    await tester.tap(pickerButton);
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookTitle), findsOneWidget);
+    expect(find.byTooltip(text.actionEdit), findsWidgets);
+    expect(find.text('team@example.com'), findsNothing);
+    await tester.tap(find.text('alternate@example.com'));
+    await tester.pumpAndSettle();
+    expect(recipients.last.email, 'alternate@example.com');
+
+    await tester.tap(pickerButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text.addressBookGroupTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(text.addressBookAddGroup));
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookAddGroup), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Team group'));
+    await tester.pumpAndSettle();
+    expect(recipients.map((address) => address.email), [
+      'TEAM@EXAMPLE.COM',
+      'alternate@example.com',
+      'me@example.com',
+    ]);
+  });
+
+  testWidgets('picker allows import and managing already-selected contacts', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final text = AppLocalizationsEn();
+    final recipients = [MailAddress(null, 'me@example.com')];
+    await _start(
+      tester,
+      home: Scaffold(body: RecipientInputField(addresses: recipients)),
+    );
+    await tester.tap(find.byIcon(Icons.contacts));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookImportFromNative), findsOneWidget);
+    await tester.tap(find.text(text.addressBookImportFromSentMail));
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookImportNoneFound), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(text.addressBookAddEntry));
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookAddEntry), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    final contactRow = find.ancestor(
+      of: find.text('Personal contact'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(
+      find.descendant(
+        of: contactRow,
+        matching: find.byTooltip(text.actionEdit),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(text.addressBookEditEntry), findsOneWidget);
+    await tester.tap(find.byTooltip(text.actionDone));
+    await tester.pumpAndSettle();
+
+    expect(find.text(text.addressBookTitle), findsOneWidget);
+    expect(recipients.single.email, 'me@example.com');
   });
 
   testWidgets('submits immediately and clear cancels a pending search', (
@@ -112,7 +200,11 @@ void _expectContrast(
   );
 }
 
-Future<void> _start(WidgetTester tester, {ThemeData? theme}) async {
+Future<void> _start(
+  WidgetTester tester, {
+  ThemeData? theme,
+  Widget home = const AddressBookScreen(),
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -122,7 +214,7 @@ Future<void> _start(WidgetTester tester, {ThemeData? theme}) async {
       child: MaterialApp(
         theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const AddressBookScreen(),
+        home: home,
       ),
     ),
   );
@@ -133,11 +225,15 @@ class _TestAddressBookNotifier extends AddressBookNotifier {
   @override
   AddressBook build() => const AddressBook(
     entries: [
-      Contact(id: '1', name: 'Team contact', emails: ['team@example.com']),
+      Contact(
+        id: '1',
+        name: 'Team contact',
+        emails: ['team@example.com', 'alternate@example.com'],
+      ),
       Contact(id: '2', name: 'Personal contact', emails: ['me@example.com']),
     ],
     groups: [
-      ContactGroup(id: '3', name: 'Team group'),
+      ContactGroup(id: '3', name: 'Team group', entryIds: ['1', '2']),
       ContactGroup(id: '4', name: 'Personal group'),
     ],
   );

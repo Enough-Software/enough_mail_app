@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 import '../account/model.dart';
 import '../account/provider.dart';
 import '../adaptive_widgets.dart';
-import '../contact/provider.dart';
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';
 import '../mail/provider.dart';
@@ -188,7 +187,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
       _senders = [from, ..._senders];
     }
     _from = from;
-    _checkAccountContactManager(_from.account);
     _loadMailTextFuture = widget.data.resumeText != null
         ? _loadMailTextFromComposeData()
         : _loadMailTextFromMessage();
@@ -658,15 +656,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                           setState(() {
                             _realAccount = s.account;
                           });
-
-                          await _checkAccountContactManager(_from.account);
                         }
                       },
                       value: _from,
                       hint: Text(localizations.composeSenderHint),
                     ),
                     RecipientInputField(
-                      contactManager: _from.account.contactManager,
                       addresses: _toRecipients,
                       autofocus: _focus == _Autofocus.to,
                       labelText: localizations.detailsHeaderTo,
@@ -680,13 +675,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                     if (_isCcBccVisible) ...[
                       RecipientInputField(
                         addresses: _ccRecipients,
-                        contactManager: _from.account.contactManager,
                         labelText: localizations.detailsHeaderCc,
                         hintText: localizations.composeRecipientHint,
                       ),
                       RecipientInputField(
                         addresses: _bccRecipients,
-                        contactManager: _from.account.contactManager,
                         labelText: localizations.detailsHeaderBcc,
                         hintText: localizations.composeRecipientHint,
                       ),
@@ -884,16 +877,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
     final currentContext = Routes.navigatorKey.currentContext;
     if (currentContext != null && currentContext.mounted) {
       currentContext.pushNamed(Routes.mailCompose, extra: _resumeComposeData);
-    }
-  }
-
-  Future<void> _checkAccountContactManager(RealAccount account) async {
-    final contactManager = account.contactManager;
-    if (contactManager == null) {
-      account.contactManager = await ref.read(
-        contactsLoaderProvider(account: account).future,
-      );
-      setState(() {});
     }
   }
 

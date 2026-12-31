@@ -1,19 +1,13 @@
 import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../adaptive_widgets.dart';
+import '../address_book/list_screen.dart';
 import '../address_book/model.dart';
 import '../address_book/provider.dart';
-import '../app_lifecycle/provider.dart';
-import '../contact/model.dart';
 import '../localization/extension.dart';
-import '../logger.dart';
-import '../scaffold_messenger/service.dart';
-import '../util/modal_bottom_sheet_helper.dart';
 import '../util/validator.dart';
 import 'icon_text.dart';
 
@@ -53,7 +47,6 @@ class RecipientInputField extends StatefulHookConsumerWidget {
     this.additionalSuffixIcon,
     this.autofocus = false,
     required this.addresses,
-    required this.contactManager,
   });
 
   /// Optional label text
@@ -75,9 +68,6 @@ class RecipientInputField extends StatefulHookConsumerWidget {
 
   /// The list of addresses
   final List<MailAddress> addresses;
-
-  /// The optional contact manager
-  final ContactManager? contactManager;
 
   @override
   ConsumerState<RecipientInputField> createState() =>
@@ -205,15 +195,7 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
             final email = textEditingValue.text.substring(0, search.length - 1);
             checkEmail(email);
           }
-          final contactManager = widget.contactManager;
           final result = <_Suggestion>[];
-
-          // contact manager suggestions
-          if (contactManager != null) {
-            for (final address in contactManager.find(search)) {
-              result.add(_ContactSuggestion(address));
-            }
-          }
 
           // address book contact suggestions
           final addressBook = ref.read(addressBookProvider);
@@ -369,110 +351,28 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
     }
   }
 
-  /// Loads the device contacts that have at least one email address.
-  ///
-  /// The native contact picker of Android only offers contacts that have a
-  /// phone number, which is useless for a mail client - therefore, the
-  /// contacts are loaded here and presented in a bottom sheet instead.
-  Future<List<MailAddress>> _loadDeviceContacts() async {
-    final status = await FlutterContacts.permissions.check(.read);
-    if (status != .granted &&
-        await FlutterContacts.permissions.request(.read) != .granted) {
-      return [];
-    }
-
-    final contacts = await FlutterContacts.getAll(properties: {.name, .email});
-    final result = <MailAddress>[];
-    for (final contact in contacts) {
-      for (final email in contact.emails) {
-        final address = email.address.trim();
-        if (address.isEmpty ||
-            widget.addresses.any(
-              (a) => a.email.toLowerCase() == address.toLowerCase(),
-            )) {
-          continue;
-        }
-        result.add(MailAddress(contact.displayName, address));
-      }
-    }
-    result.sort(
-      (a, b) =>
-          (a.personalName ?? a.email).compareTo(b.personalName ?? b.email),
-    );
-    return result;
-  }
-
   Future<void> _pickContact(BuildContext context) async {
-    final localizations = ref.text;
-    try {
-      final contacts = await _loadDeviceContacts();
-      if (contacts.isEmpty) {
-        ScaffoldMessengerService.instance.showTextSnackBar(
-          localizations,
-          localizations.composePickContactNone,
-        );
-        return;
-      }
-
-      ref
-          .read(appLifecycleProvider.notifier)
-          .ignoreNextInactivationCycle(timeout: const Duration(seconds: 120));
-
-      if (!context.mounted) {
-        return;
-      }
-
-      final contact =
-          await ModelBottomSheetHelper.showModalBottomSheet<MailAddress>(
-            context,
-            localizations.composePickContactTitle,
-            _ContactPicker(
-              contacts: contacts,
-              onSelected: (contact) => context.pop(contact),
-            ),
-            appBarActions: const [],
-            useScrollView: false,
-          );
-      if (contact == null || widget.addresses.contains(contact)) {
-        return;
-      }
-      widget.addresses.add(contact);
-      setState(() {});
-    } catch (e, s) {
-      logger.e('Unable to pick contact $e', error: e, stackTrace: s);
+    final excludedEmails = {
+      for (final address in widget.addresses) address.email.toLowerCase(),
+    };
+    final selected = await Navigator.of(context).push<List<MailAddress>>(
+      MaterialPageRoute(
+        builder: (context) =>
+            AddressBookScreen.pickRecipients(excludedEmails: excludedEmails),
+      ),
+    );
+    if (!mounted || selected == null) {
+      return;
     }
-  }
-}
-
-/// Presents the device contacts that have email addresses to pick from.
-class _ContactPicker extends StatelessWidget {
-  const _ContactPicker({required this.contacts, required this.onSelected});
-
-  /// The contacts to present
-  final List<MailAddress> contacts;
-
-  /// Called when a contact has been selected
-  final void Function(MailAddress contact) onSelected;
-
-  @override
-  Widget build(BuildContext context) => ListView.separated(
-    itemBuilder: (context, index) {
-      final contact = contacts[index];
-      return Center(
-        child: AdaptiveActionChip(
-          label: Column(
-            children: [
-              Text(contact.personalName ?? contact.email),
-              Text(contact.email, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-          onPressed: () => onSelected(contact),
-        ),
+    final existing = {
+      for (final address in widget.addresses) address.email.toLowerCase(),
+    };
+    setState(() {
+      widget.addresses.addAll(
+        selected.where((address) => existing.add(address.email.toLowerCase())),
       );
-    },
-    separatorBuilder: (context, index) => const Divider(),
-    itemCount: contacts.length,
-  );
+    });
+  }
 }
 
 class _AddressChip<T> extends StatelessWidget {

@@ -1994,4 +1994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String addressBookGroupMemberCount(int count) {
     return '$count contacts';
   }
+
+  @override
+  String get addressBookNoMatchingRecipients => 'No matching recipients.';
 }
