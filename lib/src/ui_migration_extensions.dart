@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
-import 'package:flutter/cupertino.dart' as flutter_cupertino;
-import 'package:flutter/material.dart' as flutter_material;
+import 'package:cupertino_ui/cupertino_ui.dart' as flutter_cupertino;
+import 'package:material_ui/material_ui.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 
 /// Extension to convert InputDecoration to material InputDecoration

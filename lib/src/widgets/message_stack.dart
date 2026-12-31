@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../adaptive_widgets.dart';
 import '../localization/extension.dart';

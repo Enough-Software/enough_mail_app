@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:enough_media/enough_media.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../account/model.dart';

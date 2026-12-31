@@ -1,6 +1,6 @@
 import 'package:enough_mail_flutter/enough_mail_flutter.dart' as webview;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/web_view_configuration.dart';
 import 'base.dart';

@@ -1,6 +1,6 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_localizations.g.dart';
 import '../localization/extension.dart';

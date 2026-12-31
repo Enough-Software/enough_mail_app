@@ -1,7 +1,7 @@
 import 'package:enough_mail/enough_mail.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../account/provider.dart';
 import '../../adaptive_widgets.dart';

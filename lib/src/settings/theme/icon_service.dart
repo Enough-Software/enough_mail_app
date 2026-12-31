@@ -1,6 +1,6 @@
 import 'package:community_material_icon/community_material_icon.dart';
-import 'package:enough_mail/enough_mail.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:enough_mail/enough_mail.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../adaptive_widgets.dart';

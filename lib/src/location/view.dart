@@ -1,15 +1,15 @@
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:enough_mail_app/src/adaptive_widgets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:latlng/latlng.dart';
 import 'package:location/location.dart';
 import 'package:map/map.dart' as map;
+import 'package:material_ui/material_ui.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../logger.dart';
 import '../routes/routes.dart';

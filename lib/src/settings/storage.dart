@@ -8,9 +8,7 @@ import 'model.dart';
 /// Allows to read and store settings
 class SettingsStorage {
   /// Creates a [SettingsStorage]
-  const SettingsStorage({
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
-  }) : _storage = storage;
+  const SettingsStorage({this._storage = const FlutterSecureStorage()});
 
   static const String _keySettings = 'settings';
 

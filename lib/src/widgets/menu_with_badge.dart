@@ -1,7 +1,7 @@
 import 'package:badges/badges.dart' as badges;
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../adaptive_widgets.dart';
 

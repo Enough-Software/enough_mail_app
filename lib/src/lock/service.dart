@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:enough_mail_app/src/adaptive_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../adaptive_widgets.dart';
 import '../localization/app_localizations.g.dart';
 
 /// Handles biometrics

@@ -30,6 +30,7 @@ dependencies:
   community_material_icon: ^5.9.55
   crypto: ^3.0.2
   cupertino_icons: ^1.0.4
+  cupertino_ui: any
   device_info_plus: ^13.3.0
   enough_ascii_art: ^1.0.0
   enough_giphy_flutter: ^0.4.2
@@ -48,11 +49,11 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_colorpicker: ^1.0.3
+  flutter_contacts: ^2.6.0
   flutter_hooks: ^0.21.3+1
   flutter_local_notifications: ^23.0.0-dev.3
   flutter_localizations:
     sdk: flutter
-  flutter_contacts: ^2.6.0
   flutter_secure_storage: ^11.2.0
   flutter_web_auth_2: ^6.1.0
   flutter_widget_from_html_core: ^0.18.0
@@ -71,6 +72,7 @@ dependencies:
   location: ^10.0.2
   logger: ^2.0.2+1
   map: ^2.0.2
+  material_ui: ^1.5.0
   modal_bottom_sheet: ^3.0.0-pre
   package_info_plus: ^10.2.2
   path_provider: ^2.0.8
@@ -80,9 +82,7 @@ dependencies:
   shimmer_animation: ^2.1.0+1
   url_launcher: ^6.0.17
   webview_flutter: ^4.0.2
-  material_ui: ^1.5.0
 
-  cupertino_ui: any
 dependency_overrides:
   # adaptive_platform_ui: 
   #   path: ../adaptive_platform_ui

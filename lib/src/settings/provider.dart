@@ -15,9 +15,8 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Creates a [SettingsNotifier]
   SettingsNotifier({
     Settings settings = const Settings(),
-    SettingsStorage storage = const SettingsStorage(),
-  }) : _initialSettings = settings,
-       _storage = storage;
+    this._storage = const SettingsStorage(),
+  }) : _initialSettings = settings;
 
   final Settings _initialSettings;
   final SettingsStorage _storage;

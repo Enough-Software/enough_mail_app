@@ -10,10 +10,9 @@ class OfflineMailboxMimeSource extends PagedCachedMimeSource {
   /// Creates a new [OfflineMailboxMimeSource]
   OfflineMailboxMimeSource({
     required this.mailbox,
-    required PagedCachedMimeSource onlineMimeSource,
-    required OfflineMimeStorage storage,
-  }) : _onlineMimeSource = onlineMimeSource,
-       _storage = storage;
+    required this._onlineMimeSource,
+    required this._storage,
+  });
 
   @override
   final Mailbox mailbox;

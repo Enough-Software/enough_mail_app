@@ -3,8 +3,7 @@ import 'dart:convert';
 /// Contains information about a known message UIDs for each email account
 class BackgroundUpdateInfo {
   /// Creates info for the background update
-  BackgroundUpdateInfo({required Map<String, int> uidsByEmail})
-    : _uidsByEmail = uidsByEmail;
+  BackgroundUpdateInfo({required this._uidsByEmail});
 
   /// Creates info from the given [json]
   factory BackgroundUpdateInfo.fromJson(Map<String, dynamic> json) {

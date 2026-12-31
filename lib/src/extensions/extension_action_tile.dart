@@ -1,10 +1,10 @@
-import 'package:enough_mail_app/src/adaptive_widgets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart' hide WebViewConfiguration;
 
 import '../account/model.dart';
+import '../adaptive_widgets.dart';
 import '../localization/extension.dart';
 import '../models/models.dart';
 import '../routes/routes.dart';

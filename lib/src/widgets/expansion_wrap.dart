@@ -265,16 +265,12 @@ extension _WrapParentDataExtension on ParentData? {
 class RenderExpansionWrap extends RenderBox {
   /// Creates a new [RenderExpansionWrap] widget.
   RenderExpansionWrap({
-    required int? maxRuns,
-    required double spacing,
-    required double runSpacing,
-    required bool isExpanded,
-    required ExpansionWrapIndicatorPosition indicatorPosition,
-  }) : _maxRuns = maxRuns,
-       _spacing = spacing,
-       _runSpacing = runSpacing,
-       _isExpanded = isExpanded,
-       _indicatorPosition = indicatorPosition;
+    required this._maxRuns,
+    required this._spacing,
+    required this._runSpacing,
+    required this._isExpanded,
+    required this._indicatorPosition,
+  });
 
   int? _maxRuns;
   set maxRuns(int? value) {
