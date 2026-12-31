@@ -98,15 +98,13 @@ class SettingsAccountsScreen extends HookConsumerWidget {
     child: SafeArea(
       child: Material(
         child: ReorderableListView(
-          onReorder: (oldIndex, newIndex) async {
-            // print('moved $oldIndex to $newIndex');
-            final account = accounts.removeAt(oldIndex);
-            if (newIndex > accounts.length) {
-              accounts.add(account);
-            } else {
-              accounts.insert(newIndex, account);
-            }
-            ref.read(realAccountsProvider.notifier).reorderAccounts(accounts);
+          onReorderItem: (oldIndex, newIndex) {
+            final reorderedAccounts = accounts.toList();
+            final account = reorderedAccounts.removeAt(oldIndex);
+            reorderedAccounts.insert(newIndex, account);
+            ref
+                .read(realAccountsProvider.notifier)
+                .reorderAccounts(reorderedAccounts);
           },
           children: [
             for (final account in accounts)
