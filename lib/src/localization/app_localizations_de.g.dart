@@ -2016,4 +2016,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get addressBookNoMatchingRecipients =>
       'Keine passenden Empfänger gefunden.';
+
+  @override
+  String get addressBookSelectContacts => 'Kontakte auswählen';
 }

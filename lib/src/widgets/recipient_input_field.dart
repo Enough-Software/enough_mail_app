@@ -30,7 +30,7 @@ final class _GroupSuggestion extends _Suggestion {
 
   final ContactGroup group;
 
-  /// Primary email addresses of all group members (pre-computed)
+  /// Selected email addresses of the group members (pre-computed)
   final List<MailAddress> addresses;
 }
 
@@ -211,12 +211,7 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
 
           // group suggestions (matched by group name / description)
           for (final group in addressBook.searchGroups(search)) {
-            final addresses = addressBook.groupMemberEmails(group).map((email) {
-              final entry = addressBook.entries
-                  .where((e) => e.primaryEmail == email)
-                  .firstOrNull;
-              return MailAddress(entry?.name, email);
-            }).toList();
+            final addresses = addressBook.groupMailAddresses(group);
             if (addresses.isNotEmpty) {
               result.add(_GroupSuggestion(group, addresses));
             }
@@ -317,7 +312,7 @@ class _RecipientInputFieldState extends ConsumerState<RecipientInputField> {
                             Text(group.name),
                             Text(
                               ref.text.addressBookGroupMemberCount(
-                                addresses.length,
+                                group.entryIds.length,
                               ),
                               style: theme.textTheme.bodySmall,
                             ),

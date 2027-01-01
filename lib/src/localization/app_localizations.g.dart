@@ -3348,6 +3348,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching recipients.'**
   String get addressBookNoMatchingRecipients;
+
+  /// Button that starts selecting multiple address book contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Select contacts'**
+  String get addressBookSelectContacts;
 }
 
 class _AppLocalizationsDelegate

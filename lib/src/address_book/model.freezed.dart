@@ -598,7 +598,7 @@ as List<ContactGroup>,
 /// @nodoc
 mixin _$ContactGroup {
 
- String get id; String get name; String? get description; List<String> get entryIds;
+ String get id; String get name; String? get description; List<String> get entryIds; Map<String, List<String>> get memberEmails;
 /// Create a copy of ContactGroup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -612,20 +612,20 @@ $ContactGroupCopyWith<ContactGroup> get copyWith => _$ContactGroupCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as ContactGroup;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.entryIds, _this.entryIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.entryIds, _this.entryIds)&&const DeepCollectionEquality().equals(other.memberEmails, _this.memberEmails));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ContactGroup;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,const DeepCollectionEquality().hash(_this.entryIds));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,const DeepCollectionEquality().hash(_this.entryIds),const DeepCollectionEquality().hash(_this.memberEmails));
 }
 
 @override
 String toString() {
   final _this = this as ContactGroup;
-  return 'ContactGroup(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, entryIds: ${_this.entryIds})';
+  return 'ContactGroup(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, entryIds: ${_this.entryIds}, memberEmails: ${_this.memberEmails})';
 }
 
 
@@ -636,7 +636,7 @@ abstract mixin class $ContactGroupCopyWith<$Res>  {
   factory $ContactGroupCopyWith(ContactGroup value, $Res Function(ContactGroup) _then) = _$ContactGroupCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? description, List<String> entryIds
+ String id, String name, String? description, List<String> entryIds, Map<String, List<String>> memberEmails
 });
 
 
@@ -653,13 +653,14 @@ class _$ContactGroupCopyWithImpl<$Res>
 
 /// Create a copy of ContactGroup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? entryIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? entryIds = null,Object? memberEmails = null,}) {
   return _then(ContactGroup(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,entryIds: null == entryIds ? _self.entryIds : entryIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,memberEmails: null == memberEmails ? _self.memberEmails : memberEmails // ignore: cast_nullable_to_non_nullable
+as Map<String, List<String>>,
   ));
 }
 
@@ -741,10 +742,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<String> entryIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<String> entryIds,  Map<String, List<String>> memberEmails)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ContactGroup() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.entryIds);case _:
+return $default(_that.id,_that.name,_that.description,_that.entryIds,_that.memberEmails);case _:
   return orElse();
 
 }
@@ -762,10 +763,10 @@ return $default(_that.id,_that.name,_that.description,_that.entryIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<String> entryIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<String> entryIds,  Map<String, List<String>> memberEmails)  $default,) {final _that = this;
 switch (_that) {
 case _ContactGroup():
-return $default(_that.id,_that.name,_that.description,_that.entryIds);}
+return $default(_that.id,_that.name,_that.description,_that.entryIds,_that.memberEmails);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -779,10 +780,10 @@ return $default(_that.id,_that.name,_that.description,_that.entryIds);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  List<String> entryIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  List<String> entryIds,  Map<String, List<String>> memberEmails)?  $default,) {final _that = this;
 switch (_that) {
 case _ContactGroup() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.entryIds);case _:
+return $default(_that.id,_that.name,_that.description,_that.entryIds,_that.memberEmails);case _:
   return null;
 
 }
@@ -794,7 +795,7 @@ return $default(_that.id,_that.name,_that.description,_that.entryIds);case _:
 @JsonSerializable()
 
 class _ContactGroup extends ContactGroup {
-  const _ContactGroup({required this.id, required this.name, this.description,  List<String> entryIds = const <String>[]}): _entryIds = entryIds,super._();
+  const _ContactGroup({required this.id, required this.name, this.description,  List<String> entryIds = const <String>[],  Map<String, List<String>> memberEmails = const <String, List<String>>{}}): _entryIds = entryIds,_memberEmails = memberEmails,super._();
   factory _ContactGroup.fromJson(Map<String, dynamic> json) => _$ContactGroupFromJson(json);
 
 @override final  String id;
@@ -805,6 +806,13 @@ class _ContactGroup extends ContactGroup {
   if (_entryIds is EqualUnmodifiableListView) return _entryIds;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_entryIds);
+}
+
+ final  Map<String, List<String>> _memberEmails;
+@override@JsonKey() Map<String, List<String>> get memberEmails {
+  if (_memberEmails is EqualUnmodifiableMapView) return _memberEmails;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_memberEmails);
 }
 
 
@@ -821,18 +829,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContactGroup&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.entryIds, _entryIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContactGroup&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.entryIds, _entryIds)&&const DeepCollectionEquality().equals(other.memberEmails, _memberEmails));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,const DeepCollectionEquality().hash(_entryIds));
+    return Object.hash(runtimeType,id,name,description,const DeepCollectionEquality().hash(_entryIds),const DeepCollectionEquality().hash(_memberEmails));
 }
 
 @override
 String toString() {
-    return 'ContactGroup(id: $id, name: $name, description: $description, entryIds: $entryIds)';
+    return 'ContactGroup(id: $id, name: $name, description: $description, entryIds: $entryIds, memberEmails: $memberEmails)';
 }
 
 
@@ -843,7 +851,7 @@ abstract mixin class _$ContactGroupCopyWith<$Res> implements $ContactGroupCopyWi
   factory _$ContactGroupCopyWith(_ContactGroup value, $Res Function(_ContactGroup) _then) = __$ContactGroupCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? description, List<String> entryIds
+ String id, String name, String? description, List<String> entryIds, Map<String, List<String>> memberEmails
 });
 
 
@@ -860,13 +868,14 @@ class __$ContactGroupCopyWithImpl<$Res>
 
 /// Create a copy of ContactGroup
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? entryIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? entryIds = null,Object? memberEmails = null,}) {
   return _then(_ContactGroup(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,entryIds: null == entryIds ? _self._entryIds : entryIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,memberEmails: null == memberEmails ? _self._memberEmails : memberEmails // ignore: cast_nullable_to_non_nullable
+as Map<String, List<String>>,
   ));
 }
 

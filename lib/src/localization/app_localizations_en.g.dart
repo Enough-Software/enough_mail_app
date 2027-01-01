@@ -1997,4 +1997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressBookNoMatchingRecipients => 'No matching recipients.';
+
+  @override
+  String get addressBookSelectContacts => 'Select contacts';
 }

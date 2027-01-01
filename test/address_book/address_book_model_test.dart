@@ -22,6 +22,45 @@ void main() {
   Contact namedEntry(String id, String email, {String? name}) =>
       Contact(id: id, emails: [email], name: name);
 
+  group('ContactGroup email addresses', () {
+    test('existing groups still use only primary email addresses', () {
+      final book = AddressBook(
+        entries: [
+          entry(emails: ['primary@example.com', 'alternate@example.com']),
+        ],
+      );
+      final group = ContactGroup.fromJson({
+        'id': 'group',
+        'name': 'Group',
+        'entryIds': ['1'],
+      });
+      expect(book.groupMemberEmails(group), ['primary@example.com']);
+    });
+
+    test(
+      'explicit email selection survives storage and ignores removed emails',
+      () {
+        final book = AddressBook(
+          entries: [
+            entry(emails: ['primary@example.com', 'alternate@example.com']),
+          ],
+        );
+        const group = ContactGroup(
+          id: 'group',
+          name: 'Group',
+          entryIds: ['1'],
+          memberEmails: {
+            '1': ['alternate@example.com', 'removed@example.com'],
+          },
+        );
+        final json = jsonDecode(jsonEncode(group)) as Map<String, dynamic>;
+        expect(book.groupMemberEmails(ContactGroup.fromJson(json)), [
+          'alternate@example.com',
+        ]);
+      },
+    );
+  });
+
   // ---------------------------------------------------------------------------
   // AddressBookEntry
   // ---------------------------------------------------------------------------

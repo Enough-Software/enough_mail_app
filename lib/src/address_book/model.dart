@@ -1,3 +1,4 @@
+import 'package:enough_mail/enough_mail.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'model.freezed.dart';
@@ -109,13 +110,22 @@ sealed class AddressBook with _$AddressBook {
   AddressBook withoutGroup(String id) =>
       copyWith(groups: groups.where((g) => g.id != id).toList());
 
-  /// Returns the primary [MailAddress] for every member of [group].
-  List<String> groupMemberEmails(ContactGroup group) => group.entryIds
-      .map((id) => entries.where((e) => e.id == id).firstOrNull)
-      .whereType<Contact>()
-      .where((e) => e.primaryEmail.isNotEmpty)
-      .map((e) => e.primaryEmail)
-      .toList();
+  /// Resolves the selected group addresses, without duplicate recipients.
+  List<MailAddress> groupMailAddresses(ContactGroup group) {
+    final entriesById = {for (final entry in entries) entry.id: entry};
+    final seen = <String>{};
+    return [
+      for (final id in group.entryIds)
+        if (entriesById[id] case final entry?)
+          for (final email in group.emailsForMember(entry))
+            if (email.isNotEmpty && seen.add(email.toLowerCase()))
+              MailAddress(entry.name, email),
+    ];
+  }
+
+  /// Returns the email addresses selected for [group].
+  List<String> groupMemberEmails(ContactGroup group) =>
+      groupMailAddresses(group).map((address) => address.email).toList();
 }
 
 /// A named group of address book contacts
@@ -127,9 +137,21 @@ sealed class ContactGroup with _$ContactGroup {
     required String name,
     String? description,
     @Default(<String>[]) List<String> entryIds,
+    @Default(<String, List<String>>{}) Map<String, List<String>> memberEmails,
   }) = _ContactGroup;
   const ContactGroup._();
 
   factory ContactGroup.fromJson(Map<String, dynamic> json) =>
       _$ContactGroupFromJson(json);
+
+  /// Resolves a member's selected addresses against the current contact.
+  /// Groups saved without explicit selections still use the primary address.
+  Iterable<String> emailsForMember(Contact entry) {
+    final selected = memberEmails[entry.id];
+    if (selected == null) {
+      return entry.primaryEmail.isEmpty ? const [] : [entry.primaryEmail];
+    }
+    final emails = selected.map((email) => email.toLowerCase()).toSet();
+    return entry.emails.where((email) => emails.contains(email.toLowerCase()));
+  }
 }

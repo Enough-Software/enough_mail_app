@@ -59,17 +59,22 @@ Map<String, dynamic> _$AddressBookToJson(_AddressBook instance) =>
       'groups': instance.groups.map((e) => e.toJson()).toList(),
     };
 
-_ContactGroup _$ContactGroupFromJson(Map<String, dynamic> json) =>
-    _ContactGroup(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      description: json['description'] as String?,
-      entryIds:
-          (json['entryIds'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const <String>[],
-    );
+_ContactGroup _$ContactGroupFromJson(
+  Map<String, dynamic> json,
+) => _ContactGroup(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  description: json['description'] as String?,
+  entryIds:
+      (json['entryIds'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  memberEmails:
+      (json['memberEmails'] as Map<String, dynamic>?)?.map(
+        (k, e) =>
+            MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
+      ) ??
+      const <String, List<String>>{},
+);
 
 Map<String, dynamic> _$ContactGroupToJson(_ContactGroup instance) =>
     <String, dynamic>{
@@ -77,4 +82,5 @@ Map<String, dynamic> _$ContactGroupToJson(_ContactGroup instance) =>
       'name': instance.name,
       'description': instance.description,
       'entryIds': instance.entryIds,
+      'memberEmails': instance.memberEmails,
     };

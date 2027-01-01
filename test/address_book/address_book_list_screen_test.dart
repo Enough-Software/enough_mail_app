@@ -146,6 +146,66 @@ void main() {
     expect(recipients.single.email, 'me@example.com');
   });
 
+  testWidgets('canceling group creation returns to the selected contacts', (
+    tester,
+  ) async {
+    await _start(tester);
+    expect(find.byIcon(Icons.group_add), findsNothing);
+    await tester.longPress(find.text('Team contact'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.group_add));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Team contact'), findsOneWidget);
+    expect(find.text('Team group'), findsNothing);
+    expect(find.byIcon(Icons.group_add), findsOneWidget);
+  });
+
+  testWidgets(
+    'creates a group with all selected contacts and email addresses',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final text = AppLocalizationsEn();
+      final recipients = <MailAddress>[];
+      await _start(
+        tester,
+        home: Scaffold(body: RecipientInputField(addresses: recipients)),
+      );
+      await tester.tap(find.byIcon(Icons.contacts));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(text.addressBookSelectContacts));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.group_add), findsNothing);
+      await tester.tap(find.text('Team contact'));
+      await tester.tap(find.text('Personal contact'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.group_add));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Team contact'), findsOneWidget);
+      expect(find.text('Personal contact'), findsOneWidget);
+      for (final email in ['team@example.com', 'alternate@example.com']) {
+        final checkbox = find.widgetWithText(CheckboxListTile, email);
+        expect(tester.widget<CheckboxListTile>(checkbox).value, isTrue);
+      }
+      await tester.enterText(find.byType(TextField).first, 'New group');
+      await tester.tap(find.byTooltip(text.actionSave));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New group'), findsOneWidget);
+      expect(find.text('Team contact'), findsNothing);
+      await tester.tap(find.text('New group'));
+      await tester.pumpAndSettle();
+      expect(recipients.map((address) => address.email), [
+        'team@example.com',
+        'alternate@example.com',
+        'me@example.com',
+      ]);
+    },
+  );
+
   testWidgets('submits immediately and clear cancels a pending search', (
     tester,
   ) async {

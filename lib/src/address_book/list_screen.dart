@@ -44,6 +44,9 @@ class AddressBookScreen extends HookConsumerWidget {
     final hasSearchText = useListenable(searchController).text.isNotEmpty;
     final query = useState('');
     final pendingSearch = useRef<Timer?>(null);
+    final contactSelection = useState<Set<String>?>(null);
+    final selectedIds = contactSelection.value;
+    final onContactsTab = tabController.index == 0;
 
     useEffect(
       () =>
@@ -56,11 +59,45 @@ class AddressBookScreen extends HookConsumerWidget {
       query.value = value;
     }
 
+    void toggleContact(String id) {
+      final next = {...?contactSelection.value};
+      if (!next.add(id)) next.remove(id);
+      contactSelection.value = next;
+    }
+
+    Future<void> createGroup(Set<String> ids) async {
+      final saved = await Navigator.of(context).push(
+        MaterialPageRoute<bool>(
+          builder: (_) => ContactGroupEditScreen(
+            initialEntryIds: ids.toList(),
+            includeDrawer: false,
+          ),
+        ),
+      );
+      if (!context.mounted) return;
+      if (saved == true) {
+        contactSelection.value = null;
+        searchController.clear();
+        applySearch('');
+      }
+      tabController.animateTo(saved == true ? 1 : 0);
+    }
+
     final isPicking = excludedEmails != null;
     final page = BasePage(
       title: text.addressBookTitle,
       includeDrawer: !isPicking,
       appBarActions: [
+        if (onContactsTab)
+          IconButton(
+            icon: Icon(selectedIds == null ? Icons.checklist : Icons.close),
+            tooltip: selectedIds == null
+                ? text.addressBookSelectContacts
+                : text.actionCancel,
+            onPressed: () => contactSelection.value = selectedIds == null
+                ? <String>{}
+                : null,
+          ),
         PopupMenuButton<AddressBookImportSource>(
           icon: const Icon(Icons.more_vert),
           iconColor: colors.onSurface,
@@ -90,15 +127,17 @@ class AddressBookScreen extends HookConsumerWidget {
           ],
         ),
       ],
-      floatingActionButton: FloatingActionButton(
-        onPressed: tabController.index == 0
-            ? () => _editContact(context, isPicking: isPicking)
-            : () => _editGroup(context, isPicking: isPicking),
-        tooltip: tabController.index == 0
-            ? text.addressBookAddEntry
-            : text.addressBookAddGroup,
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: onContactsTab && selectedIds != null
+          ? null
+          : FloatingActionButton(
+              onPressed: onContactsTab
+                  ? () => _editContact(context, isPicking: isPicking)
+                  : () => _editGroup(context, isPicking: isPicking),
+              tooltip: onContactsTab
+                  ? text.addressBookAddEntry
+                  : text.addressBookAddGroup,
+              child: const Icon(Icons.add),
+            ),
       content: Column(
         children: [
           Padding(
@@ -142,6 +181,15 @@ class AddressBookScreen extends HookConsumerWidget {
               Tab(text: text.addressBookGroupTitle),
             ],
           ),
+          if (onContactsTab && selectedIds != null && selectedIds.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: FilledButton.icon(
+                onPressed: () => createGroup(selectedIds),
+                icon: const Icon(Icons.group_add),
+                label: Text(text.addressBookAddGroup),
+              ),
+            ),
           Expanded(
             child: TabBarView(
               controller: tabController,
@@ -149,6 +197,8 @@ class AddressBookScreen extends HookConsumerWidget {
                 _ContactsTab(
                   query: query.value,
                   excludedEmails: excludedEmails,
+                  selectedIds: selectedIds,
+                  onToggle: toggleContact,
                 ),
                 _GroupsTab(query: query.value, excludedEmails: excludedEmails),
               ],
@@ -175,10 +225,17 @@ class AddressBookScreen extends HookConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _ContactsTab extends ConsumerWidget {
-  const _ContactsTab({required this.query, required this.excludedEmails});
+  const _ContactsTab({
+    required this.query,
+    required this.excludedEmails,
+    required this.selectedIds,
+    required this.onToggle,
+  });
 
   final String query;
   final Set<String>? excludedEmails;
+  final Set<String>? selectedIds;
+  final ValueChanged<String> onToggle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -199,6 +256,8 @@ class _ContactsTab extends ConsumerWidget {
               final entry = entries[index];
               return _EntryTile(
                 entry: entry,
+                selected: selectedIds?.contains(entry.id),
+                onToggle: () => onToggle(entry.id),
                 recipientEmails: excludedEmails == null
                     ? null
                     : entry.emails
@@ -228,10 +287,6 @@ class _GroupsTab extends ConsumerWidget {
     final book = ref.watch(addressBookProvider);
     final groups = book.searchGroups(query);
     final excludedEmails = this.excludedEmails;
-    final entriesById = {
-      if (excludedEmails != null)
-        for (final entry in book.entries) entry.id: entry,
-    };
     return groups.isEmpty
         ? Center(
             child: Text(
@@ -248,15 +303,13 @@ class _GroupsTab extends ConsumerWidget {
                 group: group,
                 recipients: excludedEmails == null
                     ? null
-                    : [
-                        for (final id in group.entryIds)
-                          if (entriesById[id] case final entry?)
-                            if (_canSelectEmail(
-                              entry.primaryEmail,
-                              excludedEmails,
-                            ))
-                              MailAddress(entry.name, entry.primaryEmail),
-                      ],
+                    : book
+                          .groupMailAddresses(group)
+                          .where(
+                            (address) =>
+                                _canSelectEmail(address.email, excludedEmails),
+                          )
+                          .toList(),
               );
             },
           );
@@ -270,7 +323,7 @@ class _GroupsTab extends ConsumerWidget {
 bool _canSelectEmail(String email, Set<String> excludedEmails) =>
     email.isNotEmpty && !excludedEmails.contains(email.toLowerCase());
 
-void _openManagementPage(
+void _openManagementPage<T>(
   BuildContext context, {
   required bool isPicking,
   required String route,
@@ -279,9 +332,9 @@ void _openManagementPage(
 }) {
   if (isPicking) {
     // Keep management pages above the picker on the same Navigator stack.
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    Navigator.of(context).push(MaterialPageRoute<T>(builder: (_) => page));
   } else {
-    context.pushNamed(route, extra: extra);
+    context.pushNamed<T>(route, extra: extra);
   }
 }
 
@@ -301,7 +354,7 @@ void _editGroup(
   BuildContext context, {
   required bool isPicking,
   ContactGroup? group,
-}) => _openManagementPage(
+}) => _openManagementPage<bool>(
   context,
   isPicking: isPicking,
   route: Routes.addressBookGroupEdit,
@@ -310,10 +363,17 @@ void _editGroup(
 );
 
 class _EntryTile extends HookConsumerWidget {
-  const _EntryTile({required this.entry, this.recipientEmails});
+  const _EntryTile({
+    required this.entry,
+    required this.onToggle,
+    this.recipientEmails,
+    this.selected,
+  });
 
   final Contact entry;
+  final VoidCallback onToggle;
   final List<String>? recipientEmails;
+  final bool? selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -329,26 +389,32 @@ class _EntryTile extends HookConsumerWidget {
 
     return AdaptiveListTile(
       leading: _buildAvatar(entry),
+      selected: selected ?? false,
       title: Text(entry.displayName),
       subtitle: subtitle.isEmpty || subtitle == entry.displayName
           ? null
           : Text(subtitle),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            tooltip: text.actionEdit,
-            onPressed: edit,
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            tooltip: text.actionDelete,
-            onPressed: () => _confirmDelete(context, ref),
-          ),
-        ],
-      ),
-      onTap: emails == null
+      trailing: selected != null
+          ? Checkbox(value: selected, onChanged: (_) => onToggle())
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit),
+                  tooltip: text.actionEdit,
+                  onPressed: edit,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete),
+                  tooltip: text.actionDelete,
+                  onPressed: () => _confirmDelete(context, ref),
+                ),
+              ],
+            ),
+      onLongPress: onToggle,
+      onTap: selected != null
+          ? onToggle
+          : emails == null
           ? edit
           : emails.isEmpty
           ? null

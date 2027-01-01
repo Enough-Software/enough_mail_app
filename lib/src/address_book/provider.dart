@@ -76,12 +76,14 @@ class AddressBookNotifier extends _$AddressBookNotifier {
     required String name,
     String? description,
     required List<String> entryIds,
+    Map<String, List<String>> memberEmails = const {},
   }) async {
     final group = ContactGroup(
       id: _generateId(),
       name: name,
       description: description,
       entryIds: entryIds,
+      memberEmails: memberEmails,
     );
     state = state.withGroup(group);
     await AddressBookStorage.save(state);

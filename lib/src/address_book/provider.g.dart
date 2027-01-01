@@ -45,7 +45,7 @@ final class AddressBookNotifierProvider
 }
 
 String _$addressBookNotifierHash() =>
-    r'3e454ce807a5e4c48e1c190e126a7a83825b1b33';
+    r'066125b9f111217f201f0fe9ad8f44866984a45f';
 
 /// Manages the address book state
 

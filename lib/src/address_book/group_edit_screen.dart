@@ -16,6 +16,7 @@ class ContactGroupEditScreen extends HookConsumerWidget {
   const ContactGroupEditScreen({
     super.key,
     this.group,
+    this.initialEntryIds = const [],
     this.includeDrawer = true,
   });
 
@@ -24,6 +25,9 @@ class ContactGroupEditScreen extends HookConsumerWidget {
 
   /// The group to edit, or `null` to create a new one
   final ContactGroup? group;
+
+  /// Contacts to include by default when creating a group.
+  final List<String> initialEntryIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,13 +38,17 @@ class ContactGroupEditScreen extends HookConsumerWidget {
     final descriptionController = useTextEditingController(
       text: group?.description ?? '',
     );
-    final selectedIds = useState<List<String>>(
-      group != null ? List<String>.from(group!.entryIds) : [],
+    final addressBook = ref.watch(addressBookProvider);
+    final selectedIds = useState(group?.entryIds ?? initialEntryIds);
+    final memberEmails = useState(
+      group?.memberEmails ??
+          {
+            for (final entry in addressBook.entries)
+              if (initialEntryIds.contains(entry.id)) entry.id: entry.emails,
+          },
     );
     final nameError = useState<String?>(null);
     final membersError = useState<String?>(null);
-
-    final addressBook = ref.watch(addressBookProvider);
 
     Future<void> save() async {
       final name = nameController.text.trim();
@@ -61,6 +69,7 @@ class ContactGroupEditScreen extends HookConsumerWidget {
           name: name,
           description: description,
           entryIds: selectedIds.value,
+          memberEmails: memberEmails.value,
         );
       } else {
         await notifier.updateGroup(
@@ -68,10 +77,11 @@ class ContactGroupEditScreen extends HookConsumerWidget {
             name: name,
             description: description,
             entryIds: selectedIds.value,
+            memberEmails: memberEmails.value,
           ),
         );
       }
-      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) Navigator.of(context).pop(true);
     }
 
     Future<void> pickMember() async {
@@ -87,9 +97,11 @@ class ContactGroupEditScreen extends HookConsumerWidget {
           title: text.addressBookGroupSelectMemberTitle,
         ),
       );
-      if (picked != null) {
+      if (picked != null && context.mounted) {
         membersError.value = null;
         selectedIds.value = [...selectedIds.value, picked];
+        final entry = available.firstWhere((entry) => entry.id == picked);
+        memberEmails.value = {...memberEmails.value, picked: entry.emails};
       }
     }
 
@@ -148,19 +160,55 @@ class ContactGroupEditScreen extends HookConsumerWidget {
                   .where((e) => e.id == id)
                   .firstOrNull;
               if (entry == null) return const SizedBox.shrink();
-              return ListTile(
-                dense: true,
-                leading: _avatar(entry),
-                title: Text(entry.displayName),
-                subtitle: entry.name != null ? Text(entry.primaryEmail) : null,
-                trailing: IconButton(
-                  icon: const Icon(Icons.remove_circle_outline),
-                  tooltip: text.actionDelete,
-                  onPressed: () {
-                    selectedIds.value = List<String>.from(selectedIds.value)
-                      ..remove(id);
-                  },
-                ),
+              final emails = entry.emails.toSet();
+              final selected = (memberEmails.value[id] ?? [entry.primaryEmail])
+                  .map((email) => email.toLowerCase())
+                  .toSet();
+              final checked = emails
+                  .where((email) => selected.contains(email.toLowerCase()))
+                  .toSet();
+              return Column(
+                children: [
+                  ListTile(
+                    dense: true,
+                    leading: _avatar(entry),
+                    title: Text(entry.displayName),
+                    subtitle: emails.length <= 1 && entry.name != null
+                        ? Text(entry.primaryEmail)
+                        : null,
+                    trailing: IconButton(
+                      icon: const Icon(Icons.remove_circle_outline),
+                      tooltip: text.actionDelete,
+                      onPressed: () {
+                        selectedIds.value = [...selectedIds.value]..remove(id);
+                        memberEmails.value = {...memberEmails.value}
+                          ..remove(id);
+                      },
+                    ),
+                  ),
+                  if (emails.length > 1 ||
+                      (emails.isNotEmpty && checked.isEmpty))
+                    for (final email in emails)
+                      CheckboxListTile(
+                        dense: true,
+                        title: Text(email),
+                        value: checked.contains(email),
+                        onChanged:
+                            checked.length == 1 && checked.contains(email)
+                            ? null
+                            : (value) {
+                                if (value ?? false) {
+                                  checked.add(email);
+                                } else {
+                                  checked.remove(email);
+                                }
+                                memberEmails.value = {
+                                  ...memberEmails.value,
+                                  id: checked.toList(),
+                                };
+                              },
+                      ),
+                ],
               );
             }),
             const SizedBox(height: 4),

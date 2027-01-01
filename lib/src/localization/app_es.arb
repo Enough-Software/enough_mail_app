@@ -540,5 +540,6 @@
   "addressBookGroupEmptyMessage": "Aún no hay grupos.\n\nToca + para agregar uno.",
   "addressBookGroupEmptyMembers": "Agrega al menos un miembro",
   "addressBookGroupMemberCount": "{count} contactos",
-  "addressBookNoMatchingRecipients": "No se encontraron destinatarios que coincidan."
+  "addressBookNoMatchingRecipients": "No se encontraron destinatarios que coincidan.",
+  "addressBookSelectContacts": "Seleccionar contactos"
 }

@@ -2022,4 +2022,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get addressBookNoMatchingRecipients =>
       'No se encontraron destinatarios que coincidan.';
+
+  @override
+  String get addressBookSelectContacts => 'Seleccionar contactos';
 }
