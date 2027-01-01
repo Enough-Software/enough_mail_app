@@ -31,6 +31,7 @@ class WelcomeScreen extends ConsumerWidget {
         child: AdaptiveRootScaffold(
           body: IntroductionScreen(
             pages: pages,
+            dotsDecorator: const DotsDecorator(activeColor: Colors.white),
             done: Text(localizations.actionDone),
             onDone: () {
               context.goNamed(Routes.accountAdd);
@@ -51,51 +52,45 @@ class WelcomeScreen extends ConsumerWidget {
     PageViewModel(
       title: localizations.welcomePanel1Title,
       body: localizations.welcomePanel1Text,
-      image: Image.asset(
-        'assets/images/maily.png',
-        height: 200,
-        fit: BoxFit.cover,
-        package: 'enough_mail_app',
-      ),
+      image: _buildImage('assets/images/maily.png'),
       decoration: PageDecoration(pageColor: Colors.green[700]),
       footer: _buildFooter(context, localizations),
     ),
     PageViewModel(
       title: localizations.welcomePanel2Title,
       body: localizations.welcomePanel2Text,
-      image: Image.asset(
-        'assets/images/mailboxes.png',
-        height: 200,
-        fit: BoxFit.cover,
-        package: 'enough_mail_app',
-      ),
+      image: _buildImage('assets/images/mailboxes.jpeg'),
       decoration: const PageDecoration(pageColor: Color(0xff543226)),
       footer: _buildFooter(context, localizations),
     ),
     PageViewModel(
       title: localizations.welcomePanel3Title,
       body: localizations.welcomePanel3Text,
-      image: Image.asset(
-        'assets/images/swipe_press.png',
-        height: 200,
-        fit: BoxFit.cover,
-        package: 'enough_mail_app',
-      ),
+      image: _buildImage('assets/images/swipe_press.jpeg'),
       decoration: const PageDecoration(pageColor: Color(0xff761711)),
       footer: _buildFooter(context, localizations),
     ),
     PageViewModel(
       title: localizations.welcomePanel4Title,
       body: localizations.welcomePanel4Text,
-      image: Image.asset(
-        'assets/images/drawing.jpg',
+      image: _buildImage('assets/images/drawing.jpeg'),
+      footer: _buildFooter(context, localizations),
+    ),
+  ];
+
+  Widget _buildImage(String asset) {
+    const borderRadius = BorderRadius.all(Radius.circular(16));
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Image.asset(
+        asset,
         height: 200,
         fit: BoxFit.cover,
         package: 'enough_mail_app',
       ),
-      footer: _buildFooter(context, localizations),
-    ),
-  ];
+    );
+  }
 
   Widget _buildFooter(BuildContext context, AppLocalizations localizations) =>
       Column(
