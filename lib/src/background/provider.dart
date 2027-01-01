@@ -22,14 +22,8 @@ part 'provider.g.dart';
 /// Registers the background service to check for emails regularly
 @Riverpod(keepAlive: true)
 class Background extends _$Background {
-  var _isActive = true;
-
   @override
   Future<void> build() {
-    _isActive = true;
-    ref.onDispose(() {
-      _isActive = false;
-    });
     if (!_isSupported) {
       return Future.value();
     }
@@ -63,39 +57,30 @@ class Background extends _$Background {
         requiresDeviceIdle: false,
         requiredNetworkType: NetworkType.ANY,
       ),
-      (String taskId) async {
-        logger.d('running background fetch $taskId');
-        try {
-          //   await locator<MailService>().resume();
-          await _saveStateOnPause();
-        } catch (e, s) {
-          logger.e(
-            'Error: Unable to finish foreground background fetch: $e',
-            error: e,
-            stackTrace: s,
-          );
-        }
-        await BackgroundFetch.finish(taskId);
-      },
+      (String taskId) => _runFetch(
+        taskId,
+        notificationService: ref.read(notificationServiceProvider),
+      ),
+      _timeOutFetch,
     );
-    await BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-    logger.d('Registered background fetch');
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final registered = await BackgroundFetch.registerHeadlessTask(
+        backgroundFetchHeadlessTask,
+      );
+      if (!registered) {
+        logger.w('Unable to register Android headless background fetch');
+      }
+    }
   }
 
   Future<void> _saveStateOnPause() async {
-    logger.d('save state on pause: isActive=$_isActive');
-    if (!_isActive) {
-      return _checkForNewMail(
-        notificationService: ref.read(notificationServiceProvider),
-      );
-    }
-
     final accounts = ref.read(realAccountsProvider);
     final mailClients = accounts
         .map((account) => ref.read(mailClientSourceProvider(account: account)))
         .toList();
     final futures = <Future>[];
     final preferences = await SharedPreferences.getInstance();
+    await preferences.reload();
     final jsonText = preferences.getString(_keyInboxUids);
     final info = BackgroundUpdateInfo.fromJsonText(jsonText);
     for (final client in mailClients) {
@@ -137,35 +122,61 @@ class Background extends _$Background {
 
 const String _keyInboxUids = 'nextUidsInfo';
 
-/// Fetches data in the background when the app is not running
-// ignore: deprecated_member_use
-Future<void> backgroundFetchHeadlessTask(HeadlessTask task) async {
-  final taskId = task.taskId;
-  logger.d(
-    'backgroundFetchHeadlessTask with '
-    'taskId $taskId, timeout=${task.timeout}',
-  );
-  if (task.timeout) {
-    await BackgroundFetch.finish(taskId);
+/// Fetches mail on Android when the app is not running.
+@pragma('vm:entry-point')
+Future<void> backgroundFetchHeadlessTask(HeadlessEvent event) =>
+    event.timeout ? _timeOutFetch(event.taskId) : _runFetch(event.taskId);
 
-    return;
+final _activeFetches = <String, _FetchRun>{};
+
+class _FetchRun {
+  _FetchRun(this.taskId);
+
+  final String taskId;
+  bool timedOut = false;
+  Future<void>? _completion;
+
+  Future<void> finish() => _completion ??= BackgroundFetch.finish(taskId);
+}
+
+Future<void> _timeOutFetch(String taskId) {
+  logger.w('Background fetch timed out: $taskId');
+  final run = _activeFetches[taskId];
+  if (run == null) {
+    return BackgroundFetch.finish(taskId);
   }
+  run.timedOut = true;
+
+  return run.finish();
+}
+
+Future<void> _runFetch(
+  String taskId, {
+  NotificationService? notificationService,
+}) async {
+  if (_activeFetches.containsKey(taskId)) return;
+  final run = _activeFetches[taskId] = _FetchRun(taskId);
+  logger.d('Running background fetch $taskId');
   try {
-    await _checkForNewMail();
+    await _checkForNewMail(run, notificationService: notificationService);
   } catch (e, s) {
-    if (kDebugMode) {
-      print('Error during backgroundFetchHeadlessTask $e $s');
-    }
+    logger.e('Unable to check for new mail: $e', error: e, stackTrace: s);
   } finally {
-    await BackgroundFetch.finish(taskId);
+    try {
+      await run.finish();
+    } finally {
+      _activeFetches.remove(taskId);
+    }
   }
 }
 
-Future<void> _checkForNewMail({
+Future<void> _checkForNewMail(
+  _FetchRun run, {
   NotificationService? notificationService,
 }) async {
-  logger.d('background check at ${DateTime.now()}');
   final preferences = await SharedPreferences.getInstance();
+  await preferences.reload();
+  if (run.timedOut) return;
 
   final inboxUidsText = preferences.getString(_keyInboxUids);
   if (inboxUidsText == null || inboxUidsText.isEmpty) {
@@ -177,6 +188,7 @@ Future<void> _checkForNewMail({
   final info = BackgroundUpdateInfo.fromJsonText(inboxUidsText);
   const storage = AccountStorage();
   final accounts = await storage.loadAccounts();
+  if (run.timedOut || accounts.isEmpty) return;
   final mailClients = accounts.map(
     (account) => EmailService.instance.createMailClient(
       account.mailAccount,
@@ -186,11 +198,10 @@ Future<void> _checkForNewMail({
   );
   final usedNotificationService =
       notificationService ?? NotificationService.instance;
-  await usedNotificationService.init(checkForLaunchDetails: false);
-  // final activeMailNotifications =
-  //     await notificationService.getActiveMailNotifications();
-  // print('background: got '
-  // 'activeMailNotifications=$activeMailNotifications');
+  if (notificationService == null) {
+    await usedNotificationService.init(checkForLaunchDetails: false);
+    if (run.timedOut) return;
+  }
   final futures = <Future>[];
   for (final mailClient in mailClients) {
     final previousUidNext =
@@ -201,14 +212,12 @@ Future<void> _checkForNewMail({
         previousUidNext,
         usedNotificationService,
         info,
-        // activeMailNotifications
-        //     .where((n) => n.accountEmail == accountEmail)
-        //     .toList()),
+        run,
       ),
     );
   }
   await Future.wait(futures);
-  if (info.containsUpdatedEntries) {
+  if (!run.timedOut && info.containsUpdatedEntries) {
     final serialized = jsonEncode(info.toJson());
     await preferences.setString(_keyInboxUids, serialized);
   }
@@ -219,62 +228,28 @@ Future<void> _loadNewMessage(
   int previousUidNext,
   NotificationService notificationService,
   BackgroundUpdateInfo info,
-  // List<MailNotificationPayload> activeNotifications,
+  _FetchRun run,
 ) async {
+  if (run.timedOut) return;
   try {
-    // ignore: avoid_print
-    print('${mailClient.account.name} A: background fetch connecting');
-    await mailClient.connect();
-    final inbox = await mailClient.selectInbox();
-    final uidNext = inbox.uidNext;
-    if (uidNext == previousUidNext || uidNext == null) {
-      //   final uids = activeNotifications.map((n) => n.uid).toList();
-      //   final sequence =
-      //       MessageSequence.fromIds(uids as List<int>, isUid: true);
-      //   final mimeMessages = await mailClient.fetchMessageSequence(sequence,
-      //       fetchPreference: FetchPreference.envelope);
-      //   for (final mimeMessage in mimeMessages) {
-      //     if (mimeMessage.isSeen) {
-      //       notificationService.cancelNotificationForMail(
-      //           mimeMessage, mailClient);
-      //     }
-      //     uids.remove(mimeMessage.uid);
-      //   }
-      //   // remove notifications for messages that have been deleted:
-      //   final email = mailClient.account.email ?? '';
-      //   final mailboxName = mailClient.selectedMailbox?.name ?? '';
-      //   final mailboxValidity = mailClient.selectedMailbox?.uidValidity ?? 0;
-      //   for (final uid in uids) {
-      //     final guid = MimeMessage.calculateGuid(
-      //       email: email,
-      //       mailboxName: mailboxName,
-      //       mailboxUidValidity: mailboxValidity,
-      //       messageUid: uid,
-      //     );
-      //     notificationService.cancelNotification(guid);
-      //   }
-      // }
-    } else {
-      if (kDebugMode) {
-        print(
-          'new uidNext=$uidNext, previous=$previousUidNext '
-          'for ${mailClient.account.name} uidValidity=${inbox.uidValidity}',
-        );
-      }
+    try {
+      await mailClient.connect();
+      if (run.timedOut) return;
+      final inbox = await mailClient.selectInbox();
+      final uidNext = inbox.uidNext;
+      if (run.timedOut || uidNext == null || uidNext == previousUidNext) return;
+
       final sequence = MessageSequence.fromRangeToLast(
-        // special care when uidnext of the account was not known before:
-        // do not load _all_ messages
-        previousUidNext == 0
-            ? max(previousUidNext, uidNext - 10)
-            : previousUidNext,
+        // Limit the initial fetch when this account has no UID baseline.
+        previousUidNext == 0 ? max(1, uidNext - 10) : previousUidNext,
         isUidSequence: true,
       );
-      info.updateForEmail(mailClient.account.email, uidNext);
       final mimeMessages = await mailClient.fetchMessageSequence(
         sequence,
         fetchPreference: FetchPreference.envelope,
       );
       for (final mimeMessage in mimeMessages) {
+        if (run.timedOut) return;
         if (!mimeMessage.isSeen) {
           await notificationService.sendLocalNotificationForMail(
             mimeMessage,
@@ -282,9 +257,12 @@ Future<void> _loadNewMessage(
           );
         }
       }
+      if (!run.timedOut) {
+        info.updateForEmail(mailClient.account.email, uidNext);
+      }
+    } finally {
+      await mailClient.disconnect();
     }
-
-    await mailClient.disconnect();
   } catch (e, s) {
     logger.e(
       'Unable to process background operation '
