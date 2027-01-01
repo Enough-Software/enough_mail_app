@@ -36,8 +36,12 @@ class MailHosterService {
   final _providersByDomains = <String, MailHoster>{};
   final _providers = <MailHoster>[];
 
-  /// Retrieves the supported hosters
-  List<MailHoster> get hosters => _providers;
+  /// Retrieves the hosters available in the provider picker.
+  List<MailHoster> get hosters => _providers
+      .where(
+        (provider) => provider._oauthClient == null || provider.hasOAuthClient,
+      )
+      .toList();
 
   /// Retrieves the provider for the given [incomingHostName]
   MailHoster? operator [](String incomingHostName) =>
@@ -100,7 +104,7 @@ class MailHoster {
     this.key,
     this.incomingHostName,
     this.clientConfig, {
-    this.oauthClient,
+    this._oauthClient,
     this.appSpecificPasswordSetupUrl,
     this.manualImapAccessSetupUrl,
     this.domains,
@@ -111,12 +115,11 @@ class MailHoster {
   final String key;
   final String incomingHostName;
   final ClientConfig clientConfig;
-  final OauthClient? oauthClient;
-  bool get hasOAuthClient {
-    final oauthClient = this.oauthClient;
+  final OauthClient? _oauthClient;
 
-    return oauthClient != null && oauthClient.isEnabled;
-  }
+  OauthClient? get oauthClient => hasOAuthClient ? _oauthClient : null;
+
+  bool get hasOAuthClient => _oauthClient?.isEnabled ?? false;
 
   final String? appSpecificPasswordSetupUrl;
   final String? manualImapAccessSetupUrl;
